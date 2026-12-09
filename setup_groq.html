@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2. Groq API Setup (Ultra-Fast Inference) — JAVA | PYTHON Step-by-Step Setup</title>
+<style>
+:root{--bg:#f5f7fb;--paper:#fff;--ink:#172033;--muted:#617087;--blue:#315efb;--teal:#0e9f9a;--line:#e4e9f2;--soft:#edf2ff;--code-bg:#0f172a;--code-ink:#e2e8f0;--shadow:0 12px 35px #1a2b4b12}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Arial}
+header{background:linear-gradient(120deg,#101c3d,#244fc4 65%,#168d9b);color:white;padding:50px max(22px,calc((100% - 1120px)/2)) 44px}
+.eyebrow{text-transform:uppercase;letter-spacing:.15em;font-size:.75rem;font-weight:800;color:#b9d5ff}
+h1{font-size:clamp(2.0rem,4.5vw,3.4rem);line-height:1.1;max-width:860px;margin:12px 0}
+header p{max-width:740px;color:#e1eaff;font-size:1.06rem}
+.hero-tags{display:flex;gap:9px;flex-wrap:wrap;margin-top:20px}
+.hero-tags span,.hero-tags a{border:1px solid #ffffff55;border-radius:99px;padding:5px 13px;font-size:.84rem;color:#fff;text-decoration:none}
+.hero-tags a{background:#ffffff1a;font-weight:700}.hero-tags a:hover{background:#ffffff30}
+.layout{max-width:1120px;margin:28px auto;padding:0 20px;display:grid;grid-template-columns:255px minmax(0,1fr);gap:28px}
+nav{position:sticky;top:18px;align-self:start;background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:var(--shadow);max-height:calc(100vh - 36px);overflow-y:auto}
+nav strong{display:block;margin:0 0 8px;font-size:.92rem}
+nav a{display:block;color:var(--muted);text-decoration:none;padding:6px 10px;border-radius:9px;font-size:.89rem}
+nav a:hover{background:var(--soft);color:var(--blue)}
+nav a.active{background:var(--soft);color:var(--blue);font-weight:700}
+nav .nav-group{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+main{min-width:0}.intro,.topic,.panel{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:26px;margin-bottom:20px;box-shadow:var(--shadow)}
+h2{font-size:1.58rem;line-height:1.2;margin:0 0 12px}h3{font-size:1.1rem;margin:18px 0 6px}p{margin:8px 0;color:#3d4a60}
+.kicker{font-size:.75rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--teal)}
+.callout{background:#eff8f8;border-left:4px solid var(--teal);padding:13px 16px;border-radius:8px;margin:16px 0;color:#214c50}
+.warn{background:#fff8eb;border-left:4px solid #f59e0b;padding:13px 16px;border-radius:8px;margin:16px 0;color:#78350f}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.mini{border:1px solid var(--line);border-radius:13px;padding:15px;background:#fff}.mini b{display:block;margin-bottom:4px}
+.step-list{list-style:none;padding:0;margin:12px 0}.step-list li{position:relative;padding:10px 14px 10px 44px;border:1px solid var(--line);border-radius:11px;margin-bottom:9px;background:#fbfcff}
+.step-list li span.num{position:absolute;left:12px;top:10px;width:23px;height:23px;border-radius:50%;background:var(--blue);color:#fff;font-size:.78rem;font-weight:800;display:flex;align-items:center;justify-content:center}
+.code-wrap{position:relative;margin:12px 0;background:var(--code-bg);color:var(--code-ink);border-radius:12px;padding:14px 16px;overflow-x:auto;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:.86rem;line-height:1.55}
+.code-wrap pre{margin:0;white-space:pre}
+.copy-btn{position:absolute;top:10px;right:10px;background:#1e293b;color:#cbd5e1;border:1px solid #334155;border-radius:7px;padding:4px 10px;font-size:.76rem;font-weight:700;cursor:pointer}
+.copy-btn:hover{background:#315efb;color:#fff;border-color:#315efb}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 6px}
+.tab-btn{border:1px solid var(--line);background:#f8fafc;color:var(--ink);border-radius:9px;padding:7px 15px;font-weight:700;font-size:.86rem;cursor:pointer}
+.tab-btn.active{background:var(--blue);color:#fff;border-color:var(--blue)}
+.tab-pane{display:none}.tab-pane.active{display:block}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:.92rem}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);vertical-align:top}th{background:#f4f6fb}
+.pager{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:16px}
+.pager a{display:inline-block;background:var(--paper);border:1px solid var(--line);color:var(--blue);text-decoration:none;font-weight:700;padding:10px 16px;border-radius:12px;box-shadow:var(--shadow)}
+.pager a:hover{background:var(--soft);border-color:var(--blue)}
+footer{text-align:center;color:var(--muted);padding:28px 15px}
+@media(max-width:800px){.layout{grid-template-columns:1fr}nav{position:static;max-height:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px}nav strong,nav .nav-group{grid-column:1/-1}.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div class="eyebrow">Guide 2 of 5 · JAVA | PYTHON Complete Setup</div>
+  <h1>2. Groq API Setup (Ultra-Fast Inference)</h1>
+  <p>Complete step-by-step JAVA | PYTHON setup to run Llama, Qwen, and GPT-OSS at 300–800+ tokens/sec on Groq's free tier.</p>
+  <div class="hero-tags">
+    <a href="free_llm_apis_overview.html">← All 5 Free APIs</a>
+    <a href="index.html">⌂ AI Learning Hub</a>
+    <span>300–800+ tokens/sec</span>
+    <span>~30 req/min Free</span>
+    <span>JAVA | PYTHON Ready</span>
+  </div>
+</header>
+
+<div class="layout">
+<nav aria-label="Provider setup navigation">
+  <strong>Free LLM API Guides</strong>
+  <a href="free_llm_apis_overview.html">Overview: Best Free LLM APIs</a><a href="setup_google_ai_studio.html">1. Google AI Studio (Gemini)</a><a href="setup_groq.html" class="active">2. Groq API Setup</a><a href="setup_openrouter.html">3. OpenRouter API Setup</a><a href="setup_cloudflare_workers_ai.html">4. Cloudflare Workers AI</a><a href="setup_nvidia_nim.html">5. NVIDIA NIM Setup</a>
+  <div class="nav-group">
+    <strong>On this page</strong>
+    <a href="#free-tier">Free Tier &amp; Why Use It</a>
+    <a href="#step1">Step 1: Generate API Key</a>
+    <a href="#step2">Step 2: Environment Variables</a>
+    <a href="#step3">Step 3: JAVA | PYTHON Setup</a>
+    <a href="#step4">Step 4: Terminal cURL Test</a>
+  </div>
+  <div class="nav-group">
+    <a href="index.html" style="color:var(--blue);font-weight:700">← AI Learning Hub</a>
+  </div>
+</nav>
+<main>
+<section class="intro" id="free-tier">
+  <div class="kicker">Provider Snapshot</div>
+  <h2>What’s Free &amp; Best Reason to Use It</h2>
+  <table>
+    <tr><th>Feature</th><th>Details</th></tr>
+    <tr><td><b>Console / Portal</b></td><td><a href="https://console.groq.com/keys" target="_blank" rel="noopener">console.groq.com/keys</a></td></tr>
+    <tr><td><b>What’s Free</b></td><td>Free tier (~30 req/min, up to 1,000 req/day depending on model)</td></tr>
+    <tr><td><b>Best Reason to Use It</b></td><td>Fastest inference speed (runs Llama, Qwen, and GPT-OSS at 300–800+ tokens/sec)</td></tr>
+    <tr><td><b>OpenAI-Compatible Base URL</b></td><td><code>https://api.groq.com/openai/v1</code></td></tr>
+    <tr><td><b>Full Chat Completions URL</b></td><td><code>https://api.groq.com/openai/v1/chat/completions</code></td></tr>
+    <tr><td><b>Recommended Model ID</b></td><td><code>llama-3.3-70b-versatile</code></td></tr>
+  </table>
+  <div class="callout"><b>Same JSON Payload in Java &amp; Python:</b> Because Groq exposes an OpenAI-compatible REST endpoint, both your Java <code>HttpClient</code> code and Python <code>openai</code> SDK code use the exact same request structure.</div>
+</section>
+
+<section class="topic" id="step1">
+  <div class="kicker">Step 01 · Generate Credentials</div>
+  <h2>Generate Your Groq API Key (No Credit Card)</h2>
+  <div class="grid">
+    <div class="mini"><b>1. Open Developer Portal</b><p>Visit <a href="https://console.groq.com" target="_blank" rel="noopener">console.groq.com</a> and sign up with Google, GitHub, or email (no credit card needed).</p></div>
+    <div class="mini"><b>2. Navigate to API Keys</b><p>In the left sidebar, click <b>API Keys</b>.</p></div>
+    <div class="mini"><b>3. Create &amp; Name Key</b><p>Click <b>Create API Key</b>, give it a name like <code>dev-key</code>, and submit.</p></div>
+    <div class="mini"><b>4. Copy Secret Key</b><p>Copy the key starting with <code>gsk_...</code> right away (it is shown only once).</p></div>
+  </div>
+  
+</section>
+
+<section class="topic" id="step2">
+  <div class="kicker">Step 02 · System Environment Setup</div>
+  <h2>Configure <code>GROQ_API_KEY</code> on Windows &amp; macOS/Linux</h2>
+  <p>Set your API key once as an environment variable so both Java and Python read it securely.</p>
+  <div class="tabs">
+    <button class="tab-btn active" data-target="win">Windows (PowerShell)</button>
+    <button class="tab-btn" data-target="mac">macOS / Linux (Terminal)</button>
+  </div>
+  <div class="tab-pane active" id="win">
+    <div class="code-wrap"><button class="copy-btn">Copy</button><pre>setx GROQ_API_KEY "PASTE_YOUR_GROQ_KEY_HERE"</pre></div>
+    <p>Restart your terminal or IDE (IntelliJ, Eclipse, VS Code, PyCharm) after running <code>setx</code> so the variable loads.</p>
+  </div>
+  <div class="tab-pane" id="mac">
+    <div class="code-wrap"><button class="copy-btn">Copy</button><pre>echo 'export GROQ_API_KEY="PASTE_YOUR_GROQ_KEY_HERE"' >> ~/.zshrc
+source ~/.zshrc</pre></div>
+  </div>
+</section>
+
+<section class="topic" id="step3">
+  <div class="kicker">Step 03 · Complete Code &amp; Execution Guide</div>
+  <h2>JAVA | PYTHON Complete Step-by-Step Setup</h2>
+  <p>Choose your language tab below for complete project creation, dependency setup, source code, and compile/run commands:</p>
+  <div class="tabs">
+    <button class="tab-btn active" data-target="java-setup">JAVA (Complete Setup)</button>
+    <button class="tab-btn" data-target="python-setup">PYTHON (Complete Setup)</button>
+  </div>
+
+  <div class="tab-pane active" id="java-setup">
+    <h3>Step A: Verify Java 11+ &amp; Create Project Folder</h3>
+    <ul class="step-list">
+      <li><span class="num">1</span>Ensure <b>JDK 11 or newer</b> (JDK 17/21 recommended) is installed so <code>java.net.http.HttpClient</code> is built in with <b>zero external Maven/Gradle JARs</b>.</li>
+      <li><span class="num">2</span>Create a folder named <code>groq-java-demo</code> and create a file inside it called <code>GroqJavaClient.java</code>.</li>
+      <li><span class="num">3</span>Paste the complete code below into <code>GroqJavaClient.java</code>.</li>
+    </ul>
+    <div class="code-wrap"><button class="copy-btn">Copy</button><pre>import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+
+public class GroqJavaClient {
+    public static void main(String[] args) throws Exception {
+        String apiKey = System.getenv("GROQ_API_KEY");
+        if (apiKey == null || apiKey.isBlank()) {
+            throw new IllegalStateException("Missing GROQ_API_KEY environment variable.");
+        }
+
+        String url = "https://api.groq.com/openai/v1/chat/completions";
+        String jsonBody = """
+            {
+              "model": "llama-3.3-70b-versatile",
+              "messages": [
+                {"role": "system", "content": "You are a helpful Java assistant."},
+                {"role": "user", "content": "Hello from Java! Test Groq inference speed."}
+              ],
+              "temperature": 0.7
+            }
+            """;
+
+        HttpRequest request = HttpRequest.newBuilder()
+            .uri(URI.create(url))
+            .header("Authorization", "Bearer " + apiKey)
+            .header("Content-Type", "application/json")
+            .POST(HttpRequest.BodyPublishers.ofString(jsonBody))
+            .build();
+
+        HttpClient client = HttpClient.newHttpClient();
+        HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
+
+        System.out.println("HTTP Status: " + response.statusCode());
+        System.out.println("Response JSON:\n" + response.body());
+    }
+}</pre></div>
+    <h3>Step B: Compile &amp; Run in Terminal</h3>
+    <div class="code-wrap"><button class="copy-btn">Copy</button><pre>mkdir groq-java-demo &amp;&amp; cd groq-java-demo
+javac GroqJavaClient.java
+java GroqJavaClient</pre></div>
+  </div>
+
+  <div class="tab-pane" id="python-setup">
+    <h3>Step A: Create Virtual Environment &amp; Install Official OpenAI SDK</h3>
+    <ul class="step-list">
+      <li><span class="num">1</span>Ensure <b>Python 3.9+</b> is installed, then create a clean project folder <code>groq-python-demo</code>.</li>
+      <li><span class="num">2</span>Create and activate a virtual environment, then install the <code>openai</code> package (which connects to Groq via <code>base_url</code>).</li>
+      <li><span class="num">3</span>Save the Python script below as <code>groq_app.py</code> and run it.</li>
+    </ul>
+    <div class="code-wrap"><button class="copy-btn">Copy</button><pre># 1. Create &amp; activate virtual environment
+mkdir groq-python-demo &amp;&amp; cd groq-python-demo
+python -m venv venv
+# Windows: venv\Scripts\activate
+# macOS/Linux: source venv/bin/activate
+
+# 2. Install SDK
+pip install openai</pre></div>
+    <h3>Step B: Complete Python Script (<code>groq_app.py</code>)</h3>
+    <div class="code-wrap"><button class="copy-btn">Copy</button><pre>import os
+from openai import OpenAI
+
+api_key = os.environ.get("GROQ_API_KEY")
+if not api_key:
+    raise RuntimeError("Missing GROQ_API_KEY environment variable.")
+
+client = OpenAI(
+    api_key=api_key,
+    base_url="https://api.groq.com/openai/v1"
+)
+
+response = client.chat.completions.create(
+    model="llama-3.3-70b-versatile",
+    messages=[
+        {"role": "system", "content": "You are a helpful Python assistant."},
+        {"role": "user", "content": "Hello from Python! Test Groq inference speed."}
+    ],
+    temperature=0.7
+)
+
+print(response.choices[0].message.content)</pre></div>
+    <h3>Step C: Run the Python Script</h3>
+    <div class="code-wrap"><button class="copy-btn">Copy</button><pre>python groq_app.py</pre></div>
+  </div>
+</section>
+
+<section class="topic" id="step4">
+  <div class="kicker">Step 04 · Quick REST API Verification</div>
+  <h2>Test Endpoint Directly via cURL</h2>
+  <p>Run this command in your terminal to verify your API key works before writing application code:</p>
+  <div class="code-wrap"><button class="copy-btn">Copy</button><pre>curl https://api.groq.com/openai/v1/chat/completions \
+  -H "Authorization: Bearer $GROQ_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "llama-3.3-70b-versatile",
+    "messages": [{"role": "user", "content": "Hello Groq!"}]
+  }' </pre></div>
+</section>
+
+<div class="pager">
+  <a href="setup_google_ai_studio.html">← Prev: 1. Google AI Studio</a>
+  <a href="setup_openrouter.html">Next: 3. OpenRouter Setup →</a>
+</div>
+</main>
+</div>
+<footer><a href="index.html" style="color:var(--blue);font-weight:700;text-decoration:none">← AI Learning Hub</a> · Free LLM API Setup Guides · JAVA | PYTHON</footer>
+
+<script>
+document.querySelectorAll('.tabs').forEach(group => {
+  const buttons = group.querySelectorAll('.tab-btn');
+  buttons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      buttons.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const targetId = btn.dataset.target;
+      const section = group.closest('section');
+      section.querySelectorAll('.tab-pane').forEach(pane => {
+        pane.classList.toggle('active', pane.id === targetId);
+      });
+    });
+  });
+});
+document.querySelectorAll('.copy-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const code = btn.nextElementSibling.innerText;
+    navigator.clipboard.writeText(code).then(() => {
+      const orig = btn.textContent;
+      btn.textContent = 'Copied!';
+      setTimeout(() => btn.textContent = orig, 1600);
+    });
+  });
+});
+</script>
+
+</body>
+</html>
