@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI, Machine Learning & Generative AI — Learning Hub</title>
+<style>
+:root{--bg:#f5f7fb;--paper:#fff;--ink:#172033;--muted:#617087;--blue:#315efb;--teal:#0e9f9a;--line:#e4e9f2;--soft:#edf2ff;--shadow:0 12px 35px #1a2b4b12}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Arial}
+header{background:linear-gradient(120deg,#101c3d,#244fc4 65%,#168d9b);color:white;padding:54px max(22px,calc((100% - 1120px)/2)) 48px}
+.eyebrow{text-transform:uppercase;letter-spacing:.15em;font-size:.75rem;font-weight:800;color:#b9d5ff}
+h1{font-size:clamp(2.2rem,5vw,4rem);line-height:1.08;max-width:850px;margin:12px 0}
+header p{max-width:720px;color:#e1eaff;font-size:1.08rem}
+.hero-tags{display:flex;gap:9px;flex-wrap:wrap;margin-top:24px}.hero-tags span{border:1px solid #ffffff55;border-radius:99px;padding:5px 12px;font-size:.85rem}
+.layout{max-width:1120px;margin:28px auto;padding:0 20px;display:grid;grid-template-columns:255px minmax(0,1fr);gap:28px}
+nav{position:sticky;top:18px;align-self:start;background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:var(--shadow);max-height:calc(100vh - 36px);overflow-y:auto}
+nav strong{display:block;margin:0 0 10px}nav a{display:block;color:var(--muted);text-decoration:none;padding:6px 10px;border-radius:9px;font-size:.9rem}nav a:hover{background:var(--soft);color:var(--blue)}
+main{min-width:0}.intro,.topic,.panel{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:26px;margin-bottom:20px;box-shadow:var(--shadow)}
+h2{font-size:1.65rem;line-height:1.2;margin:0 0 12px}h3{font-size:1.12rem;margin:18px 0 6px}p{margin:8px 0;color:#3d4a60}.muted{color:var(--muted)}
+.kicker{font-size:.75rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--teal)}
+.callout{background:#eff8f8;border-left:4px solid var(--teal);padding:13px 16px;border-radius:8px;margin:16px 0;color:#214c50}
+.example{background:#f6f8fc;border:1px solid var(--line);padding:14px 16px;border-radius:12px;margin:12px 0}
+.pill{display:inline-block;background:var(--soft);color:#2749b7;border-radius:99px;padding:3px 10px;font-size:.78rem;font-weight:700;margin:3px 4px 3px 0}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.mini{border:1px solid var(--line);border-radius:13px;padding:15px;background:#fff}.mini b{display:block;margin-bottom:4px}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:.93rem}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);vertical-align:top}th{background:#f4f6fb}
+.flow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:16px 0}.flow span{background:#eef2ff;color:#2347b5;padding:9px 12px;border-radius:10px;font-weight:700}.flow i{color:#8490a4;font-style:normal}
+.figure{margin:18px 0;padding:12px;border:1px solid var(--line);border-radius:14px;background:#fbfcff}.figure img{display:block;width:100%;max-height:420px;object-fit:contain;border-radius:9px;background:#fff}.figure figcaption{font-size:.84rem;color:var(--muted);margin-top:9px}.figure a{color:var(--blue)}.figure small{display:block;margin-top:4px;color:var(--muted)}
+.svg-box{background:#fff;border-radius:9px;padding:12px;overflow-x:auto}
+.svg-box svg{display:block;width:100%;height:auto;max-height:380px}
+details{border:1px solid var(--line);border-radius:12px;padding:12px 15px;margin:10px 0}summary{font-weight:700;cursor:pointer}
+.quiz button{display:block;width:100%;text-align:left;padding:11px 13px;margin:8px 0;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);cursor:pointer;font:inherit}.quiz button:hover{border-color:var(--blue);background:var(--soft)}.feedback{font-weight:700;margin-top:8px;min-height:26px}
+footer{text-align:center;color:var(--muted);padding:28px 15px}
+@media(max-width:800px){.layout{grid-template-columns:1fr}nav{position:static;max-height:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px}nav strong{grid-column:1/-1}.grid{grid-template-columns:1fr}}
+@media(max-width:480px){.intro,.topic,.panel{padding:19px}nav{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div class="eyebrow">Beginner-friendly learning guide</div>
+  <h1>Understanding AI, Machine Learning & Generative AI</h1>
+  <p>From the basics of Artificial Intelligence to NLP, word embeddings, BERT, GPT, prompt engineering, quantization and model inference — understand how the pieces connect with simple examples and visual diagrams.</p>
+  <div class="hero-tags"><a href="google_api_setup.html" style="background:#ffffff24;color:#fff;text-decoration:none;border:1px solid #ffffff77;border-radius:99px;padding:5px 12px;font-size:.85rem;font-weight:700">API Setup Guide →</a><span>AI foundations</span><span>NLP &amp; Embeddings</span><span>BERT &amp; GPT</span><span>Prompting &amp; Fine-tuning</span><span>Inference &amp; Quantization</span><span>Quick quiz</span></div>
+</header>
+<div class="layout">
+<nav aria-label="Topic navigation">
+<strong>Explore the topics</strong>
+<a href="#map">Big picture</a>
+<a href="#ai">01. Artificial Intelligence</a>
+<a href="#ml">02. Machine Learning</a>
+<a href="#dl">03. Deep Learning</a>
+<a href="#genai">04. Generative AI</a>
+<a href="#nlp">05. Natural Language Processing (NLP)</a>
+<a href="#llm">06. Large Language Models</a>
+<a href="#tokens">07. Tokens</a>
+<a href="#context-window">08. Context Window</a>
+<a href="#temperature">09. Temperature</a>
+<a href="#vectors">10. Vectors &amp; Embeddings</a>
+<a href="#word-embeddings">11. Word2Vec &amp; GloVe</a>
+<a href="#attention">12. Attention</a>
+<a href="#transformer">13. Transformers</a>
+<a href="#bert">14. BERT Architecture</a>
+<a href="#gpt">15. GPT Architecture</a>
+<a href="#prompt-engineering">16. Prompt Engineering</a>
+<a href="#few-shot">17. Zero-shot &amp; Few-shot</a>
+<a href="#fine-tuning">18. Fine-tuning</a>
+<a href="#rag">19. RAG</a>
+<a href="#hallucination">20. AI Hallucination</a>
+<a href="#ssl">21. Self-supervised Learning</a>
+<a href="#rl">22. Reinforcement Learning</a>
+<a href="#quantization">23. Quantization</a>
+<a href="#inference">24. Model Inference</a>
+<a href="#quiz">Test yourself</a><a href="google_api_setup.html" style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line);color:var(--blue);font-weight:700">25. Google API Setup Guide →</a>
+</nav>
+<main>
+<section class="intro" id="map">
+<div class="kicker">Start here</div><h2>How are all these topics connected?</h2>
+<p>Think of AI as the broad field. Machine Learning is one way to build AI systems. Deep Learning is a type of Machine Learning that uses multi-layer neural networks. Natural Language Processing focuses on human language, and modern Generative AI text systems are powered by Large Language Models (LLMs).</p>
+<div class="flow"><span>Artificial Intelligence</span><i>→</i><span>Machine Learning</span><i>→</i><span>Deep Learning</span><i>→</i><span>Generative AI</span><i>→</i><span>LLMs</span></div>
+<figure class="figure">
+<img loading="lazy" src="https://commons.wikimedia.org/wiki/Special:FilePath/Artificial_Intelligence_relation_to_Generative_Models_subset,_Venn_diagram.png" alt="Venn diagram showing relationships between artificial intelligence and generative models">
+<figcaption>Visual guide: AI is the broad field, while generative models are one part of the wider AI landscape.</figcaption>
+<small>Image: Wikimedia Commons, <a href="https://commons.wikimedia.org/wiki/Category:Artificial_neural_networks" target="_blank" rel="noopener">Artificial neural networks category</a>.</small>
+</figure>
+<div class="callout"><b>Important:</b> This is a useful learning path, not a strict family tree. AI also includes rule-based systems, and not every ML or deep-learning model is generative.</div>
+</section>
+
+<section class="topic" id="ai"><div class="kicker">01 · Foundation</div><h2>Artificial Intelligence (AI)</h2>
+<p><b>AI is the field of making computers perform tasks that normally require human-like intelligence.</b> These tasks can include understanding language, recognising images, solving problems, planning and making decisions.</p>
+<div class="example"><b>Everyday examples:</b> a navigation app suggesting a route, a phone recognising your face, a chatbot answering questions, or an email system filtering spam.</div>
+<h3>Simple way to remember</h3><p>AI is the overall goal: make a computer system behave intelligently for a particular task. It does not mean the computer thinks or feels exactly like a human.</p>
+</section>
+
+<section class="topic" id="ml"><div class="kicker">02 · Learning from data</div><h2>Machine Learning (ML)</h2>
+<p><b>Machine Learning is a branch of AI in which a computer learns patterns from data instead of relying only on manually written rules.</b></p>
+<div class="example"><b>Example — spam detection:</b> Give a model many emails labelled “spam” or “not spam”. It learns patterns and uses them to classify a new email.</div>
+<figure class="figure">
+<img loading="lazy" src="https://commons.wikimedia.org/wiki/Special:FilePath/Workflow_of_a_machine-learning-based_AI_system.png" alt="Machine learning workflow from data and training to a trained model and predictions">
+<figcaption>Machine-learning workflow: data is used during training, then the trained model makes predictions on new inputs.</figcaption>
+<small>Image: Wikimedia Commons, <a href="https://commons.wikimedia.org/wiki/File:Workflow_of_a_machine-learning-based_AI_system.png" target="_blank" rel="noopener">Workflow of a machine-learning-based AI system</a> (CC BY-SA 4.0).</small>
+</figure>
+<h3>Common types of machine learning</h3>
+<div class="grid">
+<div class="mini"><b>Supervised learning</b><p>Training data includes correct answers (labels). Example: predict house prices using past house data.</p></div>
+<div class="mini"><b>Unsupervised learning</b><p>Data has no answer labels. The model finds structure, such as grouping customers with similar behaviour.</p></div>
+<div class="mini"><b>Self-supervised learning</b><p>The system creates learning targets from the data itself. Example: hide a word and train a model to predict it.</p></div>
+<div class="mini"><b>Reinforcement learning</b><p>An agent learns by taking actions and receiving rewards or penalties. Example: a game-playing agent learning which moves work.</p></div>
+</div>
+</section>
+
+<section class="topic" id="dl"><div class="kicker">03 · Neural networks</div><h2>Deep Learning (DL)</h2>
+<p><b>Deep Learning is a type of Machine Learning that uses neural networks with many layers.</b> These layers learn increasingly useful patterns from data.</p>
+<div class="flow"><span>Input data</span><i>→</i><span>Neural network layers</span><i>→</i><span>Learned patterns</span><i>→</i><span>Prediction</span></div>
+<p><b>Example:</b> In image recognition, early layers may learn edges and simple shapes; later layers may combine them into patterns such as eyes, wheels or faces.</p>
+<figure class="figure">
+<img loading="lazy" src="https://commons.wikimedia.org/wiki/Special:FilePath/Artificial_neural_network_colored.svg" alt="Illustration of a neural network with input, hidden and output layers">
+<figcaption>A neural network is made of connected units arranged in layers. Deep learning uses networks with multiple processing layers.</figcaption>
+<small>Image: Wikimedia Commons, <a href="https://commons.wikimedia.org/wiki/Category:Neural_networks" target="_blank" rel="noopener">Neural networks category</a>.</small>
+</figure>
+<div class="callout">ML often needs people to choose useful input features. Deep-learning systems can learn many useful features directly from large amounts of data, although they still need suitable data, training and evaluation.</div>
+</section>
+
+<section class="topic" id="genai"><div class="kicker">04 · Creating content</div><h2>Generative AI (GenAI)</h2>
+<p><b>Generative AI refers to AI systems that generate new content</b> based on patterns learned during training or information supplied in a prompt.</p>
+<div class="grid">
+<div class="mini"><b>Text</b><p>Draft an email, explain a concept or summarise notes.</p></div>
+<div class="mini"><b>Images</b><p>Create an illustration from a written description.</p></div>
+<div class="mini"><b>Audio</b><p>Generate speech, sound or music.</p></div>
+<div class="mini"><b>Video &amp; code</b><p>Create video clips or suggest program code.</p></div>
+</div>
+<p><b>Example:</b> Prompt: “Explain photosynthesis to a 10-year-old.” A generative model creates a new explanation in response.</p>
+</section>
+
+<section class="topic" id="nlp"><div class="kicker">05 · Human language AI</div><h2>Natural Language Processing (NLP)</h2>
+<p><b>Natural Language Processing (NLP) is the branch of AI focused on enabling computers to understand, interpret, manipulate, and generate human language.</b> It bridges the gap between unstructured human communication (text and speech) and structured computer processing.</p>
+<div class="flow"><span>Raw text / speech</span><i>→</i><span>Tokenization &amp; parsing</span><i>→</i><span>Numerical representation</span><i>→</i><span>Language task output</span></div>
+<h3>Core NLP tasks</h3>
+<div class="grid">
+<div class="mini"><b>Text classification &amp; sentiment</b><p>Categorising emails as spam or detecting whether a product review is positive or negative.</p></div>
+<div class="mini"><b>Named Entity Recognition (NER)</b><p>Identifying people, organisations, dates, and locations inside a sentence.</p></div>
+<div class="mini"><b>Machine translation</b><p>Translating text from one language to another, such as Tamil to English.</p></div>
+<div class="mini"><b>Summarisation &amp; Q&amp;A</b><p>Condensing long articles into key points or answering questions from documents.</p></div>
+</div>
+<figure class="figure">
+<div class="svg-box">
+<svg viewBox="0 0 760 220" role="img" aria-label="Evolution of NLP from rule-based systems to statistical methods, neural embeddings, and large language models">
+  <rect x="0" y="0" width="760" height="220" rx="12" fill="#f8faff"/>
+  <text x="380" y="28" text-anchor="middle" font-size="14" font-weight="700" fill="#172033">Evolution of Natural Language Processing (NLP)</text>
+  <rect x="24" y="54" width="160" height="135" rx="12" fill="#fff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="104" y="80" text-anchor="middle" font-size="12" font-weight="700" fill="#315efb">1. Rule-Based</text>
+  <text x="104" y="102" text-anchor="middle" font-size="11" fill="#3d4a60">Hand-crafted grammar</text>
+  <text x="104" y="119" text-anchor="middle" font-size="11" fill="#3d4a60">&amp; dictionary rules</text>
+  <text x="104" y="152" text-anchor="middle" font-size="10" fill="#617087">Rigid on messy text</text>
+  <line x1="184" y1="121" x2="204" y2="121" stroke="#64748b" stroke-width="2" marker-end="url(#arrow-nlp)"/>
+  <rect x="208" y="54" width="160" height="135" rx="12" fill="#fff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="288" y="80" text-anchor="middle" font-size="12" font-weight="700" fill="#315efb">2. Statistical ML</text>
+  <text x="288" y="102" text-anchor="middle" font-size="11" fill="#3d4a60">Bag-of-Words, TF-IDF,</text>
+  <text x="288" y="119" text-anchor="middle" font-size="11" fill="#3d4a60">n-grams &amp; Naive Bayes</text>
+  <text x="288" y="152" text-anchor="middle" font-size="10" fill="#617087">Counts word frequencies</text>
+  <line x1="368" y1="121" x2="388" y2="121" stroke="#64748b" stroke-width="2" marker-end="url(#arrow-nlp)"/>
+  <rect x="392" y="54" width="160" height="135" rx="12" fill="#fff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="472" y="80" text-anchor="middle" font-size="12" font-weight="700" fill="#0e9f9a">3. Neural &amp; Embeddings</text>
+  <text x="472" y="102" text-anchor="middle" font-size="11" fill="#3d4a60">Word2Vec, GloVe,</text>
+  <text x="472" y="119" text-anchor="middle" font-size="11" fill="#3d4a60">RNNs &amp; LSTMs</text>
+  <text x="472" y="152" text-anchor="middle" font-size="10" fill="#617087">Learns semantic vectors</text>
+  <line x1="552" y1="121" x2="572" y2="121" stroke="#64748b" stroke-width="2" marker-end="url(#arrow-nlp)"/>
+  <rect x="576" y="54" width="160" height="135" rx="12" fill="#edf2ff" stroke="#315efb" stroke-width="1.8"/>
+  <text x="656" y="80" text-anchor="middle" font-size="12" font-weight="700" fill="#1e40af">4. Transformers &amp; LLMs</text>
+  <text x="656" y="102" text-anchor="middle" font-size="11" fill="#1e293b">BERT, GPT &amp; modern</text>
+  <text x="656" y="119" text-anchor="middle" font-size="11" fill="#1e293b">foundation models</text>
+  <text x="656" y="152" text-anchor="middle" font-size="10" fill="#2347b5">Deep contextual reasoning</text>
+  <defs><marker id="arrow-nlp" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#64748b"/></marker></defs>
+</svg>
+</div>
+<figcaption>NLP evolved from brittle hand-written grammar rules to statistical word counting, dense neural embeddings, and Transformer-based LLMs.</figcaption>
+</figure>
+</section>
+
+<section class="topic" id="llm"><div class="kicker">06 · Language models</div><h2>Large Language Model (LLM)</h2>
+<p>An <b>LLM is a machine-learning model trained on very large amounts of text</b> to understand and generate language. Many modern LLMs use the Transformer architecture.</p>
+<p>During generation, the model repeatedly estimates what token is likely to come next, based on the context so far. It then selects a token and continues.</p>
+<div class="example"><b>Example:</b> “The capital of France is …” The model may assign a high probability to the token “Paris”.</div>
+<h3>What can LLMs do?</h3><p>Answer questions, explain topics, summarise text, translate, draft content and assist with code. They can also make mistakes, so important information should be checked.</p>
+</section>
+
+<section class="topic" id="tokens"><div class="kicker">07 · Text units</div><h2>Tokens</h2>
+<p><b>A token is a piece of text that a language model processes.</b> A token may be a whole word, part of a word, punctuation or another text unit. Tokens are not always the same as words.</p>
+<div class="example"><b>Illustrative example:</b> “unbelievable!” might be split into pieces such as “un”, “believ”, and “able”, depending on the tokenizer. The exact split varies by model.</div>
+<p>Why tokens matter:</p><ul><li>Models read and generate text as tokens.</li><li>Input and output limits are often measured in tokens.</li><li>API usage and cost may be based partly on token counts.</li></ul>
+</section>
+
+<section class="topic" id="context-window"><div class="kicker">08 · Working memory</div><h2>Context Window</h2>
+<p><b>The context window is the maximum number of tokens an LLM can hold and process at one time</b>—combining your system instructions, conversation history, uploaded documents, and the model’s generated response.</p>
+<figure class="figure">
+<div class="svg-box">
+<svg viewBox="0 0 760 210" role="img" aria-label="Diagram of an LLM context window budget divided into system prompt, retrieved docs, chat history, user query, and output response">
+  <rect x="0" y="0" width="760" height="210" rx="12" fill="#f8faff"/>
+  <text x="380" y="28" text-anchor="middle" font-size="14" font-weight="700" fill="#172033">Anatomy of a Context Window (Total Token Limit)</text>
+  <rect x="30" y="54" width="700" height="64" rx="10" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.5"/>
+  <rect x="34" y="58" width="110" height="56" rx="7" fill="#1e3a8a"/>
+  <text x="89" y="83" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">System Prompt</text>
+  <text x="89" y="99" text-anchor="middle" font-size="10" fill="#bfdbfe">Rules &amp; role</text>
+  <rect x="148" y="58" width="215" height="56" rx="7" fill="#315efb"/>
+  <text x="255" y="83" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">Retrieved Docs / Reference Text</text>
+  <text x="255" y="99" text-anchor="middle" font-size="10" fill="#dbeafe">PDFs, code, or articles</text>
+  <rect x="367" y="58" width="145" height="56" rx="7" fill="#0e9f9a"/>
+  <text x="439" y="83" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">Chat History</text>
+  <text x="439" y="99" text-anchor="middle" font-size="10" fill="#ccfbf1">Earlier turns</text>
+  <rect x="516" y="58" width="90" height="56" rx="7" fill="#2563eb"/>
+  <text x="561" y="83" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">User Query</text>
+  <text x="561" y="99" text-anchor="middle" font-size="10" fill="#dbeafe">Current ask</text>
+  <rect x="610" y="58" width="116" height="56" rx="7" fill="#f59e0b"/>
+  <text x="668" y="83" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">Model Output</text>
+  <text x="668" y="99" text-anchor="middle" font-size="10" fill="#fef3c7">Generated tokens</text>
+  <line x1="30" y1="138" x2="606" y2="138" stroke="#315efb" stroke-width="2"/>
+  <text x="318" y="156" text-anchor="middle" font-size="11" font-weight="700" fill="#2347b5">Input Tokens (Prompt)</text>
+  <line x1="610" y1="138" x2="730" y2="138" stroke="#d97706" stroke-width="2"/>
+  <text x="670" y="156" text-anchor="middle" font-size="11" font-weight="700" fill="#b45309">Output Tokens</text>
+  <text x="380" y="188" text-anchor="middle" font-size="11" fill="#617087">If Input + Output exceeds the context window, older tokens are dropped or the request fails.</text>
+</svg>
+</div>
+<figcaption>Everything the model reads and writes in a single interaction shares the same token budget.</figcaption>
+</figure>
+<h3>Practical trade-offs of larger context windows</h3>
+<ul><li><b>Benefit:</b> You can feed entire books, multi-file codebases, or long transcripts without splitting them up.</li><li><b>Cost &amp; latency:</b> Attention compares tokens against earlier tokens, so very long prompts consume more GPU memory and take longer to process.</li><li><b>“Lost in the middle” effect:</b> Models sometimes recall facts at the very start or end of a huge prompt better than details buried in the middle.</li></ul>
+</section>
+
+<section class="topic" id="temperature"><div class="kicker">09 · Generation setting</div><h2>Temperature</h2>
+<p><b>Temperature controls how broadly or narrowly a model samples from its possible next tokens.</b> It affects variation, not the model’s knowledge or factual accuracy.</p>
+<table><tr><th>Setting</th><th>Typical behaviour</th><th>Useful for</th></tr>
+<tr><td>Lower (0.0 – 0.3)</td><td>More predictable, usually less varied</td><td>Consistent formatting, extraction, focused answers</td></tr>
+<tr><td>Higher (0.7 – 1.2)</td><td>More varied, sometimes more surprising</td><td>Brainstorming, creative writing, exploring alternatives</td></tr></table>
+<div class="callout">A higher temperature does not automatically make an answer better or more intelligent. Exact behaviour depends on the model and its sampling setup.</div>
+</section>
+
+<section class="topic" id="vectors"><div class="kicker">10 · Representing meaning</div><h2>Vectors &amp; Embeddings</h2>
+<p>A <b>vector</b> is an ordered list of numbers. In machine learning, a vector can represent an item using numerical features.</p>
+<p>An <b>embedding</b> is a learned numerical representation of something — such as a word, sentence, image or document — in a vector space. Items with related patterns or meanings may have embeddings that are close to one another.</p>
+<div class="example"><b>Tiny illustrative vector:</b> [0.12, -0.48, 0.91, 0.07, …]. Real embeddings often contain hundreds or thousands of numbers; these values are not simple human-readable meanings.</div>
+<h3>Why embeddings are useful</h3><ul><li>Find documents related to a question.</li><li>Power semantic search, recommendations and clustering.</li><li>Compare text by meaning rather than only exact keyword matches.</li></ul>
+</section>
+
+<section class="topic" id="word-embeddings"><div class="kicker">11 · Word vectors</div><h2>Word Embeddings – Word2Vec and GloVe</h2>
+<p><b>Word embeddings map individual words into dense, continuous vectors</b> so that words appearing in similar contexts end up close together in vector space and capture semantic relationships.</p>
+<figure class="figure">
+<img loading="lazy" src="https://commons.wikimedia.org/wiki/Special:FilePath/Word_vector_illustration.jpg" alt="2D semantic vector space illustrating word embeddings and analogy offsets such as man to woman and king to queen">
+<figcaption>Semantic geometry in word embedding space: similar concepts cluster together, and vector arithmetic captures analogies like king − man + woman ≈ queen.</figcaption>
+<small>Image: Wikimedia Commons, <a href="https://commons.wikimedia.org/wiki/File:Word_vector_illustration.jpg" target="_blank" rel="noopener">Word vector illustration</a>.</small>
+</figure>
+<div class="grid">
+<div class="mini">
+<b>Word2Vec (Predictive)</b>
+<p>Trained with shallow neural networks on local sliding windows of text using two architectures:</p>
+<ul><li><b>CBOW (Continuous Bag of Words):</b> predicts a missing center word from its surrounding context words.</li><li><b>Skip-gram:</b> takes a single center word and predicts its surrounding context words (better for rare words).</li></ul>
+</div>
+<div class="mini">
+<b>GloVe (Count-based + Matrix Factorization)</b>
+<p><i>Global Vectors for Word Representation</i> builds a giant matrix counting how often every pair of words co-occurs across the entire corpus, then factorizes those ratios into dense word vectors.</p>
+</div>
+</div>
+<div class="callout"><b>Key limitation — Static embeddings:</b> Both Word2Vec and GloVe assign <b>one fixed vector per word</b> regardless of context. The word “bank” gets the exact same vector in <i>“river bank”</i> and <i>“savings bank”</i>. Contextual models like BERT solved this by computing dynamic embeddings per sentence.</div>
+</section>
+
+<section class="topic" id="attention"><div class="kicker">12 · Context awareness</div><h2>Attention</h2>
+<p><b>Attention is a mechanism that lets a model weigh the importance of different parts of the input when processing a particular part.</b></p>
+<div class="example"><b>Sentence:</b> “Aqeel put the book on the table because it was heavy.” To interpret “it”, a language model can use surrounding words and their relationships. Attention helps it connect relevant context.</div>
+<p>In a Transformer, attention uses learned Query, Key and Value representations. In simplified terms, a query is compared with keys to calculate weights; those weights are used to combine values.</p>
+<figure class="figure">
+<img loading="lazy" src="https://commons.wikimedia.org/wiki/Special:FilePath/Attention-qkv.png" alt="Diagram explaining query, key and value in an attention mechanism">
+<figcaption>Attention in a nutshell: queries and keys determine attention weights, which are applied to values to form a context-aware representation.</figcaption>
+<small>Image: Wikimedia Commons, <a href="https://commons.wikimedia.org/wiki/Category:Neural_networks" target="_blank" rel="noopener">Neural networks category</a>.</small>
+</figure>
+</section>
+
+<section class="topic" id="transformer"><div class="kicker">13 · Model architecture</div><h2>Transformer</h2>
+<p><b>A Transformer is a neural-network architecture designed to process sequences using attention mechanisms.</b> It is the foundation of many widely used language models.</p>
+<div class="flow"><span>Input tokens</span><i>→</i><span>Embeddings + position information</span><i>→</i><span>Attention &amp; network layers</span><i>→</i><span>Output scores</span><i>→</i><span>Next token</span></div>
+<h3>Key ideas</h3><ul><li><b>Token embeddings:</b> turn tokens into numerical vectors.</li><li><b>Position information:</b> helps represent token order.</li><li><b>Self-attention:</b> lets tokens use information from other relevant tokens.</li><li><b>Feed-forward layers:</b> further transform representations.</li><li><b>Repeated layers:</b> build richer contextual representations.</li></ul>
+<figure class="figure">
+<img loading="lazy" src="https://commons.wikimedia.org/wiki/Special:FilePath/Transformer,_full_architecture.png" alt="Full Transformer neural network architecture diagram">
+<figcaption>Transformer architecture: the original encoder-decoder design combines embeddings, positional information, attention and feed-forward layers.</figcaption>
+<small>Image: Wikimedia Commons, <a href="https://commons.wikimedia.org/wiki/File:Transformer,_full_architecture.png" target="_blank" rel="noopener">Transformer, full architecture</a>.</small>
+</figure>
+<div class="callout">A Transformer is an architecture, not a chatbot by itself. A product such as a chatbot also needs training, fine-tuning or other configuration, safety systems and an interface.</div>
+</section>
+
+<section class="topic" id="bert"><div class="kicker">14 · Encoder Transformer</div><h2>BERT Architecture</h2>
+<p><b>BERT (Bidirectional Encoder Representations from Transformers)</b> uses only the <b>Encoder stack</b> of the Transformer architecture to build deep, bidirectional representations of text.</p>
+<p>Unlike models that read strictly left-to-right, every token in BERT attends to tokens on <b>both its left and right sides simultaneously</b> across every layer.</p>
+<figure class="figure">
+<div class="svg-box">
+<svg viewBox="0 0 760 245" role="img" aria-label="Diagram of BERT bidirectional self-attention and Masked Language Modeling">
+  <rect x="0" y="0" width="760" height="245" rx="12" fill="#f8faff"/>
+  <text x="380" y="26" text-anchor="middle" font-size="14" font-weight="700" fill="#172033">BERT: Bidirectional Encoder &amp; Masked Language Modeling (MLM)</text>
+  <!-- Top prediction -->
+  <rect x="330" y="42" width="100" height="32" rx="8" fill="#0e9f9a"/>
+  <text x="380" y="62" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">Predict: "bank"</text>
+  <line x1="380" y1="92" x2="380" y2="76" stroke="#0e9f9a" stroke-width="2" marker-end="url(#arrow-bert)"/>
+  <!-- Encoder block -->
+  <rect x="75" y="94" width="610" height="62" rx="12" fill="#edf2ff" stroke="#315efb" stroke-width="1.8"/>
+  <text x="380" y="121" text-anchor="middle" font-size="12" font-weight="700" fill="#1e40af">Transformer Encoder Layers (Bidirectional Self-Attention)</text>
+  <text x="380" y="140" text-anchor="middle" font-size="11" fill="#3b5998">Every token connects to ALL other tokens (left ← and → right)</text>
+  <!-- Bidirectional arrows -->
+  <line x1="145" y1="184" x2="145" y2="158" stroke="#315efb" stroke-width="1.8"/>
+  <line x1="262" y1="184" x2="262" y2="158" stroke="#315efb" stroke-width="1.8"/>
+  <line x1="380" y1="184" x2="380" y2="158" stroke="#0e9f9a" stroke-width="2.2"/>
+  <line x1="498" y1="184" x2="498" y2="158" stroke="#315efb" stroke-width="1.8"/>
+  <line x1="615" y1="184" x2="615" y2="158" stroke="#315efb" stroke-width="1.8"/>
+  <!-- Input tokens -->
+  <rect x="95" y="186" width="100" height="36" rx="8" fill="#fff" stroke="#cbd5e1"/><text x="145" y="208" text-anchor="middle" font-size="12" font-weight="700" fill="#172033">[CLS] I</text>
+  <rect x="212" y="186" width="100" height="36" rx="8" fill="#fff" stroke="#cbd5e1"/><text x="262" y="208" text-anchor="middle" font-size="12" font-weight="700" fill="#172033">deposited</text>
+  <rect x="330" y="186" width="100" height="36" rx="8" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.6"/><text x="380" y="208" text-anchor="middle" font-size="12" font-weight="700" fill="#b45309">[MASK]</text>
+  <rect x="448" y="186" width="100" height="36" rx="8" fill="#fff" stroke="#cbd5e1"/><text x="498" y="208" text-anchor="middle" font-size="12" font-weight="700" fill="#172033">at the</text>
+  <rect x="565" y="186" width="100" height="36" rx="8" fill="#fff" stroke="#cbd5e1"/><text x="615" y="208" text-anchor="middle" font-size="12" font-weight="700" fill="#172033">branch</text>
+  <defs><marker id="arrow-bert" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#0e9f9a"/></marker></defs>
+</svg>
+</div>
+<figcaption>BERT sees words on both sides of [MASK] at once, allowing it to disambiguate meaning from full sentence context.</figcaption>
+</figure>
+<h3>How BERT is trained &amp; used</h3>
+<ul><li><b>Masked Language Modeling (MLM):</b> Randomly hides ~15% of input tokens with <code>[MASK]</code> and trains the encoder to predict them using surrounding words.</li><li><b>Next Sentence Prediction (NSP):</b> Trains the model to judge whether Sentence B logically follows Sentence A.</li><li><b>Best suited for:</b> Text classification, semantic search embeddings, Named Entity Recognition (NER), and extractive question answering—not open-ended story or chat generation.</li></ul>
+</section>
+
+<section class="topic" id="gpt"><div class="kicker">15 · Decoder Transformer</div><h2>GPT Architecture</h2>
+<p><b>GPT (Generative Pre-trained Transformer)</b> uses a <b>Decoder-only</b> Transformer architecture trained for <b>autoregressive next-token prediction</b>.</p>
+<p>To prevent the model from “cheating” by looking ahead at future words during training, GPT applies <b>causal (masked) self-attention</b>: each token can attend only to itself and earlier tokens in the sequence.</p>
+<figure class="figure">
+<div class="svg-box">
+<svg viewBox="0 0 760 245" role="img" aria-label="Diagram of GPT causal autoregressive decoder predicting one token at a time from left to right">
+  <rect x="0" y="0" width="760" height="245" rx="12" fill="#f8faff"/>
+  <text x="380" y="26" text-anchor="middle" font-size="14" font-weight="700" fill="#172033">GPT: Causal Decoder &amp; Autoregressive Next-Token Prediction</text>
+  <!-- Shifted outputs -->
+  <rect x="110" y="42" width="105" height="32" rx="8" fill="#e0e7ff"/><text x="162" y="62" text-anchor="middle" font-size="12" font-weight="700" fill="#315efb">AI</text>
+  <rect x="255" y="42" width="105" height="32" rx="8" fill="#e0e7ff"/><text x="307" y="62" text-anchor="middle" font-size="12" font-weight="700" fill="#315efb">learns</text>
+  <rect x="400" y="42" width="105" height="32" rx="8" fill="#e0e7ff"/><text x="452" y="62" text-anchor="middle" font-size="12" font-weight="700" fill="#315efb">from</text>
+  <rect x="545" y="42" width="105" height="32" rx="8" fill="#0e9f9a"/><text x="597" y="62" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">data (Next)</text>
+  <!-- Arrows up -->
+  <line x1="162" y1="94" x2="162" y2="76" stroke="#315efb" stroke-width="1.8" marker-end="url(#arrow-gpt)"/>
+  <line x1="307" y1="94" x2="307" y2="76" stroke="#315efb" stroke-width="1.8" marker-end="url(#arrow-gpt)"/>
+  <line x1="452" y1="94" x2="452" y2="76" stroke="#315efb" stroke-width="1.8" marker-end="url(#arrow-gpt)"/>
+  <line x1="597" y1="94" x2="597" y2="76" stroke="#0e9f9a" stroke-width="2.2" marker-end="url(#arrow-gpt)"/>
+  <!-- Decoder block -->
+  <rect x="85" y="96" width="590" height="62" rx="12" fill="#edf2ff" stroke="#315efb" stroke-width="1.8"/>
+  <text x="380" y="122" text-anchor="middle" font-size="12" font-weight="700" fill="#1e40af">Transformer Decoder Layers (Causal Masked Self-Attention)</text>
+  <text x="380" y="141" text-anchor="middle" font-size="11" fill="#3b5998">Each token attends ONLY to itself and past tokens (future tokens are masked)</text>
+  <!-- Arrows from inputs -->
+  <line x1="162" y1="184" x2="162" y2="160" stroke="#315efb" stroke-width="1.8"/>
+  <line x1="307" y1="184" x2="307" y2="160" stroke="#315efb" stroke-width="1.8"/>
+  <line x1="452" y1="184" x2="452" y2="160" stroke="#315efb" stroke-width="1.8"/>
+  <line x1="597" y1="184" x2="597" y2="160" stroke="#315efb" stroke-width="1.8"/>
+  <!-- Input tokens -->
+  <rect x="110" y="186" width="105" height="36" rx="8" fill="#fff" stroke="#cbd5e1"/><text x="162" y="208" text-anchor="middle" font-size="12" font-weight="700" fill="#172033">&lt;BOS&gt;</text>
+  <rect x="255" y="186" width="105" height="36" rx="8" fill="#fff" stroke="#cbd5e1"/><text x="307" y="208" text-anchor="middle" font-size="12" font-weight="700" fill="#172033">AI</text>
+  <rect x="400" y="186" width="105" height="36" rx="8" fill="#fff" stroke="#cbd5e1"/><text x="452" y="208" text-anchor="middle" font-size="12" font-weight="700" fill="#172033">learns</text>
+  <rect x="545" y="186" width="105" height="36" rx="8" fill="#fff" stroke="#cbd5e1"/><text x="597" y="208" text-anchor="middle" font-size="12" font-weight="700" fill="#172033">from</text>
+  <defs><marker id="arrow-gpt" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#315efb"/></marker></defs>
+</svg>
+</div>
+<figcaption>GPT predicts one token at a time from left to right, then feeds each newly generated token back in to continue.</figcaption>
+</figure>
+<h3>BERT vs. GPT at a glance</h3>
+<table><tr><th>Feature</th><th>BERT</th><th>GPT</th></tr>
+<tr><td>Transformer part</td><td>Encoder-only</td><td>Decoder-only</td></tr>
+<tr><td>Attention direction</td><td>Bidirectional (left + right)</td><td>Causal / unidirectional (left-to-right only)</td></tr>
+<tr><td>Pre-training objective</td><td>Masked Language Modeling (fill in blanks)</td><td>Autoregressive next-token prediction</td></tr>
+<tr><td>Primary strength</td><td>Understanding, search embeddings, classification</td><td>Text generation, chat, coding, reasoning</td></tr></table>
+</section>
+
+<section class="topic" id="prompt-engineering"><div class="kicker">16 · Guiding outputs</div><h2>Prompt Engineering</h2>
+<p><b>Prompt engineering is the practice of crafting and structuring inputs—instructions, context, formatting rules, and constraints—to guide an LLM toward accurate, reliable outputs without changing its weights.</b></p>
+<div class="grid">
+<div class="mini"><b>1. Clear Role &amp; Task</b><p>Specify who the model should act as and the exact action to perform (e.g., “Act as a Python tutor. Explain decorators in 3 bullet points.”).</p></div>
+<div class="mini"><b>2. Grounding Context</b><p>Provide reference text, rules, or data inside the prompt so the model relies on your facts rather than guessing.</p></div>
+<div class="mini"><b>3. Output Format &amp; Constraints</b><p>Define length limits, tone, or strict schemas like JSON, Markdown tables, or step-by-step lists.</p></div>
+<div class="mini"><b>4. Step-by-Step Reasoning</b><p>Ask the model to break down logic step by step before giving a final answer on math or multi-step problems.</p></div>
+</div>
+<div class="example"><b>Weak prompt:</b> “Summarize this.”<br><b>Engineered prompt:</b> “Summarize the customer support transcript below into 3 bullet points: (1) core issue, (2) root cause, and (3) next action. Keep it under 60 words and use only facts from the transcript.”</div>
+</section>
+
+<section class="topic" id="few-shot"><div class="kicker">17 · In-context learning</div><h2>Zero-shot and Few-shot Learning</h2>
+<p><b>Zero-shot and few-shot learning describe how many task examples you include inside your prompt at inference time</b>—without updating any model weights.</p>
+<div class="grid">
+<div class="mini">
+<b>Zero-shot learning (0 examples)</b>
+<p>You give only the instruction and input, relying entirely on the model’s pre-trained knowledge.</p>
+<div class="example"><b>Prompt:</b><br>Classify sentiment as Positive or Negative.<br>Text: “The battery died in two hours.”<br>Sentiment:</div>
+</div>
+<div class="mini">
+<b>Few-shot learning (2–10 examples)</b>
+<p>You include a few input–output demonstrations in the prompt to teach exact formatting, labels, or edge cases.</p>
+<div class="example"><b>Prompt:</b><br>“Loved the screen!” → Positive<br>“App crashes on launch.” → Negative<br>“Battery died in two hours.” →</div>
+</div>
+</div>
+<div class="callout"><b>Tip:</b> Use zero-shot for straightforward tasks. Switch to few-shot when you need consistent formatting, domain-specific labels, or subtle tone matching.</div>
+</section>
+
+<section class="topic" id="fine-tuning"><div class="kicker">18 · Specialising models</div><h2>Fine-tuning</h2>
+<p><b>Fine-tuning adapts a pre-trained model to a specialised domain, style, or task by continuing training on a curated dataset of examples.</b> Unlike prompt engineering, fine-tuning updates model parameters.</p>
+<figure class="figure">
+<div class="svg-box">
+<svg viewBox="0 0 760 220" role="img" aria-label="Comparison of Full Fine-Tuning updating all weights versus LoRA PEFT updating small adapter matrices">
+  <rect x="0" y="0" width="760" height="220" rx="12" fill="#f8faff"/>
+  <text x="380" y="26" text-anchor="middle" font-size="14" font-weight="700" fill="#172033">Full Fine-Tuning vs. Parameter-Efficient Fine-Tuning (LoRA)</text>
+  <!-- Left box -->
+  <rect x="30" y="46" width="335" height="154" rx="12" fill="#fff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="197" y="72" text-anchor="middle" font-size="13" font-weight="700" fill="#172033">Full Fine-Tuning</text>
+  <rect x="85" y="88" width="225" height="60" rx="9" fill="#fee2e2" stroke="#ef4444" stroke-width="1.5"/>
+  <text x="197" y="114" text-anchor="middle" font-size="12" font-weight="700" fill="#b91c1c">All Base Model Weights (100%)</text>
+  <text x="197" y="133" text-anchor="middle" font-size="11" fill="#7f1d1d">Updated during training</text>
+  <text x="197" y="176" text-anchor="middle" font-size="11" fill="#617087">High GPU memory &amp; storage per task</text>
+  <!-- Right box -->
+  <rect x="395" y="46" width="335" height="154" rx="12" fill="#fff" stroke="#315efb" stroke-width="1.6"/>
+  <text x="562" y="72" text-anchor="middle" font-size="13" font-weight="700" fill="#315efb">PEFT / LoRA (Low-Rank Adaptation)</text>
+  <rect x="425" y="88" width="165" height="60" rx="9" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/>
+  <text x="507" y="114" text-anchor="middle" font-size="11" font-weight="700" fill="#0369a1">Base Weights (Frozen)</text>
+  <text x="507" y="132" text-anchor="middle" font-size="10" fill="#075985">Unchanged (99%+)</text>
+  <text x="603" y="122" text-anchor="middle" font-size="16" font-weight="700" fill="#315efb">+</text>
+  <rect x="616" y="88" width="90" height="60" rx="9" fill="#dcfce7" stroke="#16a34a" stroke-width="1.6"/>
+  <text x="661" y="114" text-anchor="middle" font-size="11" font-weight="700" fill="#15803d">LoRA</text>
+  <text x="661" y="132" text-anchor="middle" font-size="10" fill="#166534">Trained (&lt;1%)</text>
+  <text x="562" y="176" text-anchor="middle" font-size="11" fill="#2347b5">Fast training, tiny adapter files, low VRAM</text>
+</svg>
+</div>
+<figcaption>LoRA freezes the large base model and trains lightweight low-rank adapter matrices, cutting memory costs dramatically.</figcaption>
+</figure>
+<ul><li><b>Full fine-tuning:</b> Updates every parameter in the neural network; powerful but expensive in GPU memory and compute.</li><li><b>LoRA &amp; QLoRA (PEFT):</b> Freezes original weights and trains small low-rank adapter layers (QLoRA combines this with 4-bit quantization so large models fit on a single GPU).</li><li><b>When to fine-tune:</b> Use fine-tuning to teach consistent output schemas, domain jargon, coding styles, or tone when prompt instructions alone fall short.</li></ul>
+</section>
+
+<section class="topic" id="rag"><div class="kicker">19 · Connecting LLMs to trusted information</div><h2>Retrieval-Augmented Generation (RAG)</h2>
+<p><b>RAG is a technique that gives an LLM relevant information from an external knowledge source before it generates an answer.</b> Instead of depending only on what the model learned during training, the system retrieves useful content — such as company documents, manuals, PDFs or a knowledge base — and adds it to the prompt.</p>
+<figure class="figure">
+<img loading="lazy" src="https://commons.wikimedia.org/wiki/Special:FilePath/RAG_diagram.svg" alt="Retrieval augmented generation diagram showing a user query, document retrieval and an LLM generating an answer">
+<figcaption>RAG combines a user's question with relevant retrieved documents, then sends the combined context to an LLM to generate a grounded response.</figcaption>
+<small>Image: Turtlecrown, Wikimedia Commons, <a href="https://commons.wikimedia.org/wiki/File:RAG_diagram.svg" target="_blank" rel="noopener">RAG diagram</a> (CC BY-SA 4.0).</small>
+</figure>
+<h3>How RAG works — step by step</h3>
+<div class="flow"><span>User question</span><i>→</i><span>Retrieve relevant content</span><i>→</i><span>Augment prompt</span><i>→</i><span>LLM generates answer</span><i>→</i><span>Response</span></div>
+<div class="grid">
+<div class="mini"><b>1. Prepare documents</b><p>Collect PDFs, web pages, policies or other knowledge sources.</p></div>
+<div class="mini"><b>2. Chunk &amp; embed</b><p>Split documents into smaller passages and convert each passage into an embedding vector.</p></div>
+<div class="mini"><b>3. Retrieve</b><p>Convert the user's question into an embedding and search for the most relevant chunks in a vector database or search index.</p></div>
+<div class="mini"><b>4. Augment &amp; generate</b><p>Add retrieved passages to the prompt. The LLM uses the question and context to create a response.</p></div>
+</div>
+<h3>Practical example — college placement policy assistant</h3>
+<div class="example"><b>Question:</b> “What is the attendance requirement for the placement training?”<br><b>Knowledge source:</b> The college's uploaded placement policy PDF.<br><b>Retrieval:</b> RAG finds the paragraph that mentions the attendance rule.<br><b>Augmented prompt:</b> The question plus that paragraph is passed to the LLM.<br><b>Answer:</b> The assistant explains the rule using the retrieved policy information.</div>
+<div class="callout"><b>Remember:</b> RAG does not usually change the LLM's internal weights. It retrieves external information at answer time and supplies it as context. Retrieval quality, document freshness, permissions and citations still need to be managed.</div>
+<h3>RAG vs fine-tuning</h3>
+<table><tr><th>RAG</th><th>Fine-tuning</th></tr><tr><td>Supplies external information at query time.</td><td>Further trains model weights on examples.</td></tr><tr><td>Useful for changing facts, policies and document collections.</td><td>Useful for adapting style, format or task behaviour.</td></tr><tr><td>Knowledge can be updated by updating the indexed sources.</td><td>New training may be needed to incorporate new examples or behaviours.</td></tr></table>
+</section>
+
+<section class="topic" id="hallucination"><div class="kicker">20 · Reliability &amp; safety</div><h2>AI Hallucination</h2>
+<p><b>An AI hallucination occurs when a model generates confident, fluent-sounding text that is factually incorrect, fabricated, or unsupported by the provided context.</b></p>
+<div class="example"><b>Common examples:</b> Inventing fake academic citations or legal cases, referencing software functions that do not exist, or adding unverified details when summarizing a document.</div>
+<h3>Why hallucinations happen</h3>
+<ul><li><b>Statistical next-token prediction:</b> LLMs are trained to predict plausible-sounding continuations, not to query an internal database of verified facts.</li><li><b>Knowledge gaps &amp; ambiguity:</b> When asked about obscure events, post-cutoff news, or vague questions, the model may bridge gaps with likely-sounding patterns.</li></ul>
+<h3>How to reduce hallucinations</h3>
+<div class="grid">
+<div class="mini"><b>Use RAG &amp; grounding</b><p>Supply trusted source documents and instruct the model to answer strictly from that text.</p></div>
+<div class="mini"><b>Allow abstention</b><p>Explicitly tell the model: “If the answer is not in the context, say ‘I don’t know’.”</p></div>
+<div class="mini"><b>Lower temperature</b><p>Use lower temperature settings for factual extraction and Q&amp;A tasks.</p></div>
+<div class="mini"><b>Verify &amp; cite</b><p>Require source citations and validate critical outputs with human review or automated checks.</p></div>
+</div>
+</section>
+
+<section class="topic" id="ssl"><div class="kicker">21 · Training approach</div><h2>Self-supervised Learning</h2>
+<p><b>Self-supervised learning creates training targets from the data itself</b>, reducing the need for people to label every example manually.</p>
+<div class="example"><b>Text example:</b> Input: “The sun rises in the ___.” The model is trained to predict a missing or next token such as “east”. It learns from the structure of the text.</div>
+<p>Many LLMs first learn language patterns through self-supervised pre-training. They may then receive additional training to follow instructions or perform specific tasks.</p>
+</section>
+
+<section class="topic" id="rl"><div class="kicker">22 · Learning through feedback</div><h2>Reinforcement Learning (RL)</h2>
+<p><b>Reinforcement learning trains an agent to make decisions by interacting with an environment and receiving rewards or penalties.</b></p>
+<div class="flow"><span>Agent</span><i>→ action →</i><span>Environment</span><i>→ feedback →</i><span>Reward</span><i>→</i><span>Improve strategy</span></div>
+<h3>Important terms</h3><ul><li><b>Agent:</b> the learner or decision-maker.</li><li><b>Environment:</b> the world or system it interacts with.</li><li><b>Action:</b> a choice made by the agent.</li><li><b>Reward:</b> feedback about the result.</li><li><b>Policy:</b> the strategy used to choose actions.</li></ul>
+<div class="example"><b>Example — learning a game:</b> An agent tries moves. Moves that lead to winning receive positive rewards; poor moves receive lower rewards or penalties. Over many attempts, the agent improves its strategy.</div>
+<p>Reinforcement learning from human feedback (RLHF) is one approach used in some AI development pipelines: human preferences help provide feedback that guides model behaviour.</p>
+</section>
+
+<section class="topic" id="quantization"><div class="kicker">23 · Model compression</div><h2>Quantization</h2>
+<p><b>Quantization reduces the numerical precision used to store a model’s weights (and sometimes activations)—for example, converting 16-bit floating-point numbers (FP16/BF16) into 8-bit (INT8) or 4-bit (INT4) integers.</b></p>
+<figure class="figure">
+<div class="svg-box">
+<svg viewBox="0 0 760 215" role="img" aria-label="Memory footprint comparison of a 7B parameter model across FP32, FP16, INT8, and INT4 quantization">
+  <rect x="0" y="0" width="760" height="215" rx="12" fill="#f8faff"/>
+  <text x="380" y="26" text-anchor="middle" font-size="14" font-weight="700" fill="#172033">Impact of Quantization on a 7-Billion Parameter Model</text>
+  <!-- Bars -->
+  <text x="40" y="64" font-size="12" font-weight="700" fill="#172033">FP32 (32-bit)</text>
+  <rect x="155" y="48" width="520" height="24" rx="6" fill="#94a3b8"/>
+  <text x="685" y="64" font-size="12" font-weight="700" fill="#475569">~28 GB</text>
+
+  <text x="40" y="102" font-size="12" font-weight="700" fill="#172033">FP16 / BF16</text>
+  <rect x="155" y="86" width="260" height="24" rx="6" fill="#315efb"/>
+  <text x="425" y="102" font-size="12" font-weight="700" fill="#2347b5">~14 GB (Standard)</text>
+
+  <text x="40" y="140" font-size="12" font-weight="700" fill="#172033">INT8 (8-bit)</text>
+  <rect x="155" y="124" width="130" height="24" rx="6" fill="#0e9f9a"/>
+  <text x="295" y="140" font-size="12" font-weight="700" fill="#0f766e">~7 GB (2× smaller)</text>
+
+  <text x="40" y="178" font-size="12" font-weight="700" fill="#172033">INT4 / NF4</text>
+  <rect x="155" y="162" width="65" height="24" rx="6" fill="#16a34a"/>
+  <text x="230" y="178" font-size="12" font-weight="700" fill="#15803d">~3.5–4 GB (Fits on laptop/consumer GPUs)</text>
+</svg>
+</div>
+<figcaption>Lowering bit-width shrinks VRAM usage dramatically and speeds up memory transfers during token generation.</figcaption>
+</figure>
+<ul><li><b>Why it matters:</b> Large models are often bottlenecked by how fast weights can move from GPU memory to compute cores. Smaller weights mean faster generation and lower hardware costs.</li><li><b>Trade-off:</b> Compressing weights rounds numbers to a smaller grid, which can cause a tiny drop in accuracy—usually negligible at 8-bit or well-calibrated 4-bit, though noticeable below 4 bits.</li></ul>
+</section>
+
+<section class="topic" id="inference"><div class="kicker">24 · Running models in production</div><h2>Model Inference</h2>
+<p><b>Model inference is the live execution phase where a trained model takes an input prompt and computes an output.</b> Unlike training, no backpropagation or weight updates occur during inference.</p>
+<figure class="figure">
+<div class="svg-box">
+<svg viewBox="0 0 760 230" role="img" aria-label="Diagram comparing Prefill Phase and Decoding Phase with KV Cache during LLM inference">
+  <rect x="0" y="0" width="760" height="230" rx="12" fill="#f8faff"/>
+  <text x="380" y="26" text-anchor="middle" font-size="14" font-weight="700" fill="#172033">Two Phases of LLM Model Inference</text>
+  <!-- Phase 1 -->
+  <rect x="28" y="46" width="335" height="162" rx="12" fill="#fff" stroke="#315efb" stroke-width="1.6"/>
+  <text x="195" y="70" text-anchor="middle" font-size="13" font-weight="700" fill="#315efb">1. Prefill Phase (Parallel)</text>
+  <text x="195" y="92" text-anchor="middle" font-size="11" fill="#3d4a60">Processes ALL prompt tokens at once</text>
+  <rect x="56" y="106" width="278" height="32" rx="7" fill="#edf2ff"/>
+  <text x="195" y="126" text-anchor="middle" font-size="11" font-weight="700" fill="#2347b5">Input: "Explain quantum computing"</text>
+  <text x="195" y="158" text-anchor="middle" font-size="11" fill="#0e9f9a" font-weight="700">↓ Populates KV Cache &amp; outputs 1st token</text>
+  <text x="195" y="186" text-anchor="middle" font-size="10" fill="#617087">Compute-bound · Determines Time-to-First-Token (TTFT)</text>
+
+  <!-- Arrow between -->
+  <line x1="365" y1="127" x2="393" y2="127" stroke="#0e9f9a" stroke-width="2.4" marker-end="url(#arrow-inf)"/>
+
+  <!-- Phase 2 -->
+  <rect x="397" y="46" width="335" height="162" rx="12" fill="#fff" stroke="#0e9f9a" stroke-width="1.6"/>
+  <text x="564" y="70" text-anchor="middle" font-size="13" font-weight="700" fill="#0e9f9a">2. Decode Phase (Sequential)</text>
+  <text x="564" y="92" text-anchor="middle" font-size="11" fill="#3d4a60">Generates 1 new token per step in a loop</text>
+  <rect x="425" y="106" width="278" height="32" rx="7" fill="#eff8f8"/>
+  <text x="564" y="126" text-anchor="middle" font-size="11" font-weight="700" fill="#214c50">Reads &amp; updates KV Cache → "Quantum" → "uses"...</text>
+  <text x="564" y="158" text-anchor="middle" font-size="11" fill="#315efb" font-weight="700">↻ Repeats until &lt;EOS&gt; or max tokens</text>
+  <text x="564" y="186" text-anchor="middle" font-size="10" fill="#617087">Memory-bandwidth-bound · Determines tokens/sec</text>
+  <defs><marker id="arrow-inf" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#0e9f9a"/></marker></defs>
+</svg>
+</div>
+<figcaption>Prefill processes the prompt in parallel to populate the KV cache, while Decode generates response tokens sequentially.</figcaption>
+</figure>
+<h3>Key inference concepts</h3>
+<ul><li><b>KV (Key–Value) Cache:</b> Stores attention keys and values from earlier tokens in GPU memory so the model doesn’t have to recompute the entire prompt for every new word.</li><li><b>Key speed metrics:</b> <b>TTFT</b> (Time to First Token, driven by prefill) and <b>TPOT / tokens per second</b> (generation speed during decode).</li><li><b>Optimization techniques:</b> Quantization, continuous batching (grouping multiple user requests together), and speculative decoding (using a small fast draft model verified by the main model).</li></ul>
+</section>
+
+<section class="panel" id="quiz"><div class="kicker">Check your understanding</div><h2>Quick knowledge check</h2>
+<div class="quiz" data-answer="b"><p><b>1. Which field is the broadest?</b></p><button data-choice="a">Deep Learning</button><button data-choice="b">Artificial Intelligence</button><button data-choice="c">Tokens</button><div class="feedback"></div></div>
+<div class="quiz" data-answer="c"><p><b>2. What is a token?</b></p><button data-choice="a">A computer's physical memory chip</button><button data-choice="b">A reward in a game</button><button data-choice="c">A piece of text processed by a language model</button><div class="feedback"></div></div>
+<div class="quiz" data-answer="a"><p><b>3. What does temperature mainly influence?</b></p><button data-choice="a">Variation in generated output</button><button data-choice="b">The size of the training dataset</button><button data-choice="c">The number of Transformer layers</button><div class="feedback"></div></div>
+<div class="quiz" data-answer="b"><p><b>4. Which mechanism helps a Transformer relate different tokens?</b></p><button data-choice="a">A spreadsheet</button><button data-choice="b">Self-attention</button><button data-choice="c">A file system</button><div class="feedback"></div></div>
+<div class="quiz" data-answer="c"><p><b>5. In reinforcement learning, what guides the agent?</b></p><button data-choice="a">Only manually labelled images</button><button data-choice="b">A fixed list of keywords</button><button data-choice="c">Rewards or penalties from interaction</button><div class="feedback"></div></div>
+<div class="quiz" data-answer="a"><p><b>6. How does BERT differ from GPT?</b></p><button data-choice="a">BERT uses bidirectional encoder attention; GPT uses causal left-to-right decoder attention</button><button data-choice="b">BERT generates videos while GPT only classifies spam</button><button data-choice="c">BERT does not use attention mechanisms</button><div class="feedback"></div></div>
+<div class="quiz" data-answer="b"><p><b>7. What is the main goal of quantization?</b></p><button data-choice="a">To add more training layers to a model</button><button data-choice="b">To reduce weight precision (e.g., FP16 to INT4) to save memory and speed up inference</button><button data-choice="c">To increase the temperature setting automatically</button><div class="feedback"></div></div>
+<div class="quiz" data-answer="c"><p><b>8. What is an AI hallucination?</b></p><button data-choice="a">When a GPU runs out of memory</button><button data-choice="b">When a tokenizer splits a word into subwords</button><button data-choice="c">When a model generates plausible-sounding but factually false or ungrounded claims</button><div class="feedback"></div></div>
+</section>
+
+<section class="panel"><h2>One-minute revision</h2>
+<table><tr><th>Term</th><th>Remember it as…</th></tr>
+<tr><td>AI</td><td>The broad field of intelligent computer systems.</td></tr>
+<tr><td>ML</td><td>Learning patterns from data.</td></tr>
+<tr><td>DL</td><td>ML using multi-layer neural networks.</td></tr>
+<tr><td>GenAI</td><td>AI that generates new content.</td></tr>
+<tr><td>NLP</td><td>Enabling computers to understand, process, and generate human language.</td></tr>
+<tr><td>LLM</td><td>A large model for processing and generating language.</td></tr>
+<tr><td>Token</td><td>A piece of text a model processes.</td></tr>
+<tr><td>Context Window</td><td>Maximum input + output tokens an LLM can process in one pass.</td></tr>
+<tr><td>Temperature</td><td>A setting that influences output variation.</td></tr>
+<tr><td>Embedding</td><td>A learned vector representation.</td></tr>
+<tr><td>Word2Vec / GloVe</td><td>Static dense word vectors capturing semantic similarity and analogies.</td></tr>
+<tr><td>Attention</td><td>Weighing relevant context.</td></tr>
+<tr><td>Transformer</td><td>A neural-network architecture built around attention.</td></tr>
+<tr><td>BERT</td><td>Bidirectional encoder Transformer ideal for understanding, search, and classification.</td></tr>
+<tr><td>GPT</td><td>Causal decoder Transformer built for autoregressive next-token generation.</td></tr>
+<tr><td>Prompt Engineering</td><td>Structuring instructions, context, and constraints to guide model outputs.</td></tr>
+<tr><td>Zero-shot / Few-shot</td><td>Giving 0 examples vs. a few demonstration examples inside the prompt.</td></tr>
+<tr><td>Fine-tuning</td><td>Updating model weights (or LoRA adapters) on task-specific data.</td></tr>
+<tr><td>RAG</td><td>Retrieve relevant external information and give it to an LLM as context.</td></tr>
+<tr><td>AI Hallucination</td><td>Fluent, confident output that is factually wrong or unsupported by context.</td></tr>
+<tr><td>Self-supervised</td><td>Learning targets created from the data itself.</td></tr>
+<tr><td>Reinforcement learning</td><td>Learning actions from rewards and penalties.</td></tr>
+<tr><td>Quantization</td><td>Lowering numerical precision (e.g., FP16 to INT4) to shrink memory and boost speed.</td></tr>
+<tr><td>Model Inference</td><td>Running a trained model (Prefill + Decode with KV cache) to produce outputs.</td></tr>
+</table>
+</section>
+</main>
+</div>
+<footer>Learning Hub · AI Foundations · Built for clear, beginner-friendly study</footer>
+<script>
+document.querySelectorAll('.quiz').forEach(q=>{q.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{const ok=b.dataset.choice===q.dataset.answer;const f=q.querySelector('.feedback');f.textContent=ok?'Correct! Well done.':'Not quite — try again.';f.style.color=ok?'#087c55':'#b54735';}));});
+</script>
+</body>
+</html>
