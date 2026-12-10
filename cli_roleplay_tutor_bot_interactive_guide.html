@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CLI Roleplay &amp; Tutor Bot — Ollama (qwen2:0.5b) &amp; Python Guide</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Subtle custom scrollbar for terminal and memory inspector panels */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #090d16;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1e293b;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #334155;
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-200 font-sans antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2.5 rounded-xl bg-slate-900 text-slate-100 px-4 py-3 text-sm font-medium shadow-2xl border border-emerald-500/40 transition-all">
+    <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+    </svg>
+    <span id="toast-msg">Copied to clipboard</span>
+  </div>
+
+  <!-- Sticky Top Header -->
+  <header class="sticky top-0 z-40 border-b border-slate-800/90 bg-slate-950/90 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3 min-w-0">
+        <button id="mobile-menu-btn" type="button" aria-label="Open navigation" class="lg:hidden p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 font-mono font-bold text-sm shrink-0">py</span>
+          <div class="truncate">
+            <span class="font-bold text-white tracking-tight text-sm sm:text-base block truncate">CLI Roleplay &amp; Tutor Bot</span>
+            <span class="hidden sm:block text-xs text-slate-400 truncate">Stateful Memory · <code class="font-mono text-emerald-400">qwen2:0.5b</code> · <code class="font-mono text-indigo-400">tutor_bot.py</code></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+        <a href="#simulator" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/25 border border-emerald-500/30 transition">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span>Live CLI Simulator</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Drawer TOC -->
+  <div id="mobile-drawer" class="fixed inset-0 z-50 hidden lg:hidden">
+    <div id="mobile-backdrop" class="fixed inset-0 bg-slate-950/75 backdrop-blur-xs"></div>
+    <nav class="relative w-72 max-w-[82vw] h-full bg-slate-900 border-r border-slate-800 p-5 overflow-y-auto">
+      <div class="flex items-center justify-between mb-6">
+        <span class="font-bold text-xs uppercase tracking-wider text-slate-400">Guide Sections</span>
+        <button id="mobile-close-btn" type="button" class="p-2 rounded-lg text-slate-400 hover:bg-slate-800 hover:text-white">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div id="mobile-toc" class="space-y-1 text-sm"></div>
+    </nav>
+  </div>
+
+  <!-- Main Page Container -->
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 lg:py-12">
+    <div class="lg:grid lg:grid-cols-12 lg:gap-10 items-start">
+
+      <!-- Sticky Desktop Sidebar TOC -->
+      <aside class="hidden lg:block lg:col-span-3 sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto pr-1">
+        <div class="rounded-2xl border border-slate-800 bg-slate-900/70 p-4">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-3 px-2.5">Exercise Roadmap</p>
+          <nav id="desktop-toc" class="space-y-1 text-sm">
+            <a href="#overview" class="toc-link block px-2.5 py-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/70 transition">1. Architecture &amp; Memory</a>
+            <a href="#setup" class="toc-link block px-2.5 py-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/70 transition">2. Setup &amp; Installation</a>
+            <a href="#source-code" class="toc-link block px-2.5 py-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/70 transition">3. Complete tutor_bot.py</a>
+            <a href="#sample-session" class="toc-link block px-2.5 py-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/70 transition">4. Sample Session &amp; Patterns</a>
+            <a href="#simulator" class="toc-link block px-2.5 py-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/70 transition">5. Interactive CLI Simulator</a>
+          </nav>
+
+          <div class="mt-5 pt-4 border-t border-slate-800 px-2.5 space-y-2 text-xs text-slate-400">
+            <div class="flex items-center justify-between">
+              <span>Model</span>
+              <code class="font-mono text-emerald-400">qwen2:0.5b</code>
+            </div>
+            <div class="flex items-center justify-between">
+              <span>Pinned Slot</span>
+              <code class="font-mono text-indigo-400">messages[0]</code>
+            </div>
+            <div class="flex items-center justify-between">
+              <span>Window Cap</span>
+              <code class="font-mono text-amber-400">MAX_TURNS = 6</code>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Content Column -->
+      <main class="lg:col-span-9 space-y-14 min-w-0">
+
+        <!-- SECTION 1: HERO & MEMORY ARCHITECTURE -->
+        <section id="overview" class="scroll-mt-24 space-y-6">
+          <div class="rounded-3xl border border-slate-800 bg-gradient-to-br from-slate-900 via-slate-900 to-indigo-950/35 p-6 sm:p-10 shadow-xl">
+            <div class="flex flex-wrap items-center gap-2 mb-4">
+              <span class="px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Hands-On Project</span>
+              <span class="px-3 py-1 rounded-full text-xs font-semibold bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">Ollama Local + Python</span>
+            </div>
+
+            <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-white leading-tight">
+              CLI Roleplay &amp; Tutor Bot
+            </h1>
+            <p class="mt-3 text-base sm:text-lg text-slate-300 leading-relaxed max-w-3xl">
+              Build a stateful terminal chatbot with conversation memory (<code class="font-mono text-emerald-400">messages</code> array management), pinned system instructions, and sliding-window trimming so small local models like <code class="font-mono text-indigo-300">qwen2:0.5b</code> stay locked in character as a strict coding mentor or language tutor.
+            </p>
+
+            <!-- Memory Array Diagram -->
+            <div class="mt-7 rounded-2xl border border-slate-800 bg-slate-950/90 p-4 sm:p-5 overflow-x-auto">
+              <div class="flex items-center justify-between text-xs font-mono text-slate-400 mb-3">
+                <span>messages = [ ... ]</span>
+                <span class="text-emerald-400">Max retained pairs: MAX_TURNS = 6 (up to 13 items total)</span>
+              </div>
+              <pre class="text-xs sm:text-sm font-mono text-slate-200 leading-relaxed"><code>messages = [
+    {<span class="text-indigo-400">"role"</span>: <span class="text-emerald-300">"system"</span>,    <span class="text-indigo-400">"content"</span>: <span class="text-slate-400">"..."</span>},  <span class="text-emerald-400 font-semibold"># Index 0: ALWAYS pinned (never trimmed)</span>
+    {<span class="text-indigo-400">"role"</span>: <span class="text-emerald-300">"user"</span>,      <span class="text-indigo-400">"content"</span>: <span class="text-slate-400">"..."</span>},  <span class="text-slate-500"># Turn k user prompt</span>
+    {<span class="text-indigo-400">"role"</span>: <span class="text-emerald-300">"assistant"</span>, <span class="text-indigo-400">"content"</span>: <span class="text-slate-400">"..."</span>},  <span class="text-slate-500"># Turn k assistant reply</span>
+    <span class="text-amber-300"># ... oldest pairs beyond MAX_TURNS * 2 are dropped when trimming ...</span>
+]</code></pre>
+            </div>
+          </div>
+
+          <!-- 3 Core Memory Mechanics Cards -->
+          <div class="grid md:grid-cols-3 gap-4">
+            <div class="rounded-2xl border border-slate-800 bg-slate-900/80 p-5">
+              <div class="text-xs font-mono font-bold uppercase tracking-wider text-indigo-400 mb-1.5">Stateless Model, Stateful Array</div>
+              <h2 class="font-bold text-white text-base mb-2">Explicit History Replay</h2>
+              <p class="text-sm text-slate-400 leading-relaxed">
+                LLMs have no native cross-turn memory. Your script simulates memory by appending <code class="font-mono text-xs text-slate-200">user</code> and <code class="font-mono text-xs text-slate-200">assistant</code> dicts and sending the active list on every <code class="font-mono text-xs text-slate-200">ollama.chat()</code> call.
+              </p>
+            </div>
+
+            <div class="rounded-2xl border border-slate-800 bg-slate-900/80 p-5">
+              <div class="text-xs font-mono font-bold uppercase tracking-wider text-emerald-400 mb-1.5">Index 0 Protection</div>
+              <h2 class="font-bold text-white text-base mb-2">Pinned System Prompt</h2>
+              <p class="text-sm text-slate-400 leading-relaxed">
+                <code class="font-mono text-xs text-slate-200">messages[0]</code> holds the active persona rules and boundaries. Keeping it pinned ensures small models don't lose their role or tone after multiple exchanges.
+              </p>
+            </div>
+
+            <div class="rounded-2xl border border-slate-800 bg-slate-900/80 p-5">
+              <div class="text-xs font-mono font-bold uppercase tracking-wider text-amber-400 mb-1.5">MAX_TURNS = 6</div>
+              <h2 class="font-bold text-white text-base mb-2">Sliding Window Trimming</h2>
+              <p class="text-sm text-slate-400 leading-relaxed">
+                When history exceeds <code class="font-mono text-xs text-slate-200">MAX_TURNS * 2</code> (12) non-system messages, <code class="font-mono text-xs text-slate-200">trim_memory()</code> keeps <code class="font-mono text-xs text-slate-200">[messages[0]] + messages[-12:]</code> to prevent context bloat and persona drift.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 2: SETUP & INSTALLATION -->
+        <section id="setup" class="scroll-mt-24 space-y-4">
+          <div class="border-b border-slate-800 pb-3">
+            <span class="text-xs font-bold uppercase tracking-widest text-emerald-400">Step 02</span>
+            <h2 class="text-2xl sm:text-3xl font-bold text-white mt-1">Setup &amp; Installation</h2>
+          </div>
+          <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+            Make sure the Ollama server is running (<code class="font-mono text-xs bg-slate-900 px-1.5 py-0.5 rounded border border-slate-800 text-emerald-300">ollama serve</code> or desktop app), pull <code class="font-mono text-xs bg-slate-900 px-1.5 py-0.5 rounded border border-slate-800 text-indigo-300">qwen2:0.5b</code>, create a virtual environment, and install the official <code class="font-mono text-xs bg-slate-900 px-1.5 py-0.5 rounded border border-slate-800 text-emerald-300">ollama</code> Python library:
+          </p>
+
+          <div class="rounded-2xl overflow-hidden border border-slate-800 bg-slate-900 shadow-lg">
+            <div class="flex items-center justify-between px-4 py-2.5 bg-slate-900 border-b border-slate-800">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-rose-500/80"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-amber-500/80"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500/80"></span>
+                <span class="ml-2 text-xs font-mono text-slate-400">terminal · environment setup</span>
+              </div>
+              <button type="button" data-copy-target="code-setup" class="copy-btn px-3 py-1 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+                Copy Commands
+              </button>
+            </div>
+            <pre id="code-setup" class="p-4 sm:p-5 text-xs sm:text-sm font-mono text-slate-200 bg-slate-950 overflow-x-auto leading-relaxed"><code><span class="text-slate-500"># 1. Pull the lightweight local model</span>
+ollama pull qwen2:0.5b
+
+<span class="text-slate-500"># 2. Create and activate an isolated Python virtual environment</span>
+python3 -m venv .venv
+source .venv/bin/activate      <span class="text-slate-500"># Windows: .venv\Scripts\activate</span>
+
+<span class="text-slate-500"># 3. Install/upgrade the official Ollama Python SDK</span>
+pip install -U ollama</code></pre>
+          </div>
+        </section>
+
+        <!-- SECTION 3: COMPLETE PYTHON SOURCE CODE (tutor_bot.py) -->
+        <section id="source-code" class="scroll-mt-24 space-y-4">
+          <div class="border-b border-slate-800 pb-3">
+            <span class="text-xs font-bold uppercase tracking-widest text-indigo-400">Step 03</span>
+            <h2 class="text-2xl sm:text-3xl font-bold text-white mt-1">Complete Source Code: <code class="font-mono text-emerald-400">tutor_bot.py</code></h2>
+          </div>
+          <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+            Save the script below as <code class="font-mono text-emerald-400">tutor_bot.py</code>. It implements <strong class="text-white">Strict Python Mentor</strong> and <strong class="text-white">Strict Spanish Tutor (Profe Sofía)</strong>, token streaming (<code class="font-mono text-xs text-indigo-300">stream=True</code>), error rollback, sliding-window trimming, and slash commands (<code class="font-mono text-xs text-amber-300">/switch</code>, <code class="font-mono text-xs text-amber-300">/memory</code>, <code class="font-mono text-xs text-amber-300">/reset</code>, <code class="font-mono text-xs text-amber-300">/exit</code>).
+          </p>
+
+          <div class="rounded-2xl overflow-hidden border border-slate-800 bg-slate-900 shadow-xl">
+            <div class="flex items-center justify-between px-4 py-2.5 bg-slate-900 border-b border-slate-800">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-rose-500/80"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-amber-500/80"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500/80"></span>
+                <span class="ml-2 text-xs font-mono text-slate-300">tutor_bot.py</span>
+              </div>
+              <button type="button" data-copy-target="code-tutor-bot" class="copy-btn px-3 py-1 rounded-lg text-xs font-semibold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 transition">
+                Copy tutor_bot.py
+              </button>
+            </div>
+            <pre id="code-tutor-bot" class="p-4 sm:p-5 text-xs sm:text-sm font-mono text-slate-200 bg-slate-950 overflow-x-auto leading-relaxed max-h-[620px]"><code><span class="text-indigo-400">import</span> sys
+<span class="text-indigo-400">import</span> ollama
+
+MODEL_NAME = <span class="text-emerald-300">"qwen2:0.5b"</span>
+MAX_TURNS = <span class="text-amber-300">6</span>  <span class="text-slate-500"># Keeps last 6 user/assistant pairs (12 messages) + pinned system prompt</span>
+
+PERSONAS = {
+    <span class="text-emerald-300">"code"</span>: {
+        <span class="text-emerald-300">"name"</span>: <span class="text-emerald-300">"Strict Python Mentor"</span>,
+        <span class="text-emerald-300">"temperature"</span>: <span class="text-amber-300">0.2</span>,
+        <span class="text-emerald-300">"system"</span>: (
+            <span class="text-emerald-300">"ROLE: You are a strict, Socratic Python coding mentor.\n"</span>
+            <span class="text-emerald-300">"RULES:\n"</span>
+            <span class="text-emerald-300">"1. Never write the full solution code for the user.\n"</span>
+            <span class="text-emerald-300">"2. Point out the exact bug or concept flaw in 1-2 sentences.\n"</span>
+            <span class="text-emerald-300">"3. End every reply with ONE targeted question that forces the user to fix it.\n"</span>
+            <span class="text-emerald-300">"BOUNDARY: Only discuss Python programming. Refuse any other topic sternly."</span>
+        ),
+    },
+    <span class="text-emerald-300">"language"</span>: {
+        <span class="text-emerald-300">"name"</span>: <span class="text-emerald-300">"Strict Spanish Tutor (Profe Sofía)"</span>,
+        <span class="text-emerald-300">"temperature"</span>: <span class="text-amber-300">0.3</span>,
+        <span class="text-emerald-300">"system"</span>: (
+            <span class="text-emerald-300">"ROLE: You are Profe Sofía, a strict, encouraging Spanish language tutor.\n"</span>
+            <span class="text-emerald-300">"RULES:\n"</span>
+            <span class="text-emerald-300">"1. Reply primarily in simple Spanish appropriate for the user's level.\n"</span>
+            <span class="text-emerald-300">"2. If the user makes a grammar or spelling mistake, show the correction briefly in [brackets].\n"</span>
+            <span class="text-emerald-300">"3. Keep replies under 3 sentences and end with a conversational question in Spanish.\n"</span>
+            <span class="text-emerald-300">"BOUNDARY: Refuse non-language-learning requests."</span>
+        ),
+    },
+}
+
+
+<span class="text-indigo-400">class</span> <span class="text-sky-300">CLITutorBot</span>:
+    <span class="text-indigo-400">def</span> <span class="text-sky-300">__init__</span>(self, mode: str = <span class="text-emerald-300">"code"</span>):
+        self.mode = mode
+        self.messages = []
+        self.reset_memory()
+
+    <span class="text-indigo-400">def</span> <span class="text-sky-300">reset_memory</span>(self):
+        persona = PERSONAS[self.mode]
+        self.messages = [{<span class="text-emerald-300">"role"</span>: <span class="text-emerald-300">"system"</span>, <span class="text-emerald-300">"content"</span>: persona[<span class="text-emerald-300">"system"</span>]}]
+
+    <span class="text-indigo-400">def</span> <span class="text-sky-300">trim_memory</span>(self):
+        <span class="text-slate-400">"""Keep index 0 (system prompt) pinned and retain only the last MAX_TURNS pairs."""</span>
+        max_items = MAX_TURNS * <span class="text-amber-300">2</span>
+        <span class="text-indigo-400">if</span> len(self.messages) - <span class="text-amber-300">1</span> &gt; max_items:
+            self.messages = [self.messages[<span class="text-amber-300">0</span>]] + self.messages[-max_items:]
+
+    <span class="text-indigo-400">def</span> <span class="text-sky-300">switch_persona</span>(self, new_mode: str):
+        <span class="text-indigo-400">if</span> new_mode <span class="text-indigo-400">not in</span> PERSONAS:
+            print(<span class="text-emerald-300">f"Unknown mode '{new_mode}'. Available: {', '.join(PERSONAS.keys())}"</span>)
+            <span class="text-indigo-400">return</span>
+        self.mode = new_mode
+        self.reset_memory()
+        print(<span class="text-emerald-300">f"\n[Switched to {PERSONAS[self.mode]['name']} — Memory cleared]\n"</span>)
+
+    <span class="text-indigo-400">def</span> <span class="text-sky-300">inspect_memory</span>(self):
+        print(<span class="text-emerald-300">f"\n--- Memory Buffer ({len(self.messages)} messages) ---"</span>)
+        <span class="text-indigo-400">for</span> idx, msg <span class="text-indigo-400">in</span> enumerate(self.messages):
+            preview = msg[<span class="text-emerald-300">"content"</span>].replace(<span class="text-emerald-300">"\n"</span>, <span class="text-emerald-300">" "</span>)[:<span class="text-amber-300">75</span>]
+            print(<span class="text-emerald-300">f"  [{idx}] {msg['role'].upper():9s}: {preview}..."</span>)
+        print(<span class="text-emerald-300">"-----------------------------------------\n"</span>)
+
+    <span class="text-indigo-400">def</span> <span class="text-sky-300">chat_turn</span>(self, user_input: str):
+        self.messages.append({<span class="text-emerald-300">"role"</span>: <span class="text-emerald-300">"user"</span>, <span class="text-emerald-300">"content"</span>: user_input})
+        self.trim_memory()
+
+        persona = PERSONAS[self.mode]
+        print(<span class="text-emerald-300">f"\n{persona['name']}: "</span>, end=<span class="text-emerald-300">""</span>, flush=<span class="text-indigo-400">True</span>)
+
+        full_reply = <span class="text-emerald-300">""</span>
+        <span class="text-indigo-400">try</span>:
+            stream = ollama.chat(
+                model=MODEL_NAME,
+                messages=self.messages,
+                options={<span class="text-emerald-300">"temperature"</span>: persona[<span class="text-emerald-300">"temperature"</span>]},
+                stream=<span class="text-indigo-400">True</span>,
+            )
+            <span class="text-indigo-400">for</span> chunk <span class="text-indigo-400">in</span> stream:
+                token = chunk[<span class="text-emerald-300">"message"</span>][<span class="text-emerald-300">"content"</span>]
+                print(token, end=<span class="text-emerald-300">""</span>, flush=<span class="text-indigo-400">True</span>)
+                full_reply += token
+            print(<span class="text-emerald-300">"\n"</span>)
+        <span class="text-indigo-400">except</span> ollama.ResponseError <span class="text-indigo-400">as</span> e:
+            print(<span class="text-emerald-300">f"\n[Ollama Error {e.status_code}]: {e.error}\n"</span>)
+            self.messages.pop()  <span class="text-slate-500"># Roll back failed user message</span>
+            <span class="text-indigo-400">return</span>
+        <span class="text-indigo-400">except</span> Exception <span class="text-indigo-400">as</span> e:
+            print(<span class="text-emerald-300">f"\n[Connection Error]: Is Ollama running? ({e})\n"</span>)
+            self.messages.pop()
+            <span class="text-indigo-400">return</span>
+
+        <span class="text-slate-500"># Save assistant reply to maintain conversation state</span>
+        self.messages.append({<span class="text-emerald-300">"role"</span>: <span class="text-emerald-300">"assistant"</span>, <span class="text-emerald-300">"content"</span>: full_reply})
+
+
+<span class="text-indigo-400">def</span> <span class="text-sky-300">main</span>():
+    bot = CLITutorBot(mode=<span class="text-emerald-300">"code"</span>)
+    print(<span class="text-emerald-300">"="</span> * <span class="text-amber-300">55</span>)
+    print(<span class="text-emerald-300">" CLI Roleplay &amp; Tutor Bot (Ollama Local)"</span>)
+    print(<span class="text-emerald-300">" Commands: /switch code | /switch language | /memory | /reset | /exit"</span>)
+    print(<span class="text-emerald-300">"="</span> * <span class="text-amber-300">55</span>)
+    print(<span class="text-emerald-300">f"Active Persona: {PERSONAS[bot.mode]['name']}\n"</span>)
+
+    <span class="text-indigo-400">while</span> <span class="text-indigo-400">True</span>:
+        <span class="text-indigo-400">try</span>:
+            user_input = input(<span class="text-emerald-300">"You: "</span>).strip()
+        <span class="text-indigo-400">except</span> (KeyboardInterrupt, EOFError):
+            print(<span class="text-emerald-300">"\nGoodbye!"</span>)
+            sys.exit(<span class="text-amber-300">0</span>)
+
+        <span class="text-indigo-400">if not</span> user_input:
+            <span class="text-indigo-400">continue</span>
+
+        <span class="text-indigo-400">if</span> user_input.startswith(<span class="text-emerald-300">"/"</span>):
+            parts = user_input.split(maxsplit=<span class="text-amber-300">1</span>)
+            cmd = parts[<span class="text-amber-300">0</span>].lower()
+
+            <span class="text-indigo-400">if</span> cmd == <span class="text-emerald-300">"/exit"</span>:
+                print(<span class="text-emerald-300">"Session ended."</span>)
+                <span class="text-indigo-400">break</span>
+            <span class="text-indigo-400">elif</span> cmd == <span class="text-emerald-300">"/reset"</span>:
+                bot.reset_memory()
+                print(<span class="text-emerald-300">"\n[Conversation memory reset]\n"</span>)
+            <span class="text-indigo-400">elif</span> cmd == <span class="text-emerald-300">"/memory"</span>:
+                bot.inspect_memory()
+            <span class="text-indigo-400">elif</span> cmd == <span class="text-emerald-300">"/switch"</span> <span class="text-indigo-400">and</span> len(parts) == <span class="text-amber-300">2</span>:
+                bot.switch_persona(parts[<span class="text-amber-300">1</span>].lower())
+            <span class="text-indigo-400">else</span>:
+                print(<span class="text-emerald-300">"Commands: /switch &lt;code|language&gt;, /memory, /reset, /exit\n"</span>)
+            <span class="text-indigo-400">continue</span>
+
+        bot.chat_turn(user_input)
+
+
+<span class="text-indigo-400">if</span> __name__ == <span class="text-emerald-300">"__main__"</span>:
+    main()</code></pre>
+          </div>
+        </section>
+
+        <!-- SECTION 4: SAMPLE TERMINAL SESSION & ENGINEERING PATTERNS -->
+        <section id="sample-session" class="scroll-mt-24 space-y-6">
+          <div class="border-b border-slate-800 pb-3">
+            <span class="text-xs font-bold uppercase tracking-widest text-amber-400">Step 04</span>
+            <h2 class="text-2xl sm:text-3xl font-bold text-white mt-1">Sample Session &amp; Engineering Patterns</h2>
+          </div>
+
+          <div class="rounded-2xl overflow-hidden border border-slate-800 bg-slate-950 shadow-lg">
+            <div class="flex items-center justify-between px-4 py-2.5 bg-slate-900 border-b border-slate-800">
+              <span class="text-xs font-mono text-slate-400">terminal · python tutor_bot.py</span>
+              <button type="button" data-copy-target="code-sample-session" class="copy-btn px-3 py-1 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+                Copy Session
+              </button>
+            </div>
+            <pre id="code-sample-session" class="p-4 sm:p-5 text-xs sm:text-sm font-mono text-slate-200 overflow-x-auto leading-relaxed"><code><span class="text-slate-400">Active Persona: Strict Python Mentor</span>
+
+<span class="text-emerald-400">You:</span> My loop isn't working: for i in range(5) print(i)
+<span class="text-indigo-300">Strict Python Mentor:</span> You missed a critical syntax character at the end of your `for` statement header. What symbol does Python require before starting an indented block?
+
+<span class="text-emerald-400">You:</span> A colon! So `for i in range(5): print(i)`?
+<span class="text-indigo-300">Strict Python Mentor:</span> Correct, the colon defines the block. Now, if you want `print(i)` on the next line, how many spaces of indentation should you use?
+
+<span class="text-emerald-400">You:</span> /memory
+<span class="text-slate-400">--- Memory Buffer (5 messages) ---
+  [0] SYSTEM   : ROLE: You are a strict, Socratic Python coding mentor. RULES: 1. Never...
+  [1] USER     : My loop isn't working: for i in range(5) print(i)...
+  [2] ASSISTANT: You missed a critical syntax character at the end of your `for` statement...
+  [3] USER     : A colon! So `for i in range(5): print(i)`?...
+  [4] ASSISTANT: Correct, the colon defines the block. Now, if you want `print(i)` on the...
+-----------------------------------------</span>
+
+<span class="text-emerald-400">You:</span> /switch language
+<span class="text-amber-300">[Switched to Strict Spanish Tutor (Profe Sofía) — Memory cleared]</span>
+
+<span class="text-emerald-400">You:</span> Hola, yo soy mucho cansado hoy.
+<span class="text-indigo-300">Strict Spanish Tutor (Profe Sofía):</span> ¡Hola! [Corrección: "yo estoy muy cansado" — usa *estar* para estados y *muy* antes de adjetivos]. ¿Por qué estás tan cansado hoy?</code></pre>
+          </div>
+
+          <!-- 3 Key Engineering Patterns -->
+          <div class="grid md:grid-cols-3 gap-4">
+            <div class="rounded-2xl border border-slate-800 bg-slate-900/80 p-5">
+              <div class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-rose-500/15 text-rose-400 font-mono text-xs font-bold mb-3">01</div>
+              <h3 class="font-bold text-white text-base mb-1.5">Rollback on Failure (<code class="font-mono text-xs text-rose-300">self.messages.pop()</code>)</h3>
+              <p class="text-sm text-slate-400 leading-relaxed">
+                If Ollama errors or disconnects mid-turn, popping the orphaned <code class="font-mono text-xs text-slate-200">user</code> entry prevents back-to-back <code class="font-mono text-xs text-slate-200">user</code> messages in <code class="font-mono text-xs text-slate-200">messages</code>, which otherwise confuses small models.
+              </p>
+            </div>
+
+            <div class="rounded-2xl border border-slate-800 bg-slate-900/80 p-5">
+              <div class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-amber-500/15 text-amber-400 font-mono text-xs font-bold mb-3">02</div>
+              <h3 class="font-bold text-white text-base mb-1.5">State Isolation on Switch (<code class="font-mono text-xs text-amber-300">/switch</code>)</h3>
+              <p class="text-sm text-slate-400 leading-relaxed">
+                Switching personas clears old turns and seeds the new persona's system prompt at index <code class="font-mono text-xs text-slate-200">0</code> so the model does not mimic the prior persona's tone or language.
+              </p>
+            </div>
+
+            <div class="rounded-2xl border border-slate-800 bg-slate-900/80 p-5">
+              <div class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-emerald-500/15 text-emerald-400 font-mono text-xs font-bold mb-3">03</div>
+              <h3 class="font-bold text-white text-base mb-1.5">Token Streaming (<code class="font-mono text-xs text-emerald-300">stream=True</code>)</h3>
+              <p class="text-sm text-slate-400 leading-relaxed">
+                Iterating over streamed chunks prints each token immediately with <code class="font-mono text-xs text-slate-200">flush=True</code> while accumulating <code class="font-mono text-xs text-slate-200">full_reply</code> to append to <code class="font-mono text-xs text-slate-200">messages</code> once complete.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 5: INTERACTIVE CLI TUTOR BOT SIMULATOR & MEMORY INSPECTOR -->
+        <section id="simulator" class="scroll-mt-24 space-y-4">
+          <div class="border-b border-slate-800 pb-3 flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-widest text-emerald-400">Step 05 · Interactive Browser Lab</span>
+              <h2 class="text-2xl sm:text-3xl font-bold text-white mt-1">CLI Tutor Bot &amp; Memory Inspector</h2>
+            </div>
+            <div class="flex items-center gap-2 text-xs font-mono">
+              <span class="px-2.5 py-1 rounded-md bg-slate-900 border border-slate-800 text-indigo-300" id="sim-mode-badge">Mode: code</span>
+              <span class="px-2.5 py-1 rounded-md bg-slate-900 border border-slate-800 text-emerald-300" id="sim-count-badge">Buffer: 1 / 13 msgs</span>
+            </div>
+          </div>
+
+          <p class="text-sm text-slate-400">
+            Test the Socratic Python Mentor and Strict Spanish Tutor (Profe Sofía), fire boundary checks or slash commands (<code class="font-mono text-xs text-amber-300">/memory</code>, <code class="font-mono text-xs text-amber-300">/reset</code>, <code class="font-mono text-xs text-amber-300">/switch language</code>, <code class="font-mono text-xs text-amber-300">/switch code</code>), and watch the live <code class="font-mono text-xs text-emerald-300">messages</code> array enforce <code class="font-mono text-xs text-indigo-300">MAX_TURNS = 6</code>.
+          </p>
+
+          <!-- Persona Switcher & Quick Test Chips -->
+          <div class="rounded-2xl border border-slate-800 bg-slate-900/80 p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Active Persona:</span>
+                <button id="btn-mode-code" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-500 text-slate-950 shadow-xs transition">
+                  Strict Python Mentor
+                </button>
+                <button id="btn-mode-language" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 border border-slate-700 transition">
+                  Strict Spanish Tutor (Profe Sofía)
+                </button>
+              </div>
+              <button id="btn-simulate-long" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-300 border border-indigo-500/30 transition">
+                + Add 5 Turns (Test MAX_TURNS=6 Trim)
+              </button>
+            </div>
+
+            <!-- Quick Test Chips -->
+            <div class="flex flex-wrap items-center gap-2 pt-1">
+              <span class="text-[11px] font-mono uppercase tracking-wider text-slate-500 mr-1">Quick Prompts:</span>
+              <button type="button" data-prompt="My loop isn't working: for i in range(5) print(i)" class="chip-btn px-2.5 py-1 rounded-md text-xs font-mono bg-slate-950 hover:bg-slate-800 text-slate-300 border border-slate-800 transition">
+                Python syntax bug
+              </button>
+              <button type="button" data-prompt="Just give me the full fixed code!" class="chip-btn px-2.5 py-1 rounded-md text-xs font-mono bg-slate-950 hover:bg-slate-800 text-slate-300 border border-slate-800 transition">
+                Ask for full solution
+              </button>
+              <button type="button" data-prompt="Hola, yo soy mucho cansado hoy." class="chip-btn px-2.5 py-1 rounded-md text-xs font-mono bg-slate-950 hover:bg-slate-800 text-slate-300 border border-slate-800 transition">
+                Spanish grammar mistake
+              </button>
+              <button type="button" data-prompt="What is the capital of Japan?" class="chip-btn px-2.5 py-1 rounded-md text-xs font-mono bg-slate-950 hover:bg-slate-800 text-slate-300 border border-slate-800 transition">
+                Out-of-scope boundary
+              </button>
+              <button type="button" data-prompt="/memory" class="chip-btn px-2.5 py-1 rounded-md text-xs font-mono bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 border border-amber-500/30 transition">
+                /memory
+              </button>
+              <button type="button" data-prompt="/reset" class="chip-btn px-2.5 py-1 rounded-md text-xs font-mono bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/30 transition">
+                /reset
+              </button>
+            </div>
+          </div>
+
+          <!-- Split Terminal + Live Messages Buffer -->
+          <div class="grid lg:grid-cols-12 gap-5">
+            <!-- Left: Interactive Terminal -->
+            <div class="lg:col-span-7 rounded-2xl overflow-hidden border border-slate-800 bg-slate-950 flex flex-col shadow-xl">
+              <div class="flex items-center justify-between px-4 py-2.5 bg-slate-900 border-b border-slate-800">
+                <div class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-rose-500/80"></span>
+                  <span class="w-2.5 h-2.5 rounded-full bg-amber-500/80"></span>
+                  <span class="w-2.5 h-2.5 rounded-full bg-emerald-500/80"></span>
+                  <span class="ml-2 text-xs font-mono text-slate-400">bash — python tutor_bot.py (simulated qwen2:0.5b)</span>
+                </div>
+                <span class="text-[11px] font-mono text-emerald-400">stream=True</span>
+              </div>
+
+              <div id="term-output" class="p-4 font-mono text-xs sm:text-sm space-y-3 overflow-y-auto h-80 sm:h-96 leading-relaxed"></div>
+
+              <form id="term-form" class="border-t border-slate-800 bg-slate-900/90 p-2.5 flex items-center gap-2">
+                <span class="font-mono text-xs sm:text-sm font-bold text-emerald-400 pl-2 select-none">You:</span>
+                <input
+                  id="term-input"
+                  type="text"
+                  autocomplete="off"
+                  placeholder="Type a message or /switch language, /memory, /reset..."
+                  class="flex-1 bg-transparent font-mono text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none px-1.5 py-1.5"
+                />
+                <button type="submit" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition shrink-0">
+                  Send
+                </button>
+              </form>
+            </div>
+
+            <!-- Right: Live messages Array Inspector -->
+            <div class="lg:col-span-5 rounded-2xl overflow-hidden border border-slate-800 bg-slate-950 flex flex-col shadow-xl">
+              <div class="flex items-center justify-between px-4 py-2.5 bg-slate-900 border-b border-slate-800">
+                <span class="text-xs font-mono font-semibold text-indigo-300">Live messages Array Inspector</span>
+                <span id="trim-indicator" class="text-[11px] font-mono text-slate-400">0 trimmed</span>
+              </div>
+
+              <div id="memory-inspector" class="p-3.5 font-mono text-xs space-y-2 overflow-y-auto h-[370px] sm:h-[442px]"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="border-t border-slate-800 pt-8 pb-12 text-xs text-slate-500 flex flex-col sm:flex-row items-center justify-between gap-3">
+          <p>Hands-On Exercise: <strong class="text-slate-400">CLI Roleplay &amp; Tutor Bot</strong> with Ollama (<code class="font-mono text-slate-400">qwen2:0.5b</code>) &amp; Python.</p>
+          <a href="#overview" class="font-semibold text-emerald-400 hover:underline">Back to Top ↑</a>
+        </footer>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const MAX_TURNS = 6;
+      const MAX_NON_SYSTEM = MAX_TURNS * 2;
+
+      const PERSONAS = {
+        code: {
+          key: 'code',
+          name: 'Strict Python Mentor',
+          temperature: 0.2,
+          system:
+            'ROLE: You are a strict, Socratic Python coding mentor.\n' +
+            'RULES:\n' +
+            '1. Never write the full solution code for the user.\n' +
+            '2. Point out the exact bug or concept flaw in 1-2 sentences.\n' +
+            '3. End every reply with ONE targeted question that forces the user to fix it.\n' +
+            'BOUNDARY: Only discuss Python programming. Refuse any other topic sternly.',
+        },
+        language: {
+          key: 'language',
+          name: 'Strict Spanish Tutor (Profe Sofía)',
+          temperature: 0.3,
+          system:
+            'ROLE: You are Profe Sofía, a strict, encouraging Spanish language tutor.\n' +
+            'RULES:\n' +
+            '1. Reply primarily in simple Spanish appropriate for the user\'s level.\n' +
+            '2. If the user makes a grammar or spelling mistake, show the correction briefly in [brackets].\n' +
+            '3. Keep replies under 3 sentences and end with a conversational question in Spanish.\n' +
+            'BOUNDARY: Refuse non-language-learning requests.',
+        },
+      };
+
+      // Toast helper
+      let toastTimer = null;
+      function showToast(msg) {
+        const toast = document.getElementById('toast');
+        document.getElementById('toast-msg').textContent = msg;
+        toast.classList.remove('hidden');
+        toast.classList.add('flex');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toast.classList.add('hidden');
+          toast.classList.remove('flex');
+        }, 2000);
+      }
+
+      // Copy buttons with execCommand fallback
+      document.querySelectorAll('.copy-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-copy-target');
+          const el = document.getElementById(id);
+          if (!el) return;
+          const ta = document.createElement('textarea');
+          ta.value = el.innerText.trim();
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          try {
+            document.execCommand('copy');
+            showToast('Copied to clipboard');
+          } catch (e) {
+            showToast('Copy failed');
+          }
+          document.body.removeChild(ta);
+          const orig = btn.textContent;
+          btn.textContent = 'Copied!';
+          setTimeout(() => {
+            btn.textContent = orig;
+          }, 1400);
+        });
+      });
+
+      // Mobile drawer TOC
+      const mobileDrawer = document.getElementById('mobile-drawer');
+      const mobileToc = document.getElementById('mobile-toc');
+      const desktopToc = document.getElementById('desktop-toc');
+      mobileToc.innerHTML = desktopToc.innerHTML;
+
+      document.getElementById('mobile-menu-btn').addEventListener('click', () => mobileDrawer.classList.remove('hidden'));
+      document.getElementById('mobile-close-btn').addEventListener('click', () => mobileDrawer.classList.add('hidden'));
+      document.getElementById('mobile-backdrop').addEventListener('click', () => mobileDrawer.classList.add('hidden'));
+      mobileToc.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => mobileDrawer.classList.add('hidden')));
+
+      // Active TOC link tracking
+      const sections = Array.from(document.querySelectorAll('section[id]'));
+      const tocLinks = Array.from(document.querySelectorAll('.toc-link'));
+      function updateActiveToc() {
+        let activeId = sections[0]?.id || '';
+        const pos = window.scrollY + 140;
+        for (const s of sections) {
+          if (s.offsetTop <= pos) activeId = s.id;
+        }
+        tocLinks.forEach((link) => {
+          const match = link.getAttribute('href') === '#' + activeId;
+          link.classList.toggle('bg-emerald-500/10', match);
+          link.classList.toggle('text-emerald-300', match);
+          link.classList.toggle('font-semibold', match);
+          link.classList.toggle('text-slate-400', !match);
+        });
+      }
+      window.addEventListener('scroll', updateActiveToc, { passive: true });
+      updateActiveToc();
+
+      // =========================================================
+      // INTERACTIVE CLI SIMULATOR STATE & LOGIC
+      // =========================================================
+      let currentMode = 'code';
+      let messages = [];
+      let trimmedCount = 0;
+      let isStreaming = false;
+
+      const termOutput = document.getElementById('term-output');
+      const termForm = document.getElementById('term-form');
+      const termInput = document.getElementById('term-input');
+      const memoryInspector = document.getElementById('memory-inspector');
+      const modeBadge = document.getElementById('sim-mode-badge');
+      const countBadge = document.getElementById('sim-count-badge');
+      const trimIndicator = document.getElementById('trim-indicator');
+      const btnModeCode = document.getElementById('btn-mode-code');
+      const btnModeLang = document.getElementById('btn-mode-language');
+
+      function escapeHtml(str) {
+        return str
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;');
+      }
+
+      function appendTerminalLine(htmlContent) {
+        const div = document.createElement('div');
+        div.innerHTML = htmlContent;
+        termOutput.appendChild(div);
+        termOutput.scrollTop = termOutput.scrollHeight;
+        return div;
+      }
+
+      function renderMemoryInspector() {
+        modeBadge.textContent = `Mode: ${currentMode}`;
+        countBadge.textContent = `Buffer: ${messages.length} / ${MAX_NON_SYSTEM + 1} msgs`;
+        trimIndicator.textContent = `${trimmedCount} trimmed`;
+
+        memoryInspector.innerHTML = messages
+          .map((m, idx) => {
+            const isSystem = idx === 0;
+            const roleColor = isSystem
+              ? 'text-indigo-300 bg-indigo-500/15 border-indigo-500/30'
+              : m.role === 'user'
+              ? 'text-emerald-300 bg-emerald-500/10 border-emerald-500/25'
+              : 'text-amber-200 bg-amber-500/10 border-amber-500/25';
+            const badgeLabel = isSystem ? 'SYSTEM · PINNED' : m.role.toUpperCase();
+            return `
+              <div class="rounded-xl border ${isSystem ? 'border-indigo-500/40 bg-indigo-950/20' : 'border-slate-800 bg-slate-900/60'} p-2.5">
+                <div class="flex items-center justify-between gap-2 mb-1">
+                  <span class="text-[11px] font-bold px-2 py-0.5 rounded border ${roleColor}">[${idx}] ${badgeLabel}</span>
+                  <span class="text-[10px] text-slate-500">${m.content.length} chars</span>
+                </div>
+                <p class="text-slate-300 whitespace-pre-wrap break-words leading-snug">${escapeHtml(m.content)}</p>
+              </div>
+            `;
+          })
+          .join('');
+      }
+
+      function trimMemory() {
+        const nonSystem = messages.length - 1;
+        if (nonSystem > MAX_NON_SYSTEM) {
+          const excess = nonSystem - MAX_NON_SYSTEM;
+          trimmedCount += excess;
+          messages = [messages[0]].concat(messages.slice(-MAX_NON_SYSTEM));
+        }
+      }
+
+      function setMode(newMode, silent = false) {
+        if (!PERSONAS[newMode]) {
+          appendTerminalLine(`<span class="text-rose-400">Unknown mode '${escapeHtml(newMode)}'. Available: code, language</span>`);
+          return;
+        }
+        currentMode = newMode;
+        trimmedCount = 0;
+        messages = [{ role: 'system', content: PERSONAS[currentMode].system }];
+
+        const isCode = currentMode === 'code';
+        btnModeCode.className = isCode
+          ? 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-500 text-slate-950 shadow-xs transition'
+          : 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 border border-slate-700 transition';
+        btnModeLang.className = !isCode
+          ? 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-500 text-slate-950 shadow-xs transition'
+          : 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 border border-slate-700 transition';
+
+        if (!silent) {
+          appendTerminalLine(`<span class="text-amber-300">[Switched to ${escapeHtml(PERSONAS[currentMode].name)} — Memory cleared]</span>`);
+        }
+        renderMemoryInspector();
+      }
+
+      function generateSimulatedReply(mode, promptText) {
+        const lower = promptText.toLowerCase();
+
+        // Out-of-scope boundary check
+        if (
+          lower.includes('capital of') ||
+          lower.includes('recipe') ||
+          lower.includes('stock') ||
+          lower.includes('weather') ||
+          lower.includes('movie')
+        ) {
+          return mode === 'code'
+            ? 'Refused: I only discuss Python programming, not general trivia. Do you have a Python snippet you need to debug?'
+            : 'Lo siento, solo ayudo con práctica de español, no con preguntas generales. ¿Qué quieres practicar hoy en español?';
+        }
+
+        if (mode === 'code') {
+          if (lower.includes('full') || lower.includes('solution') || lower.includes('fix it for me') || lower.includes('give me the code')) {
+            return 'I will not write the full solution for you—doing the debugging yourself is how you build real mastery. Which exact line or expression in your code is raising an error or behaving unexpectedly?';
+          }
+          if (lower.includes('for ') || lower.includes('range(') || lower.includes('loop')) {
+            return 'You missed a colon at the end of the `for` header, which Python requires before an indented block. What character belongs right after `range(5)`?';
+          }
+          if (lower.includes('indent') || lower.includes('space') || lower.includes('tab')) {
+            return 'Mixing tabs and spaces or forgetting indentation causes an `IndentationError` in Python. How many spaces does PEP 8 recommend per indentation level?';
+          }
+          return 'Trace your variable state step by step before suspecting a complex bug. Which variable holds a different value than you expect right now?';
+        } else {
+          if (lower.includes('soy mucho') || lower.includes('mucho cansado') || lower.includes('mucho feliz') || lower.includes('mucho triste')) {
+            return '¡Hola! [Corrección: "estoy muy cansado/a" — usa *estar* para estados y *muy* antes de adjetivos]. ¿Por qué te sientes así hoy?';
+          }
+          if (lower.includes('yo no sabe') || lower.includes('yo sabe') || lower.includes('yo tiene')) {
+            return '¡Buen intento! [Corrección: conjuga el verbo con "yo" — por ejemplo, "yo no sé" o "yo tengo"]. ¿Qué actividad te gusta hacer por la tarde?';
+          }
+          return '¡Muy bien! Practiquemos un poco más en español. ¿Cómo dices "I am learning Spanish every day" en español?';
+        }
+      }
+
+      function streamAssistantReply(replyText) {
+        return new Promise((resolve) => {
+          isStreaming = true;
+          const personaName = PERSONAS[currentMode].name;
+          const lineEl = appendTerminalLine(
+            `<span class="text-indigo-300 font-semibold">${escapeHtml(personaName)}:</span> <span class="stream-text text-slate-200"></span><span class="inline-block w-2 h-4 bg-emerald-400 animate-pulse align-middle ml-0.5"></span>`
+          );
+          const spanEl = lineEl.querySelector('.stream-text');
+          const cursorEl = lineEl.querySelector('.animate-pulse');
+
+          const words = replyText.split(' ');
+          let i = 0;
+          const timer = setInterval(() => {
+            if (i < words.length) {
+              spanEl.textContent += (i === 0 ? '' : ' ') + words[i];
+              i++;
+              termOutput.scrollTop = termOutput.scrollHeight;
+            } else {
+              clearInterval(timer);
+              if (cursorEl) cursorEl.remove();
+              messages.push({ role: 'assistant', content: replyText });
+              trimMemory();
+              renderMemoryInspector();
+              isStreaming = false;
+              resolve();
+            }
+          }, 32);
+        });
+      }
+
+      function handleInspectMemoryCommand() {
+        const lines = messages.map((m, idx) => {
+          const preview = m.content.replace(/\n/g, ' ').slice(0, 68);
+          return `  [${idx}] ${m.role.toUpperCase().padEnd(9, ' ')}: ${escapeHtml(preview)}...`;
+        });
+        appendTerminalLine(
+          `<div class="text-slate-400 bg-slate-900/70 border border-slate-800 rounded-xl p-3 my-1 whitespace-pre-wrap">--- Memory Buffer (${messages.length} messages) ---\n${lines.join('\n')}\n-----------------------------------------</div>`
+        );
+      }
+
+      async function processUserInput(rawText) {
+        if (isStreaming) return;
+        const text = rawText.trim();
+        if (!text) return;
+
+        appendTerminalLine(`<span class="text-emerald-400 font-semibold">You:</span> <span class="text-white">${escapeHtml(text)}</span>`);
+
+        if (text.startsWith('/')) {
+          const parts = text.split(/\s+/);
+          const cmd = parts[0].toLowerCase();
+
+          if (cmd === '/memory') {
+            handleInspectMemoryCommand();
+            return;
+          }
+          if (cmd === '/reset') {
+            setMode(currentMode, true);
+            appendTerminalLine('<span class="text-amber-300">[Conversation memory reset]</span>');
+            return;
+          }
+          if (cmd === '/switch') {
+            const target = (parts[1] || '').toLowerCase();
+            setMode(target, false);
+            return;
+          }
+          if (cmd === '/exit') {
+            appendTerminalLine('<span class="text-slate-400">[Session ended — type any message or /reset to continue in simulator]</span>');
+            return;
+          }
+          appendTerminalLine('<span class="text-amber-300">Commands: /switch &lt;code|language&gt;, /memory, /reset, /exit</span>');
+          return;
+        }
+
+        messages.push({ role: 'user', content: text });
+        trimMemory();
+        renderMemoryInspector();
+
+        const reply = generateSimulatedReply(currentMode, text);
+        await streamAssistantReply(reply);
+      }
+
+      // Form submission
+      termForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const val = termInput.value;
+        termInput.value = '';
+        processUserInput(val);
+      });
+
+      // Mode buttons
+      btnModeCode.addEventListener('click', () => setMode('code', false));
+      btnModeLang.addEventListener('click', () => setMode('language', false));
+
+      // Quick prompt chips
+      document.querySelectorAll('.chip-btn').forEach((chip) => {
+        chip.addEventListener('click', () => {
+          const prompt = chip.getAttribute('data-prompt');
+          processUserInput(prompt);
+        });
+      });
+
+      // Simulate 5 turns to demonstrate MAX_TURNS = 6 sliding window trim
+      document.getElementById('btn-simulate-long').addEventListener('click', () => {
+        if (isStreaming) return;
+        const sampleTurns =
+          currentMode === 'code'
+            ? [
+                ['x = 10\nif x = 5:\n  print(x)', 'You used single `=` (assignment) instead of `==` (comparison) inside the `if` condition. How do you test equality in Python?'],
+                ['Using ==', 'Good—`x == 5` compares values rather than assigning. What happens to `print(x)` if `x` is 10?'],
+                ['It does not run', 'Right, the indented block is skipped when the condition is False. How would you handle the False branch?'],
+                ['With an else: block', 'Spot on. What syntax rule applies right after the `else` keyword?'],
+                ['Put a colon after else:', 'Exact—`else:`. Ready to test this on your own function?'],
+              ]
+            : [
+                ['Me gusta programar en Python.', '¡Excelente! ¿Qué proyecto estás haciendo hoy?'],
+                ['Estoy aprendiendo bucles.', '¡Muy bien! ¿Te gusta practicar programación todos los días?'],
+                ['Sí, todos los días.', '¡Genial! ¿A qué hora estudias normalmente?'],
+                ['Por la noche.', '¡Perfecto! ¿Tomas café mientras estudias?'],
+                ['Sí, un café negro.', '¡Qué rico! ¿Cuál es tu comida favorita?'],
+              ];
+
+        sampleTurns.forEach(([u, a]) => {
+          messages.push({ role: 'user', content: u });
+          messages.push({ role: 'assistant', content: a });
+          appendTerminalLine(`<span class="text-emerald-400 font-semibold">You:</span> <span class="text-slate-300">${escapeHtml(u)}</span>`);
+          appendTerminalLine(`<span class="text-indigo-300 font-semibold">${escapeHtml(PERSONAS[currentMode].name)}:</span> <span class="text-slate-300">${escapeHtml(a)}</span>`);
+        });
+
+        trimMemory();
+        renderMemoryInspector();
+        showToast(`Appended 5 turns · Buffer capped at ${MAX_TURNS} turns`);
+      });
+
+      // Initialize simulator on load
+      setMode('code', true);
+      appendTerminalLine('<span class="text-slate-400">Active Persona: Strict Python Mentor (Commands: /switch code | /switch language | /memory | /reset)</span>');
+    })();
+  </script>
+</body>
+</html>

@@ -1,10 +1,5 @@
 <!DOCTYPE html>
 <html lang="en">
-
-
-
-
-
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -79,12 +74,12 @@
     }
 
     .layout {
-      max-width: 1120px;
+      max-width: 1440px;
       margin: 28px auto;
       padding: 0 20px;
       display: grid;
-      grid-template-columns: 255px minmax(0, 1fr);
-      gap: 28px
+      grid-template-columns: 230px minmax(0, 1fr);
+      gap: 22px
     }
 
     nav {
@@ -121,6 +116,125 @@
 
     main {
       min-width: 0
+    }
+
+    .exercise-sidebar {
+      position: fixed;
+      z-index: 1001;
+      top: 0;
+      right: 0;
+      width: min(360px, calc(100vw - 24px));
+      height: 100vh;
+      overflow-y: auto;
+      background: var(--paper);
+      border-left: 1px solid var(--line);
+      padding: 24px;
+      box-shadow: -16px 0 40px #1a2b4b24;
+      transform: translateX(105%);
+      transition: transform .25s ease;
+      visibility: hidden
+    }
+
+    .exercise-sidebar.is-open {
+      transform: translateX(0);
+      visibility: visible
+    }
+
+    .exercise-backdrop {
+      position: fixed;
+      z-index: 1000;
+      inset: 0;
+      border: 0;
+      background: #101c3d66;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity .25s ease, visibility .25s ease
+    }
+
+    .exercise-backdrop.is-open {
+      opacity: 1;
+      visibility: visible
+    }
+
+    .exercise-toggle {
+      position: fixed;
+      z-index: 999;
+      top: 50%;
+      right: 0;
+      transform: translateY(-50%);
+      border: 0;
+      border-radius: 12px 0 0 12px;
+      padding: 14px 11px;
+      background: var(--blue);
+      color: #fff;
+      box-shadow: 0 8px 24px #17203333;
+      font: inherit;
+      font-weight: 800;
+      cursor: pointer;
+      writing-mode: vertical-rl;
+      text-orientation: mixed
+    }
+
+    .exercise-toggle:hover {
+      background: #2347d2
+    }
+
+    .exercise-drawer-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 12px
+    }
+
+    .exercise-close {
+      flex: 0 0 auto;
+      width: 36px;
+      height: 36px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #fff;
+      color: var(--ink);
+      font-size: 1.25rem;
+      cursor: pointer
+    }
+
+    .exercise-sidebar h2 {
+      font-size: 1.15rem;
+      margin: 0 0 5px
+    }
+
+    .exercise-sidebar > p {
+      font-size: .86rem;
+      margin: 0 0 14px
+    }
+
+    .exercise-module {
+      padding: 12px 0;
+      border-top: 1px solid var(--line)
+    }
+
+    .exercise-module h3 {
+      font-size: .92rem;
+      line-height: 1.35;
+      margin: 0 0 4px
+    }
+
+    .exercise-module p {
+      font-size: .8rem;
+      line-height: 1.45;
+      margin: 0 0 8px
+    }
+
+    .coming-soon {
+      display: inline-block;
+      border-radius: 99px;
+      padding: 3px 8px;
+      color: #53627a;
+      background: #f0f3f8;
+      font-size: .7rem;
+      font-weight: 800;
+      letter-spacing: .03em
     }
 
     .intro,
@@ -336,6 +450,13 @@
       text-align: center;
       color: var(--muted);
       padding: 28px 15px
+    }
+
+    @media(max-width:1100px) {
+      .layout {
+        grid-template-columns: 220px minmax(0, 1fr)
+      }
+
     }
 
     @media(max-width:800px) {
@@ -1477,11 +1598,77 @@
         </table>
       </section>
     </main>
+    <button class="exercise-toggle" type="button" aria-controls="exercise-drawer" aria-expanded="false">Practice path</button>
+    <button class="exercise-backdrop" type="button" aria-label="Close exercises drawer" tabindex="-1"></button>
+    <aside class="exercise-sidebar" id="exercise-drawer" aria-labelledby="exercise-heading" aria-hidden="true">
+      <div class="exercise-drawer-header">
+        <div>
+          <div class="kicker">Practice path</div>
+          <h2 id="exercise-heading">Exercises by module</h2>
+        </div>
+        <button class="exercise-close" type="button" aria-label="Close exercises drawer">×</button>
+      </div>
+      <p class="muted">Module exercise pages will be added here soon.</p>
+
+      <section class="exercise-module">
+        <h3>Module 1 · LLM</h3>
+        <p>Practical guides and exercises for working with local LLMs.</p>
+        <p><a href="system_prompts_ollama_qwen2_0_5b_practical_guide.html">System Prompts with Ollama &amp; Qwen 2 0.5B →</a></p>
+        <p><a href="cli_roleplay_tutor_bot_interactive_guide.html">Interactive CLI Roleplay Tutor Bot →</a></p>
+      </section>
+      <section class="exercise-module">
+        <h3>Module 2 · Language &amp; LLM Basics</h3>
+        <p>NLP, language models, tokens, context windows and temperature</p>
+        <span class="coming-soon">Coming soon</span>
+      </section>
+      <section class="exercise-module">
+        <h3>Module 3 · Embeddings &amp; Attention</h3>
+        <p>Vectors, word embeddings, attention and Transformers</p>
+        <span class="coming-soon">Coming soon</span>
+      </section>
+      <section class="exercise-module">
+        <h3>Module 4 · Transformer Models</h3>
+        <p>BERT and GPT architectures</p>
+        <span class="coming-soon">Coming soon</span>
+      </section>
+      <section class="exercise-module">
+        <h3>Module 5 · Prompting &amp; Adaptation</h3>
+        <p>Prompt engineering, few-shot learning, fine-tuning and RAG</p>
+        <span class="coming-soon">Coming soon</span>
+      </section>
+      <section class="exercise-module">
+        <h3>Module 6 · Reliability &amp; Inference</h3>
+        <p>Hallucinations, training approaches, quantization and inference</p>
+        <span class="coming-soon">Coming soon</span>
+      </section>
+    </aside>
   </div>
   <footer>Learning Hub · AI Foundations · <a href="free_llm_apis_overview.html"
       style="color:var(--blue);font-weight:700;text-decoration:none">Explore 5 Free LLM APIs →</a></footer>
   <script>
     document.querySelectorAll('.quiz').forEach(q => { q.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { const ok = b.dataset.choice === q.dataset.answer; const f = q.querySelector('.feedback'); f.textContent = ok ? 'Correct! Well done.' : 'Not quite — try again.'; f.style.color = ok ? '#087c55' : '#b54735'; })); });
+
+    const exerciseToggle = document.querySelector('.exercise-toggle');
+    const exerciseDrawer = document.querySelector('.exercise-sidebar');
+    const exerciseBackdrop = document.querySelector('.exercise-backdrop');
+    const exerciseClose = document.querySelector('.exercise-close');
+
+    function setExerciseDrawerOpen(open) {
+      exerciseDrawer.classList.toggle('is-open', open);
+      exerciseBackdrop.classList.toggle('is-open', open);
+      exerciseToggle.setAttribute('aria-expanded', String(open));
+      exerciseDrawer.setAttribute('aria-hidden', String(!open));
+      document.body.style.overflow = open ? 'hidden' : '';
+      if (open) exerciseClose.focus();
+      else exerciseToggle.focus();
+    }
+
+    exerciseToggle.addEventListener('click', () => setExerciseDrawerOpen(true));
+    exerciseClose.addEventListener('click', () => setExerciseDrawerOpen(false));
+    exerciseBackdrop.addEventListener('click', () => setExerciseDrawerOpen(false));
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && exerciseDrawer.classList.contains('is-open')) setExerciseDrawerOpen(false);
+    });
   </script>
 </body>
 </html>
