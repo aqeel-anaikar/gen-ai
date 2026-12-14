@@ -1,0 +1,3382 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Module 3: Multimodal AI (Vision, Audio &amp; Documents)</title>
+
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <!-- Tailwind CSS CDN & Custom Configuration -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            mono: ['JetBrains Mono', 'Fira Code', 'ui-monospace', 'monospace'],
+          },
+          colors: {
+            brand: {
+              dark: '#0F172A',
+              indigo: '#4F46E5',
+              cyan: '#06B6D4',
+              emerald: '#10B981',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Custom CSS Safeguards & Code Editor Polish -->
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #F8FAFC;
+      color: #0F172A;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Prevent horizontal overflow on flex/grid children */
+    .min-w-0-safe {
+      min-width: 0;
+    }
+
+    /* Crisp dark editor scrollbars */
+    pre {
+      font-family: 'JetBrains Mono', 'Fira Code', ui-monospace, monospace;
+      max-width: 100%;
+      overflow-x: auto;
+      tab-size: 4;
+      scrollbar-width: thin;
+      scrollbar-color: #334155 #090D16;
+    }
+
+    pre::-webkit-scrollbar {
+      height: 8px;
+      width: 8px;
+    }
+
+    pre::-webkit-scrollbar-track {
+      background: #090D16;
+    }
+
+    pre::-webkit-scrollbar-thumb {
+      background-color: #334155;
+      border-radius: 9999px;
+    }
+
+    pre::-webkit-scrollbar-thumb:hover {
+      background-color: #475569;
+    }
+
+    /* Responsive SVG safeguard */
+    svg {
+      max-width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* Range slider polish */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      border-radius: 9999px;
+      background: #CBD5E1;
+      outline: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #4F46E5;
+      cursor: pointer;
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.3);
+      transition: transform 0.15s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+    }
+
+    /* Toast notification animation */
+    @keyframes slideUpFade {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .toast-enter {
+      animation: slideUpFade 0.22s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 selection:bg-indigo-600 selection:text-white">
+
+  <!-- STICKY TOP NAVIGATION -->
+  <header class="sticky top-0 z-50 bg-slate-950/95 backdrop-blur-md border-b border-slate-800 text-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <a href="#top" class="flex items-center gap-3 shrink-0 group">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-cyan-500 flex items-center justify-center text-white font-mono font-bold text-sm shadow-md group-hover:scale-105 transition-transform">
+          M3
+        </div>
+        <div>
+          <span class="block font-bold text-sm sm:text-base tracking-tight text-white leading-none">Multimodal AI</span>
+          <span class="block font-mono text-[10px] text-cyan-400 tracking-wider uppercase mt-0.5">Vision • Audio • Docs</span>
+        </div>
+      </a>
+
+      <!-- Desktop Anchor Links -->
+      <nav aria-label="Module Sections" class="hidden lg:flex items-center gap-1 text-xs font-medium text-slate-300">
+        <a href="#architecture" class="px-3 py-2 rounded-lg hover:bg-slate-800 hover:text-white transition-colors">1. Architecture</a>
+        <a href="#explorer" class="px-3 py-2 rounded-lg hover:bg-slate-800 hover:text-white transition-colors">2. Simulator</a>
+        <a href="#labs" class="px-3 py-2 rounded-lg hover:bg-slate-800 hover:text-white transition-colors">3. Cloud SDK</a>
+        <a href="#ollama-vision" class="px-3 py-2 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/25 transition-colors font-semibold">
+          <i class="fa-solid fa-terminal mr-1"></i>4. Ollama Vision
+        </a>
+        <a href="#audio-hands-on" class="px-3 py-2 rounded-lg bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 hover:bg-cyan-500/25 transition-colors font-semibold">
+          <i class="fa-solid fa-microphone-lines mr-1"></i>5. Audio STT/TTS
+        </a>
+        <a href="#pdf-hands-on" class="px-3 py-2 rounded-lg bg-indigo-500/15 text-indigo-300 border border-indigo-500/30 hover:bg-indigo-500/25 transition-colors font-semibold">
+          <i class="fa-solid fa-file-pdf mr-1"></i>6. PDF Docs
+        </a>
+        <a href="#best-practices" class="px-3 py-2 rounded-lg hover:bg-slate-800 hover:text-white transition-colors">7. Token Calc</a>
+        <a href="#quiz" class="px-3 py-2 rounded-lg hover:bg-slate-800 hover:text-white transition-colors">8. Quiz</a>
+      </nav>
+
+      <!-- Mobile Quick Jump Dropdown -->
+      <div class="flex items-center gap-2 lg:hidden">
+        <label for="mobile-nav-select" class="sr-only">Jump to section</label>
+        <select id="mobile-nav-select" onchange="if(this.value) location.hash=this.value;" class="bg-slate-900 border border-slate-700 text-slate-200 text-xs rounded-lg px-2.5 py-2 font-mono focus:outline-none focus:border-indigo-500">
+          <option value="#top">Jump to section...</option>
+          <option value="#architecture">1. Shared Architecture</option>
+          <option value="#explorer">2. Modality Simulator</option>
+          <option value="#labs">3. Cloud SDK Labs</option>
+          <option value="#ollama-vision">4. Ollama Vision Lab</option>
+          <option value="#audio-hands-on">5. Audio STT &amp; TTS Lab</option>
+          <option value="#pdf-hands-on">6. Native PDF Lab</option>
+          <option value="#best-practices">7. Token Calculator</option>
+          <option value="#quiz">8. Knowledge Check</option>
+        </select>
+      </div>
+    </div>
+  </header>
+
+  <!-- HERO BANNER -->
+  <section id="top" class="relative bg-slate-950 text-white border-b border-slate-800 overflow-hidden">
+    <div class="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(79,70,229,0.22),transparent_55%),radial-gradient(circle_at_bottom_left,rgba(6,182,212,0.16),transparent_50%)] pointer-events-none"></div>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 relative z-10">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+        <div class="lg:col-span-7 space-y-6">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-indigo-500/15 border border-indigo-400/30 text-cyan-300 font-mono text-xs font-semibold tracking-wide">
+            <span>MODULE 03 // AI ENGINEERING CURRICULUM</span>
+          </div>
+          <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.1]">
+            Multimodal AI: <span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 via-cyan-300 to-emerald-300">Vision, Audio &amp; Documents</span>
+          </h1>
+          <p class="text-base sm:text-lg text-slate-300 max-w-2xl leading-relaxed">
+            Modern foundation models ingest pixels, waveforms, PDF pages, and text inside a single unified context window. Learn how to fuse modalities in cloud APIs and run local vision models on your own laptop.
+          </p>
+          <div class="flex flex-wrap items-center gap-3 pt-2">
+            <a href="#ollama-vision" class="px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm shadow-lg shadow-emerald-600/25 flex items-center gap-2 transition-all">
+              <i class="fa-solid fa-play"></i> Ollama Vision Lab
+            </a>
+            <a href="#audio-hands-on" class="px-5 py-3 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-semibold text-sm shadow-lg shadow-cyan-600/25 flex items-center gap-2 transition-all">
+              <i class="fa-solid fa-microphone-lines"></i> Audio STT &amp; TTS Lab
+            </a>
+            <a href="#explorer" class="px-5 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 font-semibold text-sm flex items-center gap-2 transition-all">
+              <i class="fa-solid fa-sliders"></i> Modality Simulator
+            </a>
+          </div>
+        </div>
+
+        <!-- 3 Core Modality Cards -->
+        <div class="lg:col-span-5 grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 gap-3.5">
+          <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 flex items-start gap-4 hover:border-indigo-500/50 transition-colors">
+            <div class="w-10 h-10 rounded-xl bg-indigo-500/20 text-indigo-400 flex items-center justify-center shrink-0 mt-0.5">
+              <i class="fa-solid fa-eye text-lg"></i>
+            </div>
+            <div>
+              <h2 class="font-bold text-white text-base">Vision &amp; Screenshots</h2>
+              <p class="text-xs text-slate-400 mt-1 leading-relaxed">Inspect UI bugs, transcribe handwriting, and audit product defects via Base64 or image URLs.</p>
+            </div>
+          </div>
+
+          <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 flex items-start gap-4 hover:border-cyan-500/50 transition-colors">
+            <div class="w-10 h-10 rounded-xl bg-cyan-500/20 text-cyan-400 flex items-center justify-center shrink-0 mt-0.5">
+              <i class="fa-solid fa-wave-square text-lg"></i>
+            </div>
+            <div>
+              <h2 class="font-bold text-white text-base">Native Audio &amp; Prosody</h2>
+              <p class="text-xs text-slate-400 mt-1 leading-relaxed">Process speech, tone, speaker turns, and exact timestamps without separate Whisper chains.</p>
+            </div>
+          </div>
+
+          <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 flex items-start gap-4 hover:border-emerald-500/50 transition-colors">
+            <div class="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0 mt-0.5">
+              <i class="fa-solid fa-file-pdf text-lg"></i>
+            </div>
+            <div>
+              <h2 class="font-bold text-white text-base">Visual PDF Intelligence</h2>
+              <p class="text-xs text-slate-400 mt-1 leading-relaxed">Parse multi-column tables, embedded charts, and checkboxes directly into typed JSON schemas.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAIN CONTENT CONTAINER -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 space-y-24">
+
+    <!-- 1. ARCHITECTURE SHIFT: NATIVE MULTIMODAL VS LEGACY GLUE CODE -->
+    <section id="architecture" class="scroll-mt-24">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+        <div>
+          <span class="font-mono text-xs font-bold text-indigo-600 uppercase tracking-wider">01 / ARCHITECTURE SHIFT</span>
+          <h2 class="text-3xl sm:text-4xl font-bold text-slate-900 mt-1">Shared Embedding Space</h2>
+          <p class="text-slate-600 mt-2 max-w-2xl text-sm sm:text-base">
+            Compare how modern natively multimodal transformers fuse tokens in one pass versus fragile legacy OCR/ASR pipelines. Click any node below to inspect how data is tokenized.
+          </p>
+        </div>
+
+        <!-- Architecture Mode Switcher -->
+        <div class="inline-flex rounded-xl bg-slate-200/80 p-1 border border-slate-300 self-start">
+          <button id="arch-btn-native" onclick="setArchMode('native')" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-indigo-600 text-white shadow-sm transition-all">
+            Native Multimodal
+          </button>
+          <button id="arch-btn-legacy" onclick="setArchMode('legacy')" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-700 hover:text-slate-900 transition-all">
+            Legacy Cascaded Glue
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+        <!-- Diagram Card -->
+        <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8 flex flex-col justify-between">
+          <div id="arch-diagram-native" class="space-y-5">
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <button onclick="inspectArchNode('vision')" class="p-3.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-center transition-all focus:ring-2 focus:ring-indigo-500">
+                <i class="fa-solid fa-image text-indigo-600 text-lg mb-1.5"></i>
+                <span class="block font-mono text-xs font-bold text-indigo-950">Image Patches</span>
+                <span class="block text-[11px] text-indigo-700 mt-0.5">14×14 px grids</span>
+              </button>
+              <button onclick="inspectArchNode('audio')" class="p-3.5 rounded-xl bg-cyan-50 hover:bg-cyan-100 border border-cyan-200 text-center transition-all focus:ring-2 focus:ring-cyan-500">
+                <i class="fa-solid fa-waveform-lines fa-wave-square text-cyan-600 text-lg mb-1.5"></i>
+                <span class="block font-mono text-xs font-bold text-cyan-950">Audio Frames</span>
+                <span class="block text-[11px] text-cyan-700 mt-0.5">~32 tok / sec</span>
+              </button>
+              <button onclick="inspectArchNode('pdf')" class="p-3.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-center transition-all focus:ring-2 focus:ring-emerald-500">
+                <i class="fa-solid fa-file-lines text-emerald-600 text-lg mb-1.5"></i>
+                <span class="block font-mono text-xs font-bold text-emerald-950">PDF Pages</span>
+                <span class="block text-[11px] text-emerald-700 mt-0.5">~258 tok / page</span>
+              </button>
+              <button onclick="inspectArchNode('text')" class="p-3.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-center transition-all focus:ring-2 focus:ring-slate-500">
+                <i class="fa-solid fa-font text-slate-700 text-lg mb-1.5"></i>
+                <span class="block font-mono text-xs font-bold text-slate-900">Text Tokens</span>
+                <span class="block text-[11px] text-slate-600 mt-0.5">BPE subwords</span>
+              </button>
+            </div>
+
+            <div class="flex justify-center text-slate-400">
+              <i class="fa-solid fa-angles-down text-xl"></i>
+            </div>
+
+            <div class="rounded-2xl bg-slate-950 text-white p-6 text-center border border-slate-800 shadow-inner">
+              <span class="font-mono text-[11px] uppercase tracking-widest text-cyan-400">Single Self-Attention Backbone</span>
+              <h3 class="text-xl font-bold mt-1">Unified Multimodal Transformer</h3>
+              <p class="text-xs text-slate-400 mt-1.5">Cross-attends directly between visual layout, vocal tone, and prompt instructions</p>
+            </div>
+
+            <div class="flex justify-center text-slate-400">
+              <i class="fa-solid fa-angles-down text-xl"></i>
+            </div>
+
+            <div class="rounded-xl bg-indigo-600 text-white p-4 text-center font-semibold text-sm shadow-md shadow-indigo-600/20">
+              <i class="fa-solid fa-brackets-curly mr-2"></i>Cross-Modal Reasoning &amp; Schema-Validated JSON Output
+            </div>
+          </div>
+
+          <!-- Legacy Glue Code Diagram (Hidden by default) -->
+          <div id="arch-diagram-legacy" class="hidden space-y-4">
+            <div class="p-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-950 text-xs sm:text-sm">
+              <strong>Why Legacy Pipelines Fail:</strong> Converting every file into plain text first destroys charts, layout columns, UI alignment, and speaker emotion.
+            </div>
+            <div class="space-y-3 font-mono text-xs">
+              <div class="p-3.5 rounded-xl bg-slate-100 border border-slate-300 flex items-center justify-between">
+                <span>1. Image / PDF → Tesseract OCR</span>
+                <span class="text-rose-600 font-bold">Loses charts &amp; tables</span>
+              </div>
+              <div class="p-3.5 rounded-xl bg-slate-100 border border-slate-300 flex items-center justify-between">
+                <span>2. Audio → Whisper ASR Transcript</span>
+                <span class="text-rose-600 font-bold">Loses tone &amp; urgency</span>
+              </div>
+              <div class="p-3.5 rounded-xl bg-slate-100 border border-slate-300 flex items-center justify-between">
+                <span>3. Concatenated Text → Text-Only LLM</span>
+                <span class="text-rose-600 font-bold">3× latency &amp; error compounding</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Node Inspector Panel -->
+        <div class="lg:col-span-5 bg-slate-900 text-white rounded-2xl border border-slate-800 p-6 sm:p-8 flex flex-col justify-between">
+          <div>
+            <div class="inline-flex items-center gap-2 font-mono text-xs text-cyan-400 font-semibold uppercase mb-3">
+              <i class="fa-solid fa-microchip"></i>
+              <span>Tokenization Inspector</span>
+            </div>
+            <h3 id="arch-node-title" class="text-2xl font-bold text-white">Image Patches (Vision Encoder)</h3>
+            <p id="arch-node-desc" class="text-sm text-slate-300 mt-3 leading-relaxed">
+              Images are sliced into fixed 14×14 pixel patches and projected linearly into the exact same vector dimension as text embeddings. High-resolution mode preserves small UI labels and handwritten equations.
+            </p>
+            <div class="mt-5 p-4 rounded-xl bg-slate-950 border border-slate-800 font-mono text-xs space-y-2">
+              <div class="flex justify-between">
+                <span class="text-slate-400">Typical Footprint:</span>
+                <span id="arch-node-cost" class="text-emerald-400 font-semibold">258 – 1,600 tokens / image</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-slate-400">Preserved Signal:</span>
+                <span id="arch-node-signal" class="text-cyan-300 font-semibold">Spatial X/Y coordinates, color, text</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-6 pt-4 border-t border-slate-800 text-xs text-slate-400">
+            <i class="fa-solid fa-circle-info text-indigo-400 mr-1.5"></i>Click any of the 4 modality boxes on the left to inspect its token encoding rules.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. INTERACTIVE MODALITY EXPLORER & SIMULATOR -->
+    <section id="explorer" class="scroll-mt-24">
+      <div class="mb-8">
+        <span class="font-mono text-xs font-bold text-cyan-600 uppercase tracking-wider">02 / INTERACTIVE SANDBOX</span>
+        <h2 class="text-3xl sm:text-4xl font-bold text-slate-900 mt-1">Modality Payload &amp; Output Simulator</h2>
+        <p class="text-slate-600 mt-2 max-w-2xl text-sm sm:text-base">
+          Switch between Vision, Audio, and Native PDF inputs to see the visual artifact, the Python SDK request payload, and the structured JSON response side by side.
+        </p>
+      </div>
+
+      <!-- Modality Tabs -->
+      <div class="flex flex-wrap gap-3 mb-6">
+        <button id="sim-tab-vision" onclick="selectSimulator('vision')" class="px-5 py-3 rounded-xl font-bold text-sm bg-indigo-600 text-white shadow-sm flex items-center gap-2 transition-all">
+          <i class="fa-solid fa-eye"></i> Vision: UI-to-Code Audit
+        </button>
+        <button id="sim-tab-audio" onclick="selectSimulator('audio')" class="px-5 py-3 rounded-xl font-bold text-sm bg-white text-slate-700 border border-slate-200 hover:border-indigo-300 flex items-center gap-2 transition-all">
+          <i class="fa-solid fa-microphone-lines"></i> Audio: Standup &amp; Timestamps
+        </button>
+        <button id="sim-tab-doc" onclick="selectSimulator('doc')" class="px-5 py-3 rounded-xl font-bold text-sm bg-white text-slate-700 border border-slate-200 hover:border-indigo-300 flex items-center gap-2 transition-all">
+          <i class="fa-solid fa-file-invoice-dollar"></i> Document: PDF Chart &amp; Table
+        </button>
+      </div>
+
+      <!-- Simulator Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+        <!-- Left: Visual Input Preview -->
+        <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-6 flex flex-col justify-between min-w-0-safe">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="font-mono text-xs font-bold text-slate-500 uppercase">Input Modality Artifact</span>
+              <span id="sim-badge" class="font-mono text-xs bg-indigo-50 text-indigo-700 px-2.5 py-1 rounded-full font-semibold">image/png • 1280×720</span>
+            </div>
+            <div id="sim-preview-box" class="rounded-xl border border-slate-200 bg-slate-50 p-3 overflow-hidden">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+          <div class="mt-4 p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+            <span class="block font-mono text-[11px] font-bold text-slate-500 uppercase mb-1">User Prompt</span>
+            <p id="sim-prompt-text" class="text-xs sm:text-sm text-slate-800 font-medium"></p>
+          </div>
+        </div>
+
+        <!-- Right: SDK Request + JSON Output -->
+        <div class="lg:col-span-7 flex flex-col gap-5 min-w-0-safe">
+          <div class="bg-slate-950 rounded-2xl border border-slate-800 overflow-hidden">
+            <div class="px-4 py-2.5 bg-slate-900 border-b border-slate-800 flex items-center justify-between">
+              <span class="font-mono text-xs text-cyan-400 font-semibold">
+                <i class="fa-brands fa-python mr-1.5"></i>google-genai Request Payload
+              </span>
+              <button onclick="copySimPayload()" class="text-xs font-mono bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-1 rounded-lg border border-slate-700 transition-colors">
+                <i class="fa-regular fa-copy mr-1"></i>Copy
+              </button>
+            </div>
+            <pre id="sim-code-box" class="p-4 text-xs sm:text-[13px] text-slate-200 leading-relaxed"></pre>
+          </div>
+
+          <div class="bg-slate-950 rounded-2xl border border-emerald-500/30 overflow-hidden flex-1">
+            <div class="px-4 py-2.5 bg-slate-900 border-b border-slate-800 flex items-center justify-between">
+              <span class="font-mono text-xs text-emerald-400 font-semibold">
+                <i class="fa-solid fa-check-double mr-1.5"></i>Model Structured JSON Output
+              </span>
+              <span id="sim-latency-badge" class="font-mono text-[11px] text-slate-400">640ms • 412 tokens</span>
+            </div>
+            <pre id="sim-json-box" class="p-4 text-xs sm:text-[13px] text-emerald-300 leading-relaxed"></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. CLOUD PYTHON SDK LABS (google-genai) -->
+    <section id="labs" class="scroll-mt-24">
+      <div class="mb-8">
+        <span class="font-mono text-xs font-bold text-indigo-600 uppercase tracking-wider">03 / CLOUD SDK REFERENCE</span>
+        <h2 class="text-3xl sm:text-4xl font-bold text-slate-900 mt-1">Production Python Patterns (<code class="font-mono text-2xl sm:text-3xl text-indigo-600">google-genai</code>)</h2>
+        <p class="text-slate-600 mt-2 max-w-2xl text-sm sm:text-base">
+          Copy-ready scripts for combining images, audio clips, and multi-page PDFs inside a single API call with strict Pydantic schema enforcement.
+        </p>
+      </div>
+
+      <!-- Lab Selector Tabs -->
+      <div class="flex flex-wrap gap-2 mb-5">
+        <button id="lab-btn-1" onclick="selectLab(1)" class="px-4 py-2.5 rounded-xl font-mono text-xs font-bold bg-slate-900 text-white shadow-sm transition-all">
+          1. Vision (PIL Image)
+        </button>
+        <button id="lab-btn-2" onclick="selectLab(2)" class="px-4 py-2.5 rounded-xl font-mono text-xs font-bold bg-white text-slate-700 border border-slate-200 hover:border-slate-400 transition-all">
+          2. Audio + Timestamps
+        </button>
+        <button id="lab-btn-3" onclick="selectLab(3)" class="px-4 py-2.5 rounded-xl font-mono text-xs font-bold bg-white text-slate-700 border border-slate-200 hover:border-slate-400 transition-all">
+          3. Native PDF + Pydantic
+        </button>
+        <button id="lab-btn-4" onclick="selectLab(4)" class="px-4 py-2.5 rounded-xl font-mono text-xs font-bold bg-white text-slate-700 border border-slate-200 hover:border-slate-400 transition-all">
+          4. Multi-Modal Fusion
+        </button>
+      </div>
+
+      <div class="bg-slate-950 rounded-2xl border border-slate-800 shadow-lg overflow-hidden">
+        <div class="px-5 py-3.5 bg-slate-900 border-b border-slate-800 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 id="lab-title" class="font-mono text-sm font-bold text-white">Lab 1: Analyzing Images Directly with Pillow</h3>
+            <p id="lab-subtitle" class="text-xs text-slate-400 mt-0.5">Pass PIL Image objects straight into contents without manual Base64 boilerplate.</p>
+          </div>
+          <button onclick="copyActiveLabCode()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-mono text-xs font-bold flex items-center gap-2 transition-colors">
+            <i class="fa-regular fa-copy"></i> Copy Python Script
+          </button>
+        </div>
+        <pre id="lab-code-display" class="p-5 sm:p-6 text-xs sm:text-sm text-slate-200 leading-relaxed"></pre>
+      </div>
+    </section>
+
+    <!-- 4. HANDS-ON STEP-BY-STEP GUIDE: LOCAL VISION WITH OLLAMA (qwen3:8b) -->
+    <section id="ollama-vision" class="scroll-mt-24">
+      <!-- Section Header -->
+      <div class="mb-8">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 font-mono text-xs font-semibold mb-2">
+          <i class="fa-solid fa-shoe-prints"></i>
+          <span>04 / BEGINNER STEP-BY-STEP LAB • LOCAL VISION</span>
+        </div>
+        <h2 class="text-3xl sm:text-4xl font-bold text-slate-900">
+          Hands-On Guide: Local Vision with Ollama (<span id="ollama-heading-model" class="font-mono text-indigo-600">qwen3:8b</span>)
+        </h2>
+        <p class="text-slate-600 mt-2 max-w-3xl text-sm sm:text-base">
+          Follow these <strong>5 simple steps</strong> on your laptop to pass images (via <strong>Base64</strong> or <strong>Web URL</strong>) to a local Ollama model—to analyze screenshots, read handwriting, or inspect products 100% offline.
+        </p>
+      </div>
+
+      <!-- Top Model & Hardware Helper Banner -->
+      <div class="bg-slate-900 text-white rounded-2xl border border-slate-800 p-5 sm:p-6 mb-10 shadow-md">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+          <div class="space-y-2">
+            <div class="flex items-center gap-2 font-mono text-xs text-emerald-400 font-semibold uppercase">
+              <i class="fa-solid fa-laptop-code"></i>
+              <span>Choose Your Ollama Model Tag (Updates All 5 Steps Automatically)</span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+              <strong class="text-white">Hardware Tip:</strong> If your laptop has <strong>8 GB–16 GB RAM</strong>, use <code class="font-mono text-indigo-300 bg-slate-800 px-1.5 py-0.5 rounded">qwen3:8b</code> or <code class="font-mono text-indigo-300 bg-slate-800 px-1.5 py-0.5 rounded">qwen3-vl:8b</code>. If your laptop has <strong>4 GB RAM</strong>, switch to <code class="font-mono text-emerald-300 bg-slate-800 px-1.5 py-0.5 rounded">qwen3-vl:2b</code> so your system stays fast and never freezes.
+            </p>
+          </div>
+
+          <!-- 1-Click Model Pills -->
+          <div class="flex flex-wrap items-center gap-2 bg-slate-950 p-1.5 rounded-xl border border-slate-800 shrink-0">
+            <button id="ov-model-btn-qwen3:8b" onclick="changeOllamaModel('qwen3:8b')" class="px-3.5 py-2 rounded-lg font-mono text-xs font-bold bg-indigo-600 text-white shadow-sm transition-all">
+              qwen3:8b
+            </button>
+            <button id="ov-model-btn-qwen3-vl:8b" onclick="changeOllamaModel('qwen3-vl:8b')" class="px-3.5 py-2 rounded-lg font-mono text-xs font-bold text-slate-400 hover:text-white transition-all">
+              qwen3-vl:8b
+            </button>
+            <button id="ov-model-btn-qwen3-vl:2b" onclick="changeOllamaModel('qwen3-vl:2b')" class="px-3.5 py-2 rounded-lg font-mono text-xs font-bold text-slate-400 hover:text-white transition-all">
+              qwen3-vl:2b (4GB RAM)
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5-STEP VERTICAL STEPPER CONTAINER -->
+      <div class="relative space-y-8">
+        <!-- Vertical Connecting Line on Desktop -->
+        <div class="hidden md:block absolute left-7 top-8 bottom-8 w-0.5 bg-slate-200 pointer-events-none"></div>
+
+        <!-- ==================== STEP 1 ==================== -->
+        <div class="relative flex flex-col md:flex-row gap-5 items-start">
+          <div class="z-10 shrink-0 flex items-center gap-3 md:flex-col md:w-14">
+            <div class="w-14 h-14 rounded-2xl bg-indigo-600 text-white font-mono font-extrabold text-lg flex flex-col items-center justify-center shadow-md shadow-indigo-600/20">
+              <span class="text-[10px] font-semibold tracking-wider opacity-80 leading-none">STEP</span>
+              <span class="leading-tight">1</span>
+            </div>
+          </div>
+
+          <div class="flex-1 w-full min-w-0-safe bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-7">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+              <h3 class="text-xl font-bold text-slate-900">Install &amp; Pull the Vision Model in Terminal</h3>
+              <span class="font-mono text-xs bg-slate-100 text-slate-700 px-3 py-1 rounded-full self-start sm:self-auto">Time: ~2 mins (One-time setup)</span>
+            </div>
+
+            <p class="text-sm text-slate-600 leading-relaxed mb-4">
+              <strong class="text-slate-900">What you are doing:</strong> Ensure <a href="https://ollama.com" target="_blank" rel="noopener noreferrer" class="text-indigo-600 underline font-medium">Ollama</a> is installed and running on your computer, then download <code class="ov-model-inline font-mono text-xs bg-slate-100 px-1.5 py-0.5 rounded text-indigo-700 font-semibold">qwen3:8b</code> and install the Python helper packages.
+            </p>
+
+            <div class="bg-slate-950 rounded-xl border border-slate-800 overflow-hidden mb-4">
+              <div class="px-4 py-2.5 bg-slate-900 border-b border-slate-800 flex items-center justify-between gap-2">
+                <span class="font-mono text-xs text-slate-400 flex items-center gap-2">
+                  <i class="fa-solid fa-terminal text-emerald-400"></i> Terminal / Command Prompt
+                </span>
+                <button onclick="copyOllamaStep1()" class="text-xs font-mono bg-indigo-600 hover:bg-indigo-500 text-white px-3 py-1 rounded-lg font-semibold flex items-center gap-1.5 transition-colors shrink-0">
+                  <i class="fa-regular fa-copy"></i> Copy Commands
+                </button>
+              </div>
+              <pre id="ov-step1-cmd" class="p-4 text-xs sm:text-sm text-emerald-300 leading-relaxed">ollama pull qwen3:8b
+pip install ollama requests pillow</pre>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 flex items-start gap-3 text-xs sm:text-sm text-emerald-950">
+              <i class="fa-solid fa-circle-check text-emerald-600 text-base mt-0.5 shrink-0"></i>
+              <div>
+                <strong>Expected Result:</strong> Ollama downloads the model weights and finishes with <code class="font-mono text-xs bg-emerald-100 px-1.5 py-0.5 rounded text-emerald-900">pulling manifest... verifying sha256 digest... success</code>.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== STEP 2 ==================== -->
+        <div class="relative flex flex-col md:flex-row gap-5 items-start">
+          <div class="z-10 shrink-0 flex items-center gap-3 md:flex-col md:w-14">
+            <div class="w-14 h-14 rounded-2xl bg-indigo-600 text-white font-mono font-extrabold text-lg flex flex-col items-center justify-center shadow-md shadow-indigo-600/20">
+              <span class="text-[10px] font-semibold tracking-wider opacity-80 leading-none">STEP</span>
+              <span class="leading-tight">2</span>
+            </div>
+          </div>
+
+          <div class="flex-1 w-full min-w-0-safe bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-7">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+              <h3 class="text-xl font-bold text-slate-900">Prepare a Test Image (Pick a Sample or Upload Yours)</h3>
+              <span class="font-mono text-xs bg-indigo-50 text-indigo-700 px-3 py-1 rounded-full self-start sm:self-auto">Folder: vision_lab/sample.png</span>
+            </div>
+
+            <p class="text-sm text-slate-600 leading-relaxed mb-5">
+              <strong class="text-slate-900">What you are doing:</strong> Create a folder named <code class="font-mono text-xs bg-slate-100 px-1.5 py-0.5 rounded">vision_lab</code> on your computer. Pick one of the <strong>3 built-in practice scenarios</strong> below and click <em>Download sample.png</em>, or upload any photo from your computer.
+            </p>
+
+            <!-- 3 Scenario Buttons -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-5">
+              <button id="ov-task-screenshot" onclick="selectOllamaTask('screenshot')" class="p-3.5 rounded-xl border-2 border-indigo-600 bg-indigo-50/60 text-left transition-all">
+                <div class="flex items-center gap-2 font-bold text-slate-900 text-sm">
+                  <i class="fa-solid fa-desktop text-indigo-600"></i>
+                  <span>1. Analyze Screenshot</span>
+                </div>
+                <p class="text-xs text-slate-600 mt-1">Debug a broken checkout UI &amp; HTTP 422 toast.</p>
+              </button>
+
+              <button id="ov-task-handwriting" onclick="selectOllamaTask('handwriting')" class="p-3.5 rounded-xl border-2 border-slate-200 bg-white hover:border-indigo-300 text-left transition-all">
+                <div class="flex items-center gap-2 font-bold text-slate-900 text-sm">
+                  <i class="fa-solid fa-pen-nib text-cyan-600"></i>
+                  <span>2. Read Handwriting</span>
+                </div>
+                <p class="text-xs text-slate-600 mt-1">Transcribe handwritten lecture notes &amp; math.</p>
+              </button>
+
+              <button id="ov-task-product" onclick="selectOllamaTask('product')" class="p-3.5 rounded-xl border-2 border-slate-200 bg-white hover:border-indigo-300 text-left transition-all">
+                <div class="flex items-center gap-2 font-bold text-slate-900 text-sm">
+                  <i class="fa-solid fa-box-open text-emerald-600"></i>
+                  <span>3. Inspect Product</span>
+                </div>
+                <p class="text-xs text-slate-600 mt-1">Read SKU label &amp; spot a bezel scratch defect.</p>
+              </button>
+            </div>
+
+            <!-- Visual Preview + Download Sample + Local File Upload Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center bg-slate-50 rounded-2xl p-4 sm:p-5 border border-slate-200">
+              <!-- Active Sample Preview -->
+              <div class="lg:col-span-6 space-y-3 min-w-0-safe">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="font-mono text-xs font-bold text-slate-500 uppercase">Active Practice Image</span>
+                  <span id="ov-sample-meta" class="font-mono text-xs bg-white border border-slate-200 text-slate-700 px-2.5 py-0.5 rounded-full">sample.png • 1280×720</span>
+                </div>
+                <div id="ov-visual-canvas" class="bg-white rounded-xl border border-slate-200 p-3 shadow-inner overflow-hidden">
+                  <!-- Populated by JS -->
+                </div>
+                <button onclick="downloadActiveSamplePng()" class="w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 transition-colors">
+                  <i class="fa-solid fa-download text-emerald-400"></i>
+                  <span>Download This Image as <code class="font-mono text-emerald-300">sample.png</code></span>
+                </button>
+              </div>
+
+              <!-- Optional: Upload Student's Own Image -->
+              <div class="lg:col-span-6 space-y-3 min-w-0-safe">
+                <div class="font-mono text-xs font-bold text-indigo-700 uppercase">
+                  <i class="fa-solid fa-wand-magic-sparkles mr-1"></i>Or Test Your Own Photo (100% Local)
+                </div>
+                <label class="block cursor-pointer border-2 border-dashed border-indigo-300 hover:border-indigo-500 bg-white rounded-xl p-5 text-center transition-all">
+                  <input id="student-image-input" type="file" accept="image/*" onchange="handleStudentImageUpload(event)" class="hidden" />
+                  <i class="fa-solid fa-cloud-arrow-up text-2xl text-indigo-600 mb-2"></i>
+                  <span class="block font-semibold text-slate-900 text-sm">Click to pick a photo from your computer</span>
+                  <span class="block text-xs text-slate-500 mt-1">Automatically updates Step 3 &amp; Step 5 scripts with your filename &amp; Base64</span>
+                </label>
+
+                <div id="student-img-stats" class="hidden bg-white rounded-xl border border-emerald-200 p-3.5 text-xs font-mono space-y-1.5">
+                  <div class="flex justify-between text-emerald-800 font-bold gap-2">
+                    <span class="truncate"><i class="fa-solid fa-check-circle mr-1"></i>Loaded: <span id="st-file-name">photo.jpg</span></span>
+                    <span id="st-file-dims" class="shrink-0">800×600</span>
+                  </div>
+                  <div class="text-slate-500">Base64 Length: <span id="st-b64-len" class="text-slate-900 font-semibold">0 chars</span></div>
+                  <div class="flex items-center justify-between gap-2 pt-1">
+                    <code id="st-b64-preview" class="bg-slate-900 text-emerald-300 px-2 py-1 rounded truncate flex-1">iVBORw0KGgo...</code>
+                    <button onclick="copyStudentBase64()" class="px-2.5 py-1 rounded bg-slate-800 text-white hover:bg-slate-700 shrink-0">Copy Base64</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== STEP 3 ==================== -->
+        <div class="relative flex flex-col md:flex-row gap-5 items-start">
+          <div class="z-10 shrink-0 flex items-center gap-3 md:flex-col md:w-14">
+            <div class="w-14 h-14 rounded-2xl bg-indigo-600 text-white font-mono font-extrabold text-lg flex flex-col items-center justify-center shadow-md shadow-indigo-600/20">
+              <span class="text-[10px] font-semibold tracking-wider opacity-80 leading-none">STEP</span>
+              <span class="leading-tight">3</span>
+            </div>
+          </div>
+
+          <div class="flex-1 w-full min-w-0-safe bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-7">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+              <h3 class="text-xl font-bold text-slate-900">Method A: Send a Local Image via Base64 (Recommended)</h3>
+              <span class="font-mono text-xs bg-emerald-100 text-emerald-800 px-3 py-1 rounded-full font-semibold self-start sm:self-auto">File: step3_local_base64.py</span>
+            </div>
+
+            <p class="text-sm text-slate-600 leading-relaxed mb-4">
+              <strong class="text-slate-900">What you are doing:</strong> Local APIs read images encoded as raw <strong>Base64 text strings</strong> (without any <code class="font-mono text-xs bg-slate-100 px-1 py-0.5 rounded">data:image/...;base64,</code> header). Save this script as <code class="font-mono text-xs bg-slate-100 px-1.5 py-0.5 rounded font-semibold">step3_local_base64.py</code> in your <code class="font-mono text-xs bg-slate-100 px-1 py-0.5 rounded">vision_lab</code> folder and run <code class="font-mono text-xs bg-slate-100 px-1.5 py-0.5 rounded">python step3_local_base64.py</code>.
+            </p>
+
+            <div class="bg-slate-950 rounded-xl border border-slate-800 overflow-hidden mb-4">
+              <div class="px-4 py-2.5 bg-slate-900 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
+                <span class="font-mono text-xs text-indigo-400 font-semibold">
+                  <i class="fa-brands fa-python mr-1.5"></i>step3_local_base64.py
+                </span>
+                <div class="flex items-center gap-2">
+                  <button onclick="runOllamaStep3Sim()" class="text-xs font-mono bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded-lg font-semibold flex items-center gap-1.5 transition-colors">
+                    <i class="fa-solid fa-play"></i> Simulate Run
+                  </button>
+                  <button onclick="copyOllamaStep3()" class="text-xs font-mono bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-1.5 rounded-lg border border-slate-700 flex items-center gap-1.5 transition-colors">
+                    <i class="fa-regular fa-copy"></i> Copy Code
+                  </button>
+                </div>
+              </div>
+              <pre id="ov-step3-code" class="p-4 text-xs sm:text-[13px] text-slate-200 leading-relaxed"></pre>
+            </div>
+
+            <!-- Simulated Output Terminal -->
+            <div class="bg-slate-900 rounded-xl border border-emerald-500/30 p-4">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                <span class="font-mono text-xs text-emerald-400 font-semibold">
+                  <i class="fa-solid fa-terminal mr-1.5"></i>EXPECTED TERMINAL OUTPUT (<span class="ov-model-inline">qwen3:8b</span>)
+                </span>
+                <span id="ov-step3-stats" class="font-mono text-[11px] text-slate-400">eval_rate: 44.8 tok/s</span>
+              </div>
+              <pre id="ov-step3-output" class="text-xs sm:text-[13px] text-emerald-300 whitespace-pre-wrap leading-relaxed"></pre>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== STEP 4 ==================== -->
+        <div class="relative flex flex-col md:flex-row gap-5 items-start">
+          <div class="z-10 shrink-0 flex items-center gap-3 md:flex-col md:w-14">
+            <div class="w-14 h-14 rounded-2xl bg-cyan-600 text-white font-mono font-extrabold text-lg flex flex-col items-center justify-center shadow-md shadow-cyan-600/20">
+              <span class="text-[10px] font-semibold tracking-wider opacity-80 leading-none">STEP</span>
+              <span class="leading-tight">4</span>
+            </div>
+          </div>
+
+          <div class="flex-1 w-full min-w-0-safe bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-7">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+              <h3 class="text-xl font-bold text-slate-900">Method B: Send an Image from a Web URL</h3>
+              <span class="font-mono text-xs bg-cyan-50 text-cyan-800 px-3 py-1 rounded-full font-semibold self-start sm:self-auto">File: step4_image_url.py</span>
+            </div>
+
+            <p class="text-sm text-slate-600 leading-relaxed mb-4">
+              <strong class="text-slate-900">What you are doing:</strong> Unlike cloud APIs, local Ollama does not fetch external HTTP links directly. Your Python script fetches the image bytes in memory with <code class="font-mono text-xs bg-slate-100 px-1.5 py-0.5 rounded">requests.get()</code>, encodes them to Base64, and sends them to Ollama.
+            </p>
+
+            <div class="bg-slate-950 rounded-xl border border-slate-800 overflow-hidden mb-4">
+              <div class="px-4 py-2.5 bg-slate-900 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
+                <span class="font-mono text-xs text-cyan-400 font-semibold">
+                  <i class="fa-brands fa-python mr-1.5"></i>step4_image_url.py
+                </span>
+                <div class="flex items-center gap-2">
+                  <button onclick="runOllamaStep4Sim()" class="text-xs font-mono bg-cyan-600 hover:bg-cyan-500 text-white px-3 py-1.5 rounded-lg font-semibold flex items-center gap-1.5 transition-colors">
+                    <i class="fa-solid fa-play"></i> Simulate Run
+                  </button>
+                  <button onclick="copyOllamaStep4()" class="text-xs font-mono bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-1.5 rounded-lg border border-slate-700 flex items-center gap-1.5 transition-colors">
+                    <i class="fa-regular fa-copy"></i> Copy Code
+                  </button>
+                </div>
+              </div>
+              <pre id="ov-step4-code" class="p-4 text-xs sm:text-[13px] text-slate-200 leading-relaxed"></pre>
+            </div>
+
+            <!-- Simulated Output Terminal -->
+            <div id="ov-step4-output-box" class="hidden bg-slate-900 rounded-xl border border-cyan-500/30 p-4">
+              <div class="font-mono text-xs text-cyan-400 font-semibold mb-1.5">
+                <i class="fa-solid fa-globe mr-1.5"></i>URL FETCH + OLLAMA RESPONSE
+              </div>
+              <pre id="ov-step4-output" class="text-xs sm:text-[13px] text-cyan-200 whitespace-pre-wrap leading-relaxed"></pre>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== STEP 5 ==================== -->
+        <div class="relative flex flex-col md:flex-row gap-5 items-start">
+          <div class="z-10 shrink-0 flex items-center gap-3 md:flex-col md:w-14">
+            <div class="w-14 h-14 rounded-2xl bg-emerald-600 text-white font-mono font-extrabold text-lg flex flex-col items-center justify-center shadow-md shadow-emerald-600/20">
+              <span class="text-[10px] font-semibold tracking-wider opacity-80 leading-none">STEP</span>
+              <span class="leading-tight">5</span>
+            </div>
+          </div>
+
+          <div class="flex-1 w-full min-w-0-safe bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-7">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+              <h3 class="text-xl font-bold text-slate-900">Mini-Challenge: Structured JSON Vision Inspector</h3>
+              <span class="font-mono text-xs bg-emerald-100 text-emerald-800 px-3 py-1 rounded-full font-semibold self-start sm:self-auto">File: step5_json_inspector.py</span>
+            </div>
+
+            <p class="text-sm text-slate-600 leading-relaxed mb-4">
+              <strong class="text-slate-900">Your Practice Task:</strong> Combine Vision + Structured Output (<code class="font-mono text-xs bg-slate-100 px-1.5 py-0.5 rounded">format="json"</code>) so Ollama returns clean, machine-readable JSON instead of conversational prose.
+            </p>
+
+            <div class="bg-slate-950 rounded-xl border border-slate-800 overflow-hidden mb-4">
+              <div class="px-4 py-2.5 bg-slate-900 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
+                <span class="font-mono text-xs text-emerald-400 font-semibold">
+                  <i class="fa-brands fa-python mr-1.5"></i>step5_json_inspector.py
+                </span>
+                <div class="flex items-center gap-2">
+                  <button onclick="runOllamaStep5Sim()" class="text-xs font-mono bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded-lg font-semibold flex items-center gap-1.5 transition-colors">
+                    <i class="fa-solid fa-play"></i> Simulate JSON
+                  </button>
+                  <button onclick="copyOllamaStep5()" class="text-xs font-mono bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-1.5 rounded-lg border border-slate-700 flex items-center gap-1.5 transition-colors">
+                    <i class="fa-regular fa-copy"></i> Copy Code
+                  </button>
+                </div>
+              </div>
+              <pre id="ov-step5-code" class="p-4 text-xs sm:text-[13px] text-slate-200 leading-relaxed"></pre>
+            </div>
+
+            <!-- Simulated JSON Output Box -->
+            <div id="ov-step5-output-box" class="hidden bg-slate-900 rounded-xl border border-emerald-500/30 p-4 mb-5">
+              <div class="font-mono text-xs text-emerald-400 font-semibold mb-1.5">
+                <i class="fa-solid fa-brackets-curly mr-1.5"></i>STRUCTURED JSON OUTPUT (<span class="ov-model-inline">qwen3:8b</span>)
+              </div>
+              <pre id="ov-step5-output" class="text-xs sm:text-[13px] text-emerald-300 whitespace-pre-wrap leading-relaxed"></pre>
+            </div>
+
+            <!-- 3 Fun Things to Try Checklist -->
+            <div class="bg-indigo-50/70 rounded-xl border border-indigo-200 p-4 sm:p-5">
+              <div class="font-mono text-xs font-bold uppercase text-indigo-800 mb-3">
+                <i class="fa-solid fa-list-check mr-1.5"></i>3 Real-World Tests to Try on Your Own Laptop
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs sm:text-sm">
+                <label class="flex items-start gap-2.5 bg-white p-3 rounded-lg border border-indigo-100 cursor-pointer hover:border-indigo-300 transition-colors">
+                  <input type="checkbox" onchange="toggleChecklistItem(this)" class="mt-1 accent-indigo-600 rounded" />
+                  <span class="text-slate-700 transition-opacity"><strong>1. Error Screenshot:</strong> Capture a Python traceback or VS Code error and ask <code class="font-mono text-xs">qwen3:8b</code> for the exact line fix.</span>
+                </label>
+                <label class="flex items-start gap-2.5 bg-white p-3 rounded-lg border border-indigo-100 cursor-pointer hover:border-indigo-300 transition-colors">
+                  <input type="checkbox" onchange="toggleChecklistItem(this)" class="mt-1 accent-indigo-600 rounded" />
+                  <span class="text-slate-700 transition-opacity"><strong>2. Handwritten Note:</strong> Snap a photo of handwritten math or a whiteboard sketch and convert it to Markdown.</span>
+                </label>
+                <label class="flex items-start gap-2.5 bg-white p-3 rounded-lg border border-indigo-100 cursor-pointer hover:border-indigo-300 transition-colors">
+                  <input type="checkbox" onchange="toggleChecklistItem(this)" class="mt-1 accent-indigo-600 rounded" />
+                  <span class="text-slate-700 transition-opacity"><strong>3. Product Label:</strong> Photograph a charger, book cover, or ingredient label and extract brand, specs, and warnings as JSON.</span>
+                </label>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4B. HANDS-ON 2: AUDIO PROCESSING (WHISPER / GEMINI STT & TTS VOICE RESPONSES) -->
+    <section id="audio-hands-on" class="scroll-mt-24">
+      <div class="mb-8">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-100 text-cyan-900 font-mono text-xs font-semibold mb-2">
+          <i class="fa-solid fa-microphone-lines"></i>
+          <span>04B / HANDS-ON 2 • SPEECH-TO-TEXT (WHISPER / GEMINI) &amp; TEXT-TO-SPEECH (TTS)</span>
+        </div>
+        <h2 class="text-3xl sm:text-4xl font-bold text-slate-900">
+          Hands-On 2: Audio Processing — STT &amp; TTS Voice Responses
+        </h2>
+        <p class="text-slate-600 mt-2 max-w-3xl text-sm sm:text-base">
+          Follow these <strong>5 beginner-friendly steps</strong> to record or generate a voice question, transcribe speech using <strong>Gemini</strong> or <strong>Whisper</strong>, generate a smart LLM answer, and speak the reply back using <strong>Text-to-Speech (TTS)</strong>.
+        </p>
+      </div>
+
+      <!-- Top Audio Track & Hardware Helper Bar -->
+      <div class="bg-slate-900 text-white rounded-2xl border border-slate-800 p-5 sm:p-6 mb-10 shadow-md">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+          <div class="space-y-2">
+            <div class="flex items-center gap-2 font-mono text-xs text-cyan-400 font-semibold uppercase">
+              <i class="fa-solid fa-sliders"></i>
+              <span>Choose Your Audio Track (Updates Steps 3–5 Scripts &amp; Simulators)</span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+              <strong class="text-white">Low-RAM Laptop Tip (4 GB–8 GB RAM):</strong> Use <strong class="text-cyan-300">Path A (Gemini Native Audio + TTS)</strong> to run transcription and reasoning in the cloud with almost zero local RAM/CPU load, or pick <strong class="text-indigo-300">Path B (Whisper STT + Local TTS)</strong> with <code class="font-mono text-xs bg-slate-800 px-1.5 py-0.5 rounded text-emerald-300">faster-whisper</code> (<code class="font-mono text-xs">tiny</code> / <code class="font-mono text-xs">base</code>) for offline transcription.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 bg-slate-950 p-1.5 rounded-xl border border-slate-800 shrink-0">
+            <button id="aud-track-btn-gemini" onclick="setAudioTrack('gemini')" class="px-3.5 py-2 rounded-lg font-mono text-xs font-bold bg-cyan-600 text-white shadow-sm transition-all">
+              Path A: Gemini Native Audio + TTS
+            </button>
+            <button id="aud-track-btn-whisper" onclick="setAudioTrack('whisper')" class="px-3.5 py-2 rounded-lg font-mono text-xs font-bold text-slate-400 hover:text-white transition-all">
+              Path B: Whisper STT + TTS
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5-STEP SEQUENTIAL AUDIO WALKTHROUGH -->
+      <div class="relative space-y-8">
+        <div class="hidden md:block absolute left-7 top-8 bottom-8 w-0.5 bg-slate-200 pointer-events-none"></div>
+
+        <!-- STEP 1: INSTALL DEPENDENCIES & SET API KEY -->
+        <div class="relative flex flex-col md:flex-row gap-5 items-start">
+          <div class="z-10 shrink-0 flex items-center gap-3 md:flex-col md:w-14">
+            <div class="w-14 h-14 rounded-2xl bg-cyan-600 text-white font-mono font-extrabold text-lg flex flex-col items-center justify-center shadow-md shadow-cyan-600/20">
+              <span class="text-[10px] font-semibold tracking-wider opacity-80 leading-none">STEP</span>
+              <span class="leading-tight">1</span>
+            </div>
+          </div>
+
+          <div class="flex-1 w-full min-w-0-safe bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-7">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+              <h3 class="text-xl font-bold text-slate-900">Install Dependencies &amp; Set Your API Key</h3>
+              <span class="font-mono text-xs bg-slate-100 text-slate-700 px-3 py-1 rounded-full self-start sm:self-auto">Folder: audio_voice_lab/</span>
+            </div>
+
+            <p class="text-sm text-slate-600 leading-relaxed mb-4">
+              <strong class="text-slate-900">What you are doing:</strong> Create a project folder called <code class="font-mono text-xs bg-slate-100 px-1.5 py-0.5 rounded">audio_voice_lab</code>, install the SDK plus STT/TTS packages, and export <code class="font-mono text-xs bg-slate-100 px-1.5 py-0.5 rounded">GEMINI_API_KEY</code> in your terminal.
+            </p>
+
+            <div class="bg-slate-950 rounded-xl border border-slate-800 overflow-hidden mb-4">
+              <div class="px-4 py-2.5 bg-slate-900 border-b border-slate-800 flex items-center justify-between gap-2">
+                <span class="font-mono text-xs text-slate-400 flex items-center gap-2">
+                  <i class="fa-solid fa-terminal text-cyan-400"></i> Terminal Setup Commands
+                </span>
+                <button onclick="copyAudioStep1()" class="text-xs font-mono bg-cyan-600 hover:bg-cyan-500 text-white px-3 py-1 rounded-lg font-semibold flex items-center gap-1.5 transition-colors shrink-0">
+                  <i class="fa-regular fa-copy"></i> Copy Setup
+                </button>
+              </div>
+              <pre id="aud-step1-cmd" class="p-4 text-xs sm:text-sm text-cyan-300 leading-relaxed">mkdir audio_voice_lab &amp;&amp; cd audio_voice_lab
+pip install google-genai faster-whisper gTTS pyttsx3
+export GEMINI_API_KEY="your_gemini_api_key_here"</pre>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 flex items-start gap-3 text-xs sm:text-sm text-emerald-950">
+              <i class="fa-solid fa-circle-check text-emerald-600 text-base mt-0.5 shrink-0"></i>
+              <div>
+                <strong>Expected Result:</strong> All packages install cleanly with zero import errors, and <code class="font-mono text-xs bg-emerald-100 px-1.5 py-0.5 rounded text-emerald-900">echo $GEMINI_API_KEY</code> prints your configured key.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 2: CREATE OR RECORD A SAMPLE AUDIO FILE -->
+        <div class="relative flex flex-col md:flex-row gap-5 items-start">
+          <div class="z-10 shrink-0 flex items-center gap-3 md:flex-col md:w-14">
+            <div class="w-14 h-14 rounded-2xl bg-cyan-600 text-white font-mono font-extrabold text-lg flex flex-col items-center justify-center shadow-md shadow-cyan-600/20">
+              <span class="text-[10px] font-semibold tracking-wider opacity-80 leading-none">STEP</span>
+              <span class="leading-tight">2</span>
+            </div>
+          </div>
+
+          <div class="flex-1 w-full min-w-0-safe bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-7">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+              <h3 class="text-xl font-bold text-slate-900">Record or Generate a Sample Audio File (<code class="font-mono text-base text-cyan-700">question.wav</code> / <code class="font-mono text-base text-cyan-700">question.mp3</code>)</h3>
+              <span class="font-mono text-xs bg-cyan-50 text-cyan-800 px-3 py-1 rounded-full font-semibold self-start sm:self-auto">Input Audio Prep</span>
+            </div>
+
+            <p class="text-sm text-slate-600 leading-relaxed mb-5">
+              <strong class="text-slate-900">What you are doing:</strong> Get a short voice clip asking a multimodal question (e.g., <em>"How do I resize images before sending them to a vision model?"</em>). Use <strong>Option 2A</strong> right here in your browser or <strong>Option 2B</strong> in Python if you don't have a microphone.
+            </p>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+              <!-- Option 2A: Browser Voice Recorder & WAV Generator -->
+              <div class="lg:col-span-6 bg-slate-50 rounded-2xl border border-slate-200 p-5 flex flex-col justify-between space-y-4 min-w-0-safe">
+                <div>
+                  <div class="flex items-center justify-between gap-2 mb-2">
+                    <span class="font-mono text-xs font-bold text-cyan-700 uppercase">Option 2A: Browser Mic / Sample WAV</span>
+                    <span id="aud-rec-status" class="font-mono text-[11px] bg-white border border-slate-200 text-slate-700 px-2.5 py-0.5 rounded-full">Ready</span>
+                  </div>
+                  <p class="text-xs text-slate-600 leading-relaxed">
+                    Record your voice using your microphone, or click <strong>Create Test Tone WAV</strong> if your browser/VM has no mic access, then download <code class="font-mono bg-white px-1 py-0.5 rounded border border-slate-200">question.wav</code>.
+                  </p>
+                </div>
+
+                <div class="flex flex-wrap gap-2">
+                  <button id="aud-btn-record" onclick="startBrowserAudioRecording()" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-mono text-xs font-bold flex items-center gap-1.5 transition-colors">
+                    <i class="fa-solid fa-microphone"></i> Record
+                  </button>
+                  <button id="aud-btn-stop" onclick="stopBrowserAudioRecording()" disabled class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-white font-mono text-xs font-bold flex items-center gap-1.5 transition-colors">
+                    <i class="fa-solid fa-stop"></i> Stop
+                  </button>
+                  <button onclick="generateSampleToneWav()" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-mono text-xs font-bold flex items-center gap-1.5 transition-colors">
+                    <i class="fa-solid fa-wave-square"></i> Create Test Tone WAV
+                  </button>
+                  <button id="aud-btn-download" onclick="downloadRecordedAudio()" disabled class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 text-white font-mono text-xs font-bold flex items-center gap-1.5 transition-colors">
+                    <i class="fa-solid fa-download"></i> Save question.wav
+                  </button>
+                </div>
+
+                <audio id="aud-playback-player" controls class="w-full h-10 hidden"></audio>
+              </div>
+
+              <!-- Option 2B: Python gTTS Sample Generator -->
+              <div class="lg:col-span-6 bg-slate-950 rounded-2xl border border-slate-800 overflow-hidden flex flex-col justify-between min-w-0-safe">
+                <div>
+                  <div class="px-4 py-2.5 bg-slate-900 border-b border-slate-800 flex items-center justify-between gap-2">
+                    <span class="font-mono text-xs text-cyan-400 font-semibold">Option 2B: step2_make_audio.py (gTTS)</span>
+                    <button onclick="copyAudioStep2()" class="text-xs font-mono bg-slate-800 hover:bg-slate-700 text-slate-200 px-2.5 py-1 rounded-lg border border-slate-700 transition-colors">
+                      <i class="fa-regular fa-copy mr-1"></i>Copy
+                    </button>
+                  </div>
+                  <pre id="aud-step2-code" class="p-4 text-xs text-slate-200 leading-relaxed"># step2_make_audio.py — Generate a sample spoken question (question.mp3)
+from gtts import gTTS
+
+sample_question = (
+    "Hi assistant, why should I resize large images to 1568 pixels "
+    "before sending them to a multimodal vision model?"
+)
+
+tts = gTTS(text=sample_question, lang="en", slow=False)
+tts.save("question.mp3")
+print("Saved sample audio to question.mp3")</pre>
+                </div>
+                <div class="px-4 py-2 bg-slate-900/80 border-t border-slate-800 font-mono text-[11px] text-slate-400">
+                  Run: <code class="text-emerald-400">python step2_make_audio.py</code> → creates <code class="text-white">question.mp3</code>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 3: SPEECH-TO-TEXT (STT) WITH GEMINI OR WHISPER -->
+        <div class="relative flex flex-col md:flex-row gap-5 items-start">
+          <div class="z-10 shrink-0 flex items-center gap-3 md:flex-col md:w-14">
+            <div class="w-14 h-14 rounded-2xl bg-indigo-600 text-white font-mono font-extrabold text-lg flex flex-col items-center justify-center shadow-md shadow-indigo-600/20">
+              <span class="text-[10px] font-semibold tracking-wider opacity-80 leading-none">STEP</span>
+              <span class="leading-tight">3</span>
+            </div>
+          </div>
+
+          <div class="flex-1 w-full min-w-0-safe bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-7">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+              <h3 class="text-xl font-bold text-slate-900">Speech-to-Text (STT) with Gemini or Whisper</h3>
+              <span id="aud-step3-badge" class="font-mono text-xs bg-indigo-50 text-indigo-800 px-3 py-1 rounded-full font-semibold self-start sm:self-auto">File: step3_stt_transcribe.py (Gemini)</span>
+            </div>
+
+            <p class="text-sm text-slate-600 leading-relaxed mb-4">
+              <strong class="text-slate-900">What you are doing:</strong> Transcribe <code class="font-mono text-xs bg-slate-100 px-1.5 py-0.5 rounded">question.mp3</code> (or <code class="font-mono text-xs bg-slate-100 px-1.5 py-0.5 rounded">question.wav</code>) into text with timestamps. Toggle between <strong>Gemini Native Audio</strong> and <strong>Whisper (`faster-whisper`)</strong> using the track selector at the top of this section.
+            </p>
+
+            <div class="bg-slate-950 rounded-xl border border-slate-800 overflow-hidden mb-4">
+              <div class="px-4 py-2.5 bg-slate-900 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
+                <span class="font-mono text-xs text-indigo-400 font-semibold">
+                  <i class="fa-brands fa-python mr-1.5"></i>step3_stt_transcribe.py
+                </span>
+                <div class="flex items-center gap-2">
+                  <button onclick="runAudioStep3Sim()" class="text-xs font-mono bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded-lg font-semibold flex items-center gap-1.5 transition-colors">
+                    <i class="fa-solid fa-play"></i> Simulate STT Run
+                  </button>
+                  <button onclick="copyAudioStep3()" class="text-xs font-mono bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-1.5 rounded-lg border border-slate-700 flex items-center gap-1.5 transition-colors">
+                    <i class="fa-regular fa-copy"></i> Copy Code
+                  </button>
+                </div>
+              </div>
+              <pre id="aud-step3-code" class="p-4 text-xs sm:text-[13px] text-slate-200 leading-relaxed"></pre>
+            </div>
+
+            <div class="bg-slate-900 rounded-xl border border-emerald-500/30 p-4">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                <span class="font-mono text-xs text-emerald-400 font-semibold">
+                  <i class="fa-solid fa-closed-captioning mr-1.5"></i>STT TRANSCRIPTION OUTPUT
+                </span>
+                <span id="aud-step3-meta" class="font-mono text-[11px] text-slate-400">Model: gemini-2.5-flash</span>
+              </div>
+              <pre id="aud-step3-output" class="text-xs sm:text-[13px] text-emerald-300 whitespace-pre-wrap leading-relaxed"></pre>
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 4: SMART LLM ANSWER + TEXT-TO-SPEECH (TTS) VOICE REPLY -->
+        <div class="relative flex flex-col md:flex-row gap-5 items-start">
+          <div class="z-10 shrink-0 flex items-center gap-3 md:flex-col md:w-14">
+            <div class="w-14 h-14 rounded-2xl bg-purple-600 text-white font-mono font-extrabold text-lg flex flex-col items-center justify-center shadow-md shadow-purple-600/20">
+              <span class="text-[10px] font-semibold tracking-wider opacity-80 leading-none">STEP</span>
+              <span class="leading-tight">4</span>
+            </div>
+          </div>
+
+          <div class="flex-1 w-full min-w-0-safe bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-7">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+              <h3 class="text-xl font-bold text-slate-900">Generate a Smart Reply &amp; Speak It via Text-to-Speech (TTS)</h3>
+              <span class="font-mono text-xs bg-purple-50 text-purple-800 px-3 py-1 rounded-full font-semibold self-start sm:self-auto">File: step4_voice_reply.py</span>
+            </div>
+
+            <p class="text-sm text-slate-600 leading-relaxed mb-4">
+              <strong class="text-slate-900">What you are doing:</strong> Take the transcribed question, ask the LLM for a concise spoken answer, and synthesize <code class="font-mono text-xs bg-slate-100 px-1.5 py-0.5 rounded">reply.mp3</code> using TTS (<code class="font-mono text-xs bg-slate-100 px-1.5 py-0.5 rounded">gTTS</code> or <code class="font-mono text-xs bg-slate-100 px-1.5 py-0.5 rounded">pyttsx3</code>). You can also preview a browser voice response right here!
+            </p>
+
+            <!-- Instant Browser SpeechSynthesis Preview Bar -->
+            <div class="mb-4 p-4 rounded-xl bg-indigo-50/80 border border-indigo-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="text-xs sm:text-sm text-slate-800">
+                <strong class="text-indigo-950"><i class="fa-solid fa-volume-high text-indigo-600 mr-1.5"></i>Browser TTS Preview:</strong>
+                <span id="aud-tts-sample-text" class="text-slate-700">"Resizing large images to around 1568 pixels cuts token costs and speeds up vision inference while keeping text legible."</span>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <button onclick="playBrowserTtsPreview()" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-mono text-xs font-bold flex items-center gap-1.5 transition-colors">
+                  <i class="fa-solid fa-play"></i> Listen
+                </button>
+                <button onclick="stopBrowserTtsPreview()" class="px-3 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 font-mono text-xs font-bold transition-colors">
+                  Stop
+                </button>
+              </div>
+            </div>
+
+            <div class="bg-slate-950 rounded-xl border border-slate-800 overflow-hidden mb-4">
+              <div class="px-4 py-2.5 bg-slate-900 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
+                <span class="font-mono text-xs text-purple-400 font-semibold">
+                  <i class="fa-brands fa-python mr-1.5"></i>step4_voice_reply.py
+                </span>
+                <div class="flex items-center gap-2">
+                  <button onclick="runAudioStep4Sim()" class="text-xs font-mono bg-purple-600 hover:bg-purple-500 text-white px-3 py-1.5 rounded-lg font-semibold flex items-center gap-1.5 transition-colors">
+                    <i class="fa-solid fa-play"></i> Simulate TTS Reply
+                  </button>
+                  <button onclick="copyAudioStep4()" class="text-xs font-mono bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-1.5 rounded-lg border border-slate-700 flex items-center gap-1.5 transition-colors">
+                    <i class="fa-regular fa-copy"></i> Copy Code
+                  </button>
+                </div>
+              </div>
+              <pre id="aud-step4-code" class="p-4 text-xs sm:text-[13px] text-slate-200 leading-relaxed"></pre>
+            </div>
+
+            <div id="aud-step4-output-box" class="hidden bg-slate-900 rounded-xl border border-purple-500/30 p-4">
+              <div class="font-mono text-xs text-purple-300 font-semibold mb-1.5">
+                <i class="fa-solid fa-file-audio mr-1.5"></i>LLM REPLY + TTS SYNTHESIS LOG
+              </div>
+              <pre id="aud-step4-output" class="text-xs sm:text-[13px] text-purple-200 whitespace-pre-wrap leading-relaxed"></pre>
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 5: END-TO-END VOICE ASSISTANT PIPELINE & MINI-CHALLENGES -->
+        <div class="relative flex flex-col md:flex-row gap-5 items-start">
+          <div class="z-10 shrink-0 flex items-center gap-3 md:flex-col md:w-14">
+            <div class="w-14 h-14 rounded-2xl bg-emerald-600 text-white font-mono font-extrabold text-lg flex flex-col items-center justify-center shadow-md shadow-emerald-600/20">
+              <span class="text-[10px] font-semibold tracking-wider opacity-80 leading-none">STEP</span>
+              <span class="leading-tight">5</span>
+            </div>
+          </div>
+
+          <div class="flex-1 w-full min-w-0-safe bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-7">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+              <h3 class="text-xl font-bold text-slate-900">Mini-Challenge: End-to-End Voice Assistant Pipeline</h3>
+              <span class="font-mono text-xs bg-emerald-100 text-emerald-800 px-3 py-1 rounded-full font-semibold self-start sm:self-auto">File: step5_voice_assistant.py</span>
+            </div>
+
+            <p class="text-sm text-slate-600 leading-relaxed mb-4">
+              <strong class="text-slate-900">Your Practice Task:</strong> Stitch <strong>Audio Input → Speech-to-Text → LLM Reasoning → Text-to-Speech Voice File (<code class="font-mono text-xs bg-slate-100 px-1 py-0.5 rounded">assistant_reply.mp3</code>)</strong> into one clean reusable function.
+            </p>
+
+            <div class="bg-slate-950 rounded-xl border border-slate-800 overflow-hidden mb-4">
+              <div class="px-4 py-2.5 bg-slate-900 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
+                <span class="font-mono text-xs text-emerald-400 font-semibold">
+                  <i class="fa-brands fa-python mr-1.5"></i>step5_voice_assistant.py
+                </span>
+                <div class="flex items-center gap-2">
+                  <button onclick="runAudioStep5Sim()" class="text-xs font-mono bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded-lg font-semibold flex items-center gap-1.5 transition-colors">
+                    <i class="fa-solid fa-play"></i> Simulate Pipeline
+                  </button>
+                  <button onclick="copyAudioStep5()" class="text-xs font-mono bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-1.5 rounded-lg border border-slate-700 flex items-center gap-1.5 transition-colors">
+                    <i class="fa-regular fa-copy"></i> Copy Code
+                  </button>
+                </div>
+              </div>
+              <pre id="aud-step5-code" class="p-4 text-xs sm:text-[13px] text-slate-200 leading-relaxed"></pre>
+            </div>
+
+            <div id="aud-step5-output-box" class="hidden bg-slate-900 rounded-xl border border-emerald-500/30 p-4 mb-5">
+              <div class="font-mono text-xs text-emerald-400 font-semibold mb-1.5">
+                <i class="fa-solid fa-circle-nodes mr-1.5"></i>END-TO-END VOICE PIPELINE TRACE
+              </div>
+              <pre id="aud-step5-output" class="text-xs sm:text-[13px] text-emerald-300 whitespace-pre-wrap leading-relaxed"></pre>
+            </div>
+
+            <!-- 3-Item Practice Checklist -->
+            <div class="bg-cyan-50/70 rounded-xl border border-cyan-200 p-4 sm:p-5">
+              <div class="font-mono text-xs font-bold uppercase text-cyan-900 mb-3">
+                <i class="fa-solid fa-list-check mr-1.5"></i>3 Audio STT &amp; TTS Challenges to Try
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs sm:text-sm">
+                <label class="flex items-start gap-2.5 bg-white p-3 rounded-lg border border-cyan-100 cursor-pointer hover:border-cyan-300 transition-colors">
+                  <input type="checkbox" onchange="toggleChecklistItem(this)" class="mt-1 accent-cyan-600 rounded" />
+                  <span class="text-slate-700 transition-opacity"><strong>1. Timestamps &amp; Pauses:</strong> Record a 20-second voice note with a 2-second pause and extract <code class="font-mono text-xs">[MM:SS]</code> segment markers.</span>
+                </label>
+                <label class="flex items-start gap-2.5 bg-white p-3 rounded-lg border border-cyan-100 cursor-pointer hover:border-cyan-300 transition-colors">
+                  <input type="checkbox" onchange="toggleChecklistItem(this)" class="mt-1 accent-cyan-600 rounded" />
+                  <span class="text-slate-700 transition-opacity"><strong>2. Accent &amp; Pacing TTS:</strong> Test <code class="font-mono text-xs">gTTS(lang="en", tld="co.uk", slow=True)</code> vs normal speed and compare clarity.</span>
+                </label>
+                <label class="flex items-start gap-2.5 bg-white p-3 rounded-lg border border-cyan-100 cursor-pointer hover:border-cyan-300 transition-colors">
+                  <input type="checkbox" onchange="toggleChecklistItem(this)" class="mt-1 accent-cyan-600 rounded" />
+                  <span class="text-slate-700 transition-opacity"><strong>3. Intent + Voice Reply:</strong> Ask the LLM to output a JSON <code class="font-mono text-xs">action_item</code> first, then speak a 2-sentence summary.</span>
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4C. HANDS-ON 3: NATIVE DOCUMENT UNDERSTANDING (PDF REPORTS & TABLES) -->
+    <section id="pdf-hands-on" class="scroll-mt-24">
+      <div class="mb-8">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-100 text-indigo-900 font-mono text-xs font-semibold mb-2">
+          <i class="fa-solid fa-file-pdf"></i>
+          <span>04C / HANDS-ON 3 • NATIVE DOCUMENT UNDERSTANDING (PDF REPORTS &amp; TABLES)</span>
+        </div>
+        <h2 class="text-3xl sm:text-4xl font-bold text-slate-900">
+          Hands-On 3: Native Document Understanding (PDF Reports &amp; Tables)
+        </h2>
+        <p class="text-slate-600 mt-2 max-w-3xl text-sm sm:text-base">
+          Follow these <strong>5 easy steps</strong> to pass PDF reports directly to Gemini via <code class="font-mono text-sm text-indigo-600 font-semibold">google-genai</code>—summarizing multi-section reports, extracting structured table rows with Pydantic, and cross-checking metrics without heavy local OCR or image-rendering tools.
+        </p>
+      </div>
+
+      <!-- Top Mode Selector & Quick Hardware Info Banner -->
+      <div class="bg-slate-900 text-white rounded-2xl border border-slate-800 p-5 sm:p-6 mb-10 shadow-md">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+          <div class="space-y-2">
+            <div class="flex items-center gap-2 font-mono text-xs text-indigo-400 font-semibold uppercase">
+              <i class="fa-solid fa-file-shield"></i>
+              <span>Choose PDF Delivery Mode (Updates Steps 3 &amp; 4 Scripts)</span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+              <strong class="text-white">Low-RAM Laptop Advantage (4 GB RAM Linux Mint / VS Code):</strong> Sending a <code class="font-mono text-xs bg-slate-800 px-1.5 py-0.5 rounded text-cyan-300">application/pdf</code> payload directly to Gemini avoids installing Poppler, <code class="font-mono text-xs bg-slate-800 px-1.5 py-0.5 rounded text-cyan-300">pdf2image</code>, Tesseract OCR, or large local vision models—keeping laptop RAM usage near zero while preserving tables and layout.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 bg-slate-950 p-1.5 rounded-xl border border-slate-800 shrink-0">
+            <button id="pdf-mode-btn-inline" onclick="setPdfDeliveryMode('inline')" class="px-3.5 py-2 rounded-lg font-mono text-xs font-bold bg-indigo-600 text-white shadow-sm transition-all">
+              Inline Bytes (&lt; 20 MB)
+            </button>
+            <button id="pdf-mode-btn-files" onclick="setPdfDeliveryMode('files')" class="px-3.5 py-2 rounded-lg font-mono text-xs font-bold text-slate-400 hover:text-white transition-all">
+              Files API (Large / Multi-Turn)
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5-STEP SEQUENTIAL PDF WALKTHROUGH -->
+      <div class="relative space-y-8">
+        <div class="hidden md:block absolute left-7 top-8 bottom-8 w-0.5 bg-slate-200 pointer-events-none"></div>
+
+        <!-- STEP 1: INSTALL SDK & SET API KEY -->
+        <div class="relative flex flex-col md:flex-row gap-5 items-start">
+          <div class="z-10 shrink-0 flex items-center gap-3 md:flex-col md:w-14">
+            <div class="w-14 h-14 rounded-2xl bg-indigo-600 text-white font-mono font-extrabold text-lg flex flex-col items-center justify-center shadow-md shadow-indigo-600/20">
+              <span class="text-[10px] font-semibold tracking-wider opacity-80 leading-none">STEP</span>
+              <span class="leading-tight">1</span>
+            </div>
+          </div>
+
+          <div class="flex-1 w-full min-w-0-safe bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-7">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+              <h3 class="text-xl font-bold text-slate-900">Install <code class="font-mono text-lg text-indigo-600">google-genai</code> &amp; <code class="font-mono text-lg text-indigo-600">pydantic</code> and Set Your API Key</h3>
+              <span class="font-mono text-xs bg-slate-100 text-slate-700 px-3 py-1 rounded-full self-start sm:self-auto">Folder: pdf_docs_lab/</span>
+            </div>
+
+            <p class="text-sm text-slate-600 leading-relaxed mb-4">
+              <strong class="text-slate-900">What you are doing:</strong> Create a working folder called <code class="font-mono text-xs bg-slate-100 px-1.5 py-0.5 rounded">pdf_docs_lab</code>, install the official Google GenAI SDK and Pydantic, and set <code class="font-mono text-xs bg-slate-100 px-1.5 py-0.5 rounded">GEMINI_API_KEY</code>.
+            </p>
+
+            <div class="bg-slate-950 rounded-xl border border-slate-800 overflow-hidden mb-4">
+              <div class="px-4 py-2.5 bg-slate-900 border-b border-slate-800 flex items-center justify-between gap-2">
+                <span class="font-mono text-xs text-slate-400 flex items-center gap-2">
+                  <i class="fa-solid fa-terminal text-indigo-400"></i> Terminal Setup Commands
+                </span>
+                <button onclick="copyPdfStep1()" class="text-xs font-mono bg-indigo-600 hover:bg-indigo-500 text-white px-3 py-1 rounded-lg font-semibold flex items-center gap-1.5 transition-colors shrink-0">
+                  <i class="fa-regular fa-copy"></i> Copy Setup
+                </button>
+              </div>
+              <pre id="pdf-step1-cmd" class="p-4 text-xs sm:text-sm text-indigo-300 leading-relaxed">mkdir -p pdf_docs_lab &amp;&amp; cd pdf_docs_lab
+pip install google-genai pydantic
+export GEMINI_API_KEY="your_api_key_here"</pre>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 flex items-start gap-3 text-xs sm:text-sm text-emerald-950">
+              <i class="fa-solid fa-circle-check text-emerald-600 text-base mt-0.5 shrink-0"></i>
+              <div>
+                <strong>Expected Result:</strong> <code class="font-mono text-xs bg-emerald-100 px-1.5 py-0.5 rounded text-emerald-900">google-genai</code> and <code class="font-mono text-xs bg-emerald-100 px-1.5 py-0.5 rounded text-emerald-900">pydantic</code> install cleanly, and <code class="font-mono text-xs bg-emerald-100 px-1.5 py-0.5 rounded text-emerald-900">python -c "from google import genai; from pydantic import BaseModel; print('Ready!')"</code> prints <code class="font-mono text-xs">Ready!</code>.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 2: CREATE OR DOWNLOAD A SAMPLE PDF REPORT WITH A TABLE -->
+        <div class="relative flex flex-col md:flex-row gap-5 items-start">
+          <div class="z-10 shrink-0 flex items-center gap-3 md:flex-col md:w-14">
+            <div class="w-14 h-14 rounded-2xl bg-indigo-600 text-white font-mono font-extrabold text-lg flex flex-col items-center justify-center shadow-md shadow-indigo-600/20">
+              <span class="text-[10px] font-semibold tracking-wider opacity-80 leading-none">STEP</span>
+              <span class="leading-tight">2</span>
+            </div>
+          </div>
+
+          <div class="flex-1 w-full min-w-0-safe bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-7">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+              <h3 class="text-xl font-bold text-slate-900">Create or Download a Sample PDF Report with a Table (<code class="font-mono text-base text-indigo-600">report.pdf</code>)</h3>
+              <span class="font-mono text-xs bg-indigo-50 text-indigo-800 px-3 py-1 rounded-full font-semibold self-start sm:self-auto">Target File: report.pdf</span>
+            </div>
+
+            <p class="text-sm text-slate-600 leading-relaxed mb-5">
+              <strong class="text-slate-900">What you are doing:</strong> Download the ready-made <code class="font-mono text-xs bg-slate-100 px-1.5 py-0.5 rounded">report.pdf</code> directly from your browser, generate it via a short Python helper script, or inspect your own local <code class="font-mono text-xs bg-slate-100 px-1.5 py-0.5 rounded">.pdf</code> file.
+            </p>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+              <!-- Left Column: Sample PDF Preview Card + Download + Local PDF Inspector -->
+              <div class="lg:col-span-6 bg-slate-50 rounded-2xl border border-slate-200 p-5 flex flex-col justify-between space-y-4 min-w-0-safe">
+                <div class="space-y-3">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="font-mono text-xs font-bold text-slate-700 uppercase">Sample Report Preview</span>
+                    <span class="font-mono text-[11px] bg-white border border-slate-200 text-indigo-700 px-2.5 py-0.5 rounded-full font-semibold">Q4 Placement &amp; Training</span>
+                  </div>
+
+                  <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-inner space-y-3">
+                    <div class="border-b border-slate-100 pb-2">
+                      <div class="font-bold text-slate-900 text-sm">Q4 Placement &amp; Training Report</div>
+                      <div class="font-mono text-[11px] text-slate-500">Cohort Summary • Total Enrolled: 320 • Overall Placement: 91.3%</div>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                      <table class="w-full text-left border-collapse text-xs">
+                        <thead>
+                          <tr class="border-b border-slate-200 text-slate-500 font-mono text-[11px]">
+                            <th class="py-1.5 pr-2">Course Track</th>
+                            <th class="py-1.5 px-2">Enrolled</th>
+                            <th class="py-1.5 px-2">Placement %</th>
+                            <th class="py-1.5 pl-2">Avg LPA</th>
+                          </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100 text-slate-800 font-medium">
+                          <tr>
+                            <td class="py-1.5 pr-2">AI &amp; ML Engineering</td>
+                            <td class="py-1.5 px-2 font-mono">120</td>
+                            <td class="py-1.5 px-2 font-mono text-emerald-700">94.2%</td>
+                            <td class="py-1.5 pl-2 font-mono">8.6 LPA</td>
+                          </tr>
+                          <tr>
+                            <td class="py-1.5 pr-2">Full-Stack Cloud</td>
+                            <td class="py-1.5 px-2 font-mono">110</td>
+                            <td class="py-1.5 px-2 font-mono text-emerald-700">90.9%</td>
+                            <td class="py-1.5 pl-2 font-mono">7.2 LPA</td>
+                          </tr>
+                          <tr>
+                            <td class="py-1.5 pr-2">Data Analytics</td>
+                            <td class="py-1.5 px-2 font-mono">90</td>
+                            <td class="py-1.5 px-2 font-mono text-emerald-700">87.8%</td>
+                            <td class="py-1.5 pl-2 font-mono">6.4 LPA</td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+
+                    <p class="text-[11px] text-slate-600 leading-relaxed bg-slate-50 p-2.5 rounded-lg border border-slate-100">
+                      <strong>Key Takeaway:</strong> AI &amp; ML Engineering achieved the highest placement rate (94.2%) and average package (8.6 LPA), while mock-interview bootcamps boosted Data Analytics offers by +11% in December.
+                    </p>
+                  </div>
+
+                  <button onclick="downloadSampleReportPdf()" class="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-sm transition-colors">
+                    <i class="fa-solid fa-file-arrow-down"></i>
+                    <span>Download Sample <code class="font-mono text-indigo-100">report.pdf</code></span>
+                  </button>
+                </div>
+
+                <!-- Optional: Student Local PDF File Inspector -->
+                <div class="pt-3 border-t border-slate-200 space-y-2.5">
+                  <label class="block cursor-pointer border border-dashed border-slate-300 hover:border-indigo-400 bg-white rounded-xl p-3 text-center transition-colors">
+                    <input id="sample_pdf_input" type="file" accept="application/pdf,.pdf" onchange="handleLocalPdfInspect(event)" class="hidden" />
+                    <span class="block text-xs font-semibold text-slate-800">
+                      <i class="fa-solid fa-folder-open text-indigo-600 mr-1.5"></i>Or pick your own local <code class="font-mono">.pdf</code> to inspect size &amp; mode
+                    </span>
+                  </label>
+
+                  <div id="pdf-inspect-stats" class="hidden bg-white rounded-xl border border-indigo-200 p-3 text-xs font-mono space-y-1">
+                    <div class="flex justify-between text-slate-900 font-bold gap-2">
+                      <span class="truncate"><i class="fa-solid fa-file-pdf text-rose-600 mr-1"></i><span id="pdf-insp-name">custom.pdf</span></span>
+                      <span id="pdf-insp-size" class="text-indigo-700 shrink-0">0 KB</span>
+                    </div>
+                    <div id="pdf-insp-rec" class="text-[11px] text-emerald-700 font-sans font-medium"></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Right Column: Python Helper Script to Generate report.pdf -->
+              <div class="lg:col-span-6 bg-slate-950 rounded-2xl border border-slate-800 overflow-hidden flex flex-col justify-between min-w-0-safe">
+                <div>
+                  <div class="px-4 py-2.5 bg-slate-900 border-b border-slate-800 flex items-center justify-between gap-2">
+                    <span class="font-mono text-xs text-indigo-400 font-semibold">step2_make_sample_pdf.py (Optional)</span>
+                    <button onclick="copyPdfStep2()" class="text-xs font-mono bg-slate-800 hover:bg-slate-700 text-slate-200 px-2.5 py-1 rounded-lg border border-slate-700 transition-colors">
+                      <i class="fa-regular fa-copy mr-1"></i>Copy
+                    </button>
+                  </div>
+                  <pre id="pdf-step2-code" class="p-4 text-xs text-slate-200 leading-relaxed"># step2_make_sample_pdf.py — Optional helper to generate report.pdf locally
+# Requires: pip install fpdf2
+from fpdf import FPDF
+
+pdf = FPDF()
+pdf.add_page()
+pdf.set_font("Helvetica", "B", 16)
+pdf.cell(0, 10, "Q4 Placement & Training Report", ln=True)
+
+pdf.set_font("Helvetica", "", 11)
+pdf.ln(2)
+pdf.multi_cell(0, 6, "Summary: Total Enrolled = 320 | Overall Placement = 91.3%")
+pdf.ln(4)
+
+rows = [
+    ("Course Track", "Enrolled", "Placement %", "Avg LPA"),
+    ("AI & ML Engineering", "120", "94.2%", "8.6 LPA"),
+    ("Full-Stack Cloud", "110", "90.9%", "7.2 LPA"),
+    ("Data Analytics", "90", "87.8%", "6.4 LPA"),
+]
+for r in rows:
+    pdf.cell(62, 8, r[0], border=1)
+    pdf.cell(28, 8, r[1], border=1)
+    pdf.cell(34, 8, r[2], border=1)
+    pdf.cell(30, 8, r[3], border=1, ln=True)
+
+pdf.ln(4)
+pdf.multi_cell(0, 6, "Key Takeaway: AI & ML Engineering led placement rate (94.2%) and average package (8.6 LPA).")
+pdf.output("report.pdf")
+print("Generated report.pdf successfully!")</pre>
+                </div>
+                <div class="px-4 py-2.5 bg-slate-900/80 border-t border-slate-800 font-mono text-[11px] text-slate-400">
+                  Tip: Or click <strong class="text-indigo-300">Download Sample report.pdf</strong> on the left with zero extra packages!
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 3: SUMMARIZE A PDF DIRECTLY -->
+        <div class="relative flex flex-col md:flex-row gap-5 items-start">
+          <div class="z-10 shrink-0 flex items-center gap-3 md:flex-col md:w-14">
+            <div class="w-14 h-14 rounded-2xl bg-indigo-600 text-white font-mono font-extrabold text-lg flex flex-col items-center justify-center shadow-md shadow-indigo-600/20">
+              <span class="text-[10px] font-semibold tracking-wider opacity-80 leading-none">STEP</span>
+              <span class="leading-tight">3</span>
+            </div>
+          </div>
+
+          <div class="flex-1 w-full min-w-0-safe bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-7">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+              <h3 class="text-xl font-bold text-slate-900">Summarize a PDF Report Directly (<code class="font-mono text-base text-indigo-600">step3_summarize_pdf.py</code>)</h3>
+              <span id="pdf-step3-badge" class="font-mono text-xs bg-indigo-50 text-indigo-800 px-3 py-1 rounded-full font-semibold self-start sm:self-auto">Mode: Inline Bytes (&lt; 20 MB)</span>
+            </div>
+
+            <p class="text-sm text-slate-600 leading-relaxed mb-4">
+              <strong class="text-slate-900">What you are doing:</strong> Pass <code class="font-mono text-xs bg-slate-100 px-1.5 py-0.5 rounded">report.pdf</code> directly to Gemini using <code class="font-mono text-xs bg-slate-100 px-1.5 py-0.5 rounded">google-genai</code> to get a concise executive summary, headline metrics, and key takeaways.
+            </p>
+
+            <div class="bg-slate-950 rounded-xl border border-slate-800 overflow-hidden mb-4">
+              <div class="px-4 py-2.5 bg-slate-900 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
+                <span class="font-mono text-xs text-indigo-400 font-semibold">
+                  <i class="fa-brands fa-python mr-1.5"></i>step3_summarize_pdf.py
+                </span>
+                <div class="flex items-center gap-2">
+                  <button onclick="runPdfStep3Sim()" class="text-xs font-mono bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded-lg font-semibold flex items-center gap-1.5 transition-colors">
+                    <i class="fa-solid fa-play"></i> Simulate Run
+                  </button>
+                  <button onclick="copyPdfStep3()" class="text-xs font-mono bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-1.5 rounded-lg border border-slate-700 flex items-center gap-1.5 transition-colors">
+                    <i class="fa-regular fa-copy"></i> Copy Code
+                  </button>
+                </div>
+              </div>
+              <pre id="pdf-step3-code" class="p-4 text-xs sm:text-[13px] text-slate-200 leading-relaxed"></pre>
+            </div>
+
+            <div class="bg-slate-900 rounded-xl border border-indigo-500/30 p-4">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                <span class="font-mono text-xs text-indigo-300 font-semibold">
+                  <i class="fa-solid fa-file-lines mr-1.5"></i>PDF SUMMARY OUTPUT CONSOLE
+                </span>
+                <span id="pdf-step3-meta" class="font-mono text-[11px] text-slate-400">Model: gemini-2.5-flash</span>
+              </div>
+              <pre id="pdf-step3-output" class="text-xs sm:text-[13px] text-emerald-300 whitespace-pre-wrap leading-relaxed"></pre>
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 4: EXTRACT TABLES & STRUCTURED JSON WITH PYDANTIC -->
+        <div class="relative flex flex-col md:flex-row gap-5 items-start">
+          <div class="z-10 shrink-0 flex items-center gap-3 md:flex-col md:w-14">
+            <div class="w-14 h-14 rounded-2xl bg-cyan-600 text-white font-mono font-extrabold text-lg flex flex-col items-center justify-center shadow-md shadow-cyan-600/20">
+              <span class="text-[10px] font-semibold tracking-wider opacity-80 leading-none">STEP</span>
+              <span class="leading-tight">4</span>
+            </div>
+          </div>
+
+          <div class="flex-1 w-full min-w-0-safe bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-7">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+              <h3 class="text-xl font-bold text-slate-900">Extract Tables &amp; Structured JSON with Pydantic (<code class="font-mono text-base text-cyan-700">step4_extract_tables.py</code>)</h3>
+              <span id="pdf-step4-badge" class="font-mono text-xs bg-cyan-50 text-cyan-800 px-3 py-1 rounded-full font-semibold self-start sm:self-auto">Schema: ReportExtraction</span>
+            </div>
+
+            <p class="text-sm text-slate-600 leading-relaxed mb-4">
+              <strong class="text-slate-900">What you are doing:</strong> Define <code class="font-mono text-xs bg-slate-100 px-1.5 py-0.5 rounded">TableRow</code> and <code class="font-mono text-xs bg-slate-100 px-1.5 py-0.5 rounded">ReportExtraction</code> with Pydantic <code class="font-mono text-xs bg-slate-100 px-1.5 py-0.5 rounded">BaseModel</code>, pass <code class="font-mono text-xs bg-slate-100 px-1.5 py-0.5 rounded">response_mime_type="application/json"</code> and <code class="font-mono text-xs bg-slate-100 px-1.5 py-0.5 rounded">response_schema=ReportExtraction</code>, and read structured fields cleanly via <code class="font-mono text-xs bg-slate-100 px-1.5 py-0.5 rounded">response.parsed</code>.
+            </p>
+
+            <div class="bg-slate-950 rounded-xl border border-slate-800 overflow-hidden mb-4">
+              <div class="px-4 py-2.5 bg-slate-900 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
+                <span class="font-mono text-xs text-cyan-400 font-semibold">
+                  <i class="fa-brands fa-python mr-1.5"></i>step4_extract_tables.py
+                </span>
+                <div class="flex items-center gap-2">
+                  <button onclick="runPdfStep4Sim()" class="text-xs font-mono bg-cyan-600 hover:bg-cyan-500 text-white px-3 py-1.5 rounded-lg font-semibold flex items-center gap-1.5 transition-colors">
+                    <i class="fa-solid fa-table"></i> Simulate Extraction
+                  </button>
+                  <button onclick="copyPdfStep4()" class="text-xs font-mono bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-1.5 rounded-lg border border-slate-700 flex items-center gap-1.5 transition-colors">
+                    <i class="fa-regular fa-copy"></i> Copy Code
+                  </button>
+                </div>
+              </div>
+              <pre id="pdf-step4-code" class="p-4 text-xs sm:text-[13px] text-slate-200 leading-relaxed"></pre>
+            </div>
+
+            <div class="bg-slate-900 rounded-xl border border-emerald-500/30 p-4">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                <span class="font-mono text-xs text-emerald-400 font-semibold">
+                  <i class="fa-solid fa-brackets-curly mr-1.5"></i>PYDANTIC STRUCTURED TABLE OUTPUT
+                </span>
+                <span class="font-mono text-[11px] text-slate-400">response.parsed • Validated JSON</span>
+              </div>
+              <pre id="pdf-step4-output" class="text-xs sm:text-[13px] text-emerald-300 whitespace-pre-wrap leading-relaxed"></pre>
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 5: MINI-CHALLENGE & PRACTICE CHECKLIST -->
+        <div class="relative flex flex-col md:flex-row gap-5 items-start">
+          <div class="z-10 shrink-0 flex items-center gap-3 md:flex-col md:w-14">
+            <div class="w-14 h-14 rounded-2xl bg-emerald-600 text-white font-mono font-extrabold text-lg flex flex-col items-center justify-center shadow-md shadow-emerald-600/20">
+              <span class="text-[10px] font-semibold tracking-wider opacity-80 leading-none">STEP</span>
+              <span class="leading-tight">5</span>
+            </div>
+          </div>
+
+          <div class="flex-1 w-full min-w-0-safe bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-7">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+              <h3 class="text-xl font-bold text-slate-900">Mini-Challenge: Cross-Table Comparison &amp; Metric Audit (<code class="font-mono text-base text-emerald-700">step5_multi_doc_qa.py</code>)</h3>
+              <span class="font-mono text-xs bg-emerald-100 text-emerald-800 px-3 py-1 rounded-full font-semibold self-start sm:self-auto">File: step5_multi_doc_qa.py</span>
+            </div>
+
+            <p class="text-sm text-slate-600 leading-relaxed mb-4">
+              <strong class="text-slate-900">Your Practice Task:</strong> Ask targeted questions across the PDF's rows and summary text—comparing tracks, checking weighted averages, and flagging any discrepancy against reported figures.
+            </p>
+
+            <div class="bg-slate-950 rounded-xl border border-slate-800 overflow-hidden mb-4">
+              <div class="px-4 py-2.5 bg-slate-900 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
+                <span class="font-mono text-xs text-emerald-400 font-semibold">
+                  <i class="fa-brands fa-python mr-1.5"></i>step5_multi_doc_qa.py
+                </span>
+                <div class="flex items-center gap-2">
+                  <button onclick="runPdfStep5Sim()" class="text-xs font-mono bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded-lg font-semibold flex items-center gap-1.5 transition-colors">
+                    <i class="fa-solid fa-play"></i> Simulate Audit
+                  </button>
+                  <button onclick="copyPdfStep5()" class="text-xs font-mono bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-1.5 rounded-lg border border-slate-700 flex items-center gap-1.5 transition-colors">
+                    <i class="fa-regular fa-copy"></i> Copy Code
+                  </button>
+                </div>
+              </div>
+              <pre id="pdf-step5-code" class="p-4 text-xs sm:text-[13px] text-slate-200 leading-relaxed"></pre>
+            </div>
+
+            <div id="pdf-step5-output-box" class="bg-slate-900 rounded-xl border border-emerald-500/30 p-4 mb-5">
+              <div class="font-mono text-xs text-emerald-400 font-semibold mb-1.5">
+                <i class="fa-solid fa-magnifying-glass-chart mr-1.5"></i>CROSS-TABLE COMPARISON &amp; VERIFICATION LOG
+              </div>
+              <pre id="pdf-step5-output" class="text-xs sm:text-[13px] text-emerald-300 whitespace-pre-wrap leading-relaxed"></pre>
+            </div>
+
+            <!-- Interactive 3-Item Practice Checklist with Progress Counter -->
+            <div class="bg-indigo-50/70 rounded-xl border border-indigo-200 p-4 sm:p-5">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <div class="font-mono text-xs font-bold uppercase text-indigo-900">
+                  <i class="fa-solid fa-list-check mr-1.5"></i>Hands-On 3 Practice Checklist
+                </div>
+                <span id="pdf-checklist-progress" class="font-mono text-xs font-bold bg-white text-indigo-700 border border-indigo-200 px-3 py-1 rounded-full">
+                  0 / 3 Completed
+                </span>
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs sm:text-sm">
+                <label class="flex items-start gap-2.5 bg-white p-3 rounded-lg border border-indigo-100 cursor-pointer hover:border-indigo-300 transition-colors">
+                  <input type="checkbox" onchange="updatePdfChecklistProgress(this)" class="pdf-check-item mt-1 accent-indigo-600 rounded" />
+                  <span class="text-slate-700 transition-opacity">Summarize a multi-section report in 5 bullets</span>
+                </label>
+                <label class="flex items-start gap-2.5 bg-white p-3 rounded-lg border border-indigo-100 cursor-pointer hover:border-indigo-300 transition-colors">
+                  <input type="checkbox" onchange="updatePdfChecklistProgress(this)" class="pdf-check-item mt-1 accent-indigo-600 rounded" />
+                  <span class="text-slate-700 transition-opacity">Extract a PDF table into strict Pydantic JSON fields</span>
+                </label>
+                <label class="flex items-start gap-2.5 bg-white p-3 rounded-lg border border-indigo-100 cursor-pointer hover:border-indigo-300 transition-colors">
+                  <input type="checkbox" onchange="updatePdfChecklistProgress(this)" class="pdf-check-item mt-1 accent-indigo-600 rounded" />
+                  <span class="text-slate-700 transition-opacity">Verify a calculated total or percentage against the raw table</span>
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. BEST PRACTICES & TOKEN BUDGET CALCULATOR -->
+    <section id="best-practices" class="scroll-mt-24">
+      <div class="mb-8">
+        <span class="font-mono text-xs font-bold text-indigo-600 uppercase tracking-wider">05 / COST &amp; CONTEXT ENGINEERING</span>
+        <h2 class="text-3xl sm:text-4xl font-bold text-slate-900 mt-1">Multimodal Token Budget Calculator</h2>
+        <p class="text-slate-600 mt-2 max-w-2xl text-sm sm:text-base">
+          Estimate how much of a 1,048,576-token context window your images, audio recordings, and PDF pages consume before sending a request.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+        <!-- Sliders Card -->
+        <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8 space-y-6">
+          <div>
+            <div class="flex justify-between text-sm font-bold text-slate-900 mb-2">
+              <span><i class="fa-solid fa-image text-indigo-600 mr-2"></i>Images / Screenshots</span>
+              <span id="calc-img-val" class="font-mono text-indigo-600">4 images</span>
+            </div>
+            <input id="calc-img-slider" type="range" min="0" max="50" value="4" oninput="updateTokenCalc()" class="w-full" />
+            <div class="flex justify-between text-[11px] font-mono text-slate-400 mt-1">
+              <span>0</span>
+              <span>~258 tokens/image (standard)</span>
+              <span>50</span>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex justify-between text-sm font-bold text-slate-900 mb-2">
+              <span><i class="fa-solid fa-wave-square text-cyan-600 mr-2"></i>Audio Duration (Minutes)</span>
+              <span id="calc-aud-val" class="font-mono text-cyan-600">10 mins</span>
+            </div>
+            <input id="calc-aud-slider" type="range" min="0" max="120" value="10" oninput="updateTokenCalc()" class="w-full" />
+            <div class="flex justify-between text-[11px] font-mono text-slate-400 mt-1">
+              <span>0m</span>
+              <span>32 tokens/sec (1,920/min)</span>
+              <span>120m</span>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex justify-between text-sm font-bold text-slate-900 mb-2">
+              <span><i class="fa-solid fa-file-pdf text-emerald-600 mr-2"></i>Native PDF Pages</span>
+              <span id="calc-pdf-val" class="font-mono text-emerald-600">12 pages</span>
+            </div>
+            <input id="calc-pdf-slider" type="range" min="0" max="200" value="12" oninput="updateTokenCalc()" class="w-full" />
+            <div class="flex justify-between text-[11px] font-mono text-slate-400 mt-1">
+              <span>0p</span>
+              <span>~258 tokens/page</span>
+              <span>200p</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Totals Summary Card -->
+        <div class="lg:col-span-5 bg-slate-900 text-white rounded-2xl border border-slate-800 p-6 sm:p-8 flex flex-col justify-between">
+          <div>
+            <span class="font-mono text-xs text-cyan-400 font-semibold uppercase">Estimated Payload Footprint</span>
+            <div id="calc-total-tokens" class="text-4xl sm:text-5xl font-extrabold text-white font-mono mt-2">23,328</div>
+            <p class="text-xs text-slate-400 mt-1">Total Multimodal Input Tokens</p>
+
+            <!-- Context Bar -->
+            <div class="mt-6">
+              <div class="flex justify-between text-xs font-mono mb-1.5">
+                <span class="text-slate-300">1M Context Window Usage</span>
+                <span id="calc-ctx-pct" class="text-emerald-400 font-bold">2.22%</span>
+              </div>
+              <div class="w-full h-3 rounded-full bg-slate-800 overflow-hidden">
+                <div id="calc-ctx-bar" class="h-full bg-gradient-to-r from-indigo-500 to-cyan-400 rounded-full transition-all duration-200" style="width: 2.22%"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-6 pt-5 border-t border-slate-800 grid grid-cols-2 gap-4 font-mono text-xs">
+            <div class="bg-slate-950 p-3 rounded-xl border border-slate-800">
+              <span class="block text-slate-400">Est. Flash Input Cost</span>
+              <span id="calc-cost-est" class="text-base font-bold text-emerald-400 mt-0.5 block">$0.0023</span>
+            </div>
+            <div class="bg-slate-950 p-3 rounded-xl border border-slate-800">
+              <span class="block text-slate-400">Upload Strategy</span>
+              <span id="calc-upload-tip" class="text-xs font-bold text-cyan-300 mt-0.5 block">Inline Bytes OK</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. KNOWLEDGE CHECK QUIZ -->
+    <section id="quiz" class="scroll-mt-24">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+        <div>
+          <span class="font-mono text-xs font-bold text-emerald-600 uppercase tracking-wider">06 / KNOWLEDGE CHECK</span>
+          <h2 class="text-3xl sm:text-4xl font-bold text-slate-900 mt-1">Test Your Multimodal Mastery</h2>
+          <p class="text-slate-600 mt-2 text-sm sm:text-base">Answer all 4 questions to verify your understanding of vision tokenization, audio pipelines, PDF parsing, and local Ollama vision.</p>
+        </div>
+        <button onclick="resetQuiz()" class="px-4 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 font-mono text-xs font-bold self-start sm:self-auto transition-colors">
+          <i class="fa-solid fa-rotate-right mr-1.5"></i>Reset Quiz
+        </button>
+      </div>
+
+      <div id="quiz-container" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- Rendered by JS -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="bg-slate-950 text-slate-400 border-t border-slate-800 py-10 mt-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
+      <div class="font-mono">
+        <span class="text-white font-bold">MODULE 03</span> // Multimodal AI (Vision, Audio &amp; Documents)
+      </div>
+      <div class="text-slate-500">
+        Designed for AI Engineering Students • Cloud SDK (<code class="text-slate-300">google-genai</code>) &amp; Local Vision (<code class="text-emerald-400">ollama</code>)
+      </div>
+    </div>
+  </footer>
+
+  <!-- TOAST NOTIFICATION BANNER -->
+  <div id="toast-banner" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2.5 bg-slate-900 text-white border border-slate-700 px-4 py-3 rounded-xl shadow-xl font-mono text-xs">
+    <i class="fa-solid fa-circle-check text-emerald-400"></i>
+    <span id="toast-message">Copied to clipboard!</span>
+  </div>
+
+  <!-- INTERACTIVE APPLICATION SCRIPT -->
+  <script>
+    // --- 0. Safe Clipboard Helper & Toast ---
+    function showToast(msg) {
+      const toast = document.getElementById('toast-banner');
+      const msgEl = document.getElementById('toast-message');
+      if (!toast || !msgEl) return;
+      msgEl.textContent = msg;
+      toast.classList.remove('hidden');
+      toast.classList.add('flex', 'toast-enter');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex', 'toast-enter');
+      }, 2600);
+    }
+
+    function copyText(text, successMessage = 'Copied to clipboard!') {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMessage);
+      } catch (err) {
+        showToast('Press Ctrl+C / Cmd+C to copy.');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    // --- 1. Architecture Section Logic ---
+    const archNodes = {
+      vision: {
+        title: 'Image Patches (Vision Encoder)',
+        desc: 'Images are sliced into fixed 14×14 pixel patches and projected linearly into the exact same vector dimension as text embeddings. High-resolution mode preserves small UI labels and handwritten equations.',
+        cost: '258 – 1,600 tokens / image',
+        signal: 'Spatial X/Y coordinates, color, text'
+      },
+      audio: {
+        title: 'Audio Frames (Native Waveform Encoder)',
+        desc: 'Raw audio is sampled into continuous temporal frames (~32 tokens per second). Unlike text-only Whisper transcripts, the model directly perceives speaker emotion, hesitation, emphasis, and background cues.',
+        cost: '32 tokens / second (1,920 / min)',
+        signal: 'Words, prosody, pitch, speaker turns'
+      },
+      pdf: {
+        title: 'Visual PDF Pages (Document Intelligence)',
+        desc: 'Each PDF page is rendered visually AND parsed structurally so multi-column layouts, embedded bar charts, checkboxes, and handwritten signatures are understood together without brittle OCR.',
+        cost: '~258 tokens / PDF page',
+        signal: 'Tables, charts, reading order, stamps'
+      },
+      text: {
+        title: 'Text Tokens (Subword BPE)',
+        desc: 'System instructions, user questions, and JSON schema constraints share the exact same attention layers with media tokens, enabling cross-modal grounding.',
+        cost: '~1.3 tokens / English word',
+        signal: 'Instructions, schema keys, constraints'
+      }
+    };
+
+    function setArchMode(mode) {
+      const nativeEl = document.getElementById('arch-diagram-native');
+      const legacyEl = document.getElementById('arch-diagram-legacy');
+      const btnNative = document.getElementById('arch-btn-native');
+      const btnLegacy = document.getElementById('arch-btn-legacy');
+
+      if (mode === 'native') {
+        nativeEl.classList.remove('hidden');
+        legacyEl.classList.add('hidden');
+        btnNative.className = 'px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-indigo-600 text-white shadow-sm transition-all';
+        btnLegacy.className = 'px-4 py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-700 hover:text-slate-900 transition-all';
+      } else {
+        nativeEl.classList.add('hidden');
+        legacyEl.classList.remove('hidden');
+        btnLegacy.className = 'px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-amber-600 text-white shadow-sm transition-all';
+        btnNative.className = 'px-4 py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-700 hover:text-slate-900 transition-all';
+      }
+    }
+
+    function inspectArchNode(key) {
+      const data = archNodes[key];
+      if (!data) return;
+      document.getElementById('arch-node-title').textContent = data.title;
+      document.getElementById('arch-node-desc').textContent = data.desc;
+      document.getElementById('arch-node-cost').textContent = data.cost;
+      document.getElementById('arch-node-signal').textContent = data.signal;
+    }
+
+    // --- 2. Modality Simulator Logic ---
+    const simulatorData = {
+      vision: {
+        badge: 'image/png • 1280×720 • 258 tok',
+        latency: '610ms • 390 tokens',
+        prompt: 'Inspect this checkout UI screenshot. Identify layout bugs and output a structured JSON fix.',
+        svg: `
+          <svg viewBox="0 0 360 175" class="w-full h-auto rounded-lg bg-slate-900">
+            <rect x="10" y="10" width="340" height="155" rx="8" fill="#1E293B" stroke="#334155"/>
+            <circle cx="24" cy="22" r="4" fill="#EF4444"/><circle cx="36" cy="22" r="4" fill="#F59E0B"/><circle cx="48" cy="22" r="4" fill="#10B981"/>
+            <rect x="24" y="38" width="185" height="112" rx="6" fill="#FFFFFF"/>
+            <text x="34" y="56" font-family="sans-serif" font-size="10" font-weight="bold" fill="#0F172A">Checkout Summary</text>
+            <rect x="34" y="66" width="140" height="8" rx="2" fill="#CBD5E1"/>
+            <rect x="140" y="116" width="145" height="24" rx="5" fill="#4F46E5" stroke="#F43F5E" stroke-width="2"/>
+            <text x="150" y="131" font-family="sans-serif" font-size="8.5" font-weight="bold" fill="#FFFFFF">Confirm Order → [OVERFLOW]</text>
+            <rect x="220" y="42" width="118" height="48" rx="5" fill="#450A0A" stroke="#EF4444"/>
+            <text x="228" y="58" font-family="monospace" font-size="8" font-weight="bold" fill="#FCA5A5">CSS Overflow Bug</text>
+            <text x="228" y="72" font-family="monospace" font-size="7" fill="#FECACA">Button exceeds card</text>
+          </svg>
+        `,
+        code: `from google import genai
+from PIL import Image
+
+client = genai.Client()
+img = Image.open("checkout_bug.png")
+
+response = client.models.generate_content(
+    model="gemini-2.5-flash",
+    contents=[img, "Inspect this checkout UI screenshot and return JSON bugs."]
+)
+print(response.text)`,
+        json: `{
+  "screen": "checkout_summary",
+  "severity": "high",
+  "issues": [
+    {
+      "element": "Confirm Order Button",
+      "defect": "Horizontal container overflow (+76px past card border)",
+      "tailwind_fix": "w-full truncate"
+    }
+  ]
+}`
+      },
+      audio: {
+        badge: 'audio/mp3 • 01:45 • 3,360 tok',
+        latency: '890ms • 3,480 tokens',
+        prompt: 'Listen to this engineering standup clip. Extract action items with exact MM:SS timestamps and speaker tone.',
+        svg: `
+          <svg viewBox="0 0 360 175" class="w-full h-auto rounded-lg bg-slate-950">
+            <rect x="10" y="10" width="340" height="155" rx="8" fill="#0F172A" stroke="#1E293B"/>
+            <text x="24" y="34" font-family="monospace" font-size="9" fill="#22D3EE">standup_sync.mp3  •  01:45  •  2 Speakers</text>
+            <g fill="#06B6D4">
+              <rect x="28" y="75" width="6" height="35" rx="3"/><rect x="40" y="60" width="6" height="65" rx="3"/>
+              <rect x="52" y="82" width="6" height="22" rx="3"/><rect x="64" y="52" width="6" height="80" rx="3"/>
+              <rect x="76" y="70" width="6" height="44" rx="3"/><rect x="88" y="64" width="6" height="56" rx="3"/>
+              <rect x="100" y="84" width="6" height="18" rx="3"/><rect x="112" y="55" width="6" height="74" rx="3"/>
+            </g>
+            <g fill="#6366F1">
+              <rect x="140" y="68" width="6" height="48" rx="3"/><rect x="152" y="48" width="6" height="88" rx="3"/>
+              <rect x="164" y="62" width="6" height="60" rx="3"/><rect x="176" y="78" width="6" height="28" rx="3"/>
+              <rect x="188" y="50" width="6" height="84" rx="3"/><rect x="200" y="72" width="6" height="40" rx="3"/>
+            </g>
+            <rect x="224" y="48" width="112" height="84" rx="6" fill="#1E293B" stroke="#334155"/>
+            <text x="234" y="66" font-family="monospace" font-size="8" fill="#A5F3FC">[00:42] Speaker B:</text>
+            <text x="234" y="80" font-family="sans-serif" font-size="8" fill="#F8FAFC">"API latency spiked</text>
+            <text x="234" y="92" font-family="sans-serif" font-size="8" fill="#F8FAFC">on /v1/vision"</text>
+            <text x="234" y="114" font-family="monospace" font-size="7.5" fill="#FBBF24">Tone: Urgent</text>
+          </svg>
+        `,
+        code: `from google import genai
+
+client = genai.Client()
+audio_file = client.files.upload(file="standup_sync.mp3")
+
+response = client.models.generate_content(
+    model="gemini-2.5-flash",
+    contents=[audio_file, "Extract action items with MM:SS timestamps and tone."]
+)
+print(response.text)`,
+        json: `{
+  "duration": "01:45",
+  "action_items": [
+    {
+      "timestamp": "00:42",
+      "speaker": "Speaker B",
+      "detected_tone": "urgent",
+      "task": "Resize uploaded images to 1568px max width before inference"
+    }
+  ]
+}`
+      },
+      doc: {
+        badge: 'application/pdf • 4 pages • 1,032 tok',
+        latency: '1,120ms • 1,190 tokens',
+        prompt: 'Parse this Q3 Financial & Ops PDF. Extract values from the embedded bar chart and verify the approval checkbox.',
+        svg: `
+          <svg viewBox="0 0 360 175" class="w-full h-auto rounded-lg bg-slate-100">
+            <rect x="18" y="10" width="324" height="155" rx="6" fill="#FFFFFF" stroke="#CBD5E1"/>
+            <text x="32" y="30" font-family="sans-serif" font-size="10" font-weight="bold" fill="#0F172A">Q3 Cloud Infrastructure Report (Page 2)</text>
+            <line x1="32" y1="38" x2="328" y2="38" stroke="#E2E8F0"/>
+            <!-- Embedded Chart -->
+            <rect x="32" y="48" width="145" height="98" rx="4" fill="#F8FAFC" stroke="#E2E8F0"/>
+            <text x="42" y="62" font-family="monospace" font-size="7.5" fill="#475569">Monthly Spend ($K)</text>
+            <rect x="46" y="102" width="18" height="32" fill="#94A3B8"/><text x="46" y="142" font-family="monospace" font-size="7" fill="#475569">Jul</text>
+            <rect x="78" y="88" width="18" height="46" fill="#6366F1"/><text x="78" y="142" font-family="monospace" font-size="7" fill="#475569">Aug</text>
+            <rect x="110" y="70" width="18" height="64" fill="#10B981"/><text x="110" y="142" font-family="monospace" font-size="7" fill="#475569">Sep</text>
+            <text x="106" y="66" font-family="monospace" font-size="7.5" font-weight="bold" fill="#059669">$64K</text>
+            <!-- Table + Checkbox -->
+            <rect x="190" y="48" width="136" height="98" rx="4" fill="#F8FAFC" stroke="#E2E8F0"/>
+            <text x="200" y="66" font-family="sans-serif" font-size="8.5" font-weight="bold" fill="#0F172A">Audit Sign-Off</text>
+            <rect x="200" y="78" width="12" height="12" rx="2" fill="#10B981"/>
+            <path d="M203 84 L205 87 L210 81" stroke="#FFFFFF" stroke-width="1.8" fill="none"/>
+            <text x="218" y="87" font-family="sans-serif" font-size="8" fill="#334155">CFO Approved</text>
+            <text x="200" y="112" font-family="monospace" font-size="8" fill="#0F172A">Total Q3: $142,000</text>
+          </svg>
+        `,
+        code: `from google import genai
+
+client = genai.Client()
+pdf_doc = client.files.upload(file="q3_ops_report.pdf")
+
+response = client.models.generate_content(
+    model="gemini-2.5-flash",
+    contents=[pdf_doc, "Extract chart values and approval status as JSON."]
+)
+print(response.text)`,
+        json: `{
+  "report_period": "Q3",
+  "chart_monthly_spend_usd": { "Jul": 32000, "Aug": 46000, "Sep": 64000 },
+  "total_q3_usd": 142000,
+  "cfo_approved_checkbox": true
+}`
+      }
+    };
+
+    function selectSimulator(type) {
+      const item = simulatorData[type];
+      if (!item) return;
+
+      ['vision', 'audio', 'doc'].forEach(k => {
+        const btn = document.getElementById(`sim-tab-${k}`);
+        if (k === type) {
+          btn.className = 'px-5 py-3 rounded-xl font-bold text-sm bg-indigo-600 text-white shadow-sm flex items-center gap-2 transition-all';
+        } else {
+          btn.className = 'px-5 py-3 rounded-xl font-bold text-sm bg-white text-slate-700 border border-slate-200 hover:border-indigo-300 flex items-center gap-2 transition-all';
+        }
+      });
+
+      document.getElementById('sim-badge').textContent = item.badge;
+      document.getElementById('sim-latency-badge').textContent = item.latency;
+      document.getElementById('sim-preview-box').innerHTML = item.svg;
+      document.getElementById('sim-prompt-text').textContent = item.prompt;
+      document.getElementById('sim-code-box').textContent = item.code;
+      document.getElementById('sim-json-box').textContent = item.json;
+    }
+
+    function copySimPayload() {
+      copyText(document.getElementById('sim-code-box').textContent, 'Simulator Python code copied!');
+    }
+
+    // --- 3. Cloud SDK Python Labs Logic ---
+    const cloudLabs = {
+      1: {
+        title: 'Lab 1: Analyzing Images Directly with Pillow',
+        subtitle: 'Pass PIL Image objects straight into contents without manual Base64 boilerplate.',
+        code: `from google import genai
+from PIL import Image
+
+# Initialize client (reads GEMINI_API_KEY from environment)
+client = genai.Client()
+
+# Open any local screenshot, diagram, or receipt
+image = Image.open("architecture_diagram.png")
+
+response = client.models.generate_content(
+    model="gemini-2.5-flash",
+    contents=[
+        image,
+        "Explain the data flow in this architecture diagram and list any single points of failure."
+    ]
+)
+
+print(response.text)`
+      },
+      2: {
+        title: 'Lab 2: Audio Understanding & Timestamp Extraction',
+        subtitle: 'Upload MP3/WAV files via the File API to extract speaker insights and timestamps.',
+        code: `from google import genai
+
+client = genai.Client()
+
+# Stage audio files >20MB cleanly via the File API
+meeting_audio = client.files.upload(file="customer_interview.mp3")
+
+response = client.models.generate_content(
+    model="gemini-2.5-flash",
+    contents=[
+        meeting_audio,
+        "Summarize the top 3 customer pain points and include exact [MM:SS] timestamps for each quote."
+    ]
+)
+
+print(response.text)`
+      },
+      3: {
+        title: 'Lab 3: Native PDF Extraction with Pydantic Schema',
+        subtitle: 'Parse multi-page PDFs visually and guarantee type-safe JSON output.',
+        code: `from google import genai
+from pydantic import BaseModel
+
+class InvoiceData(BaseModel):
+    vendor_name: str
+    invoice_number: str
+    total_amount_usd: float
+    is_paid_stamped: bool
+
+client = genai.Client()
+pdf_file = client.files.upload(file="vendor_invoice.pdf")
+
+response = client.models.generate_content(
+    model="gemini-2.5-flash",
+    contents=[pdf_file, "Extract the invoice fields accurately."],
+    config={
+        "response_mime_type": "application/json",
+        "response_schema": InvoiceData,
+    }
+)
+
+print(response.text)`
+      },
+      4: {
+        title: 'Lab 4: Multi-Modal Fusion (Photo + Voice Note + Policy PDF)',
+        subtitle: 'Combine three different modalities inside a single prompt turn for cross-modal reasoning.',
+        code: `from google import genai
+from PIL import Image
+
+client = genai.Client()
+
+damage_photo = Image.open("package_damage.jpg")
+voice_note = client.files.upload(file="driver_note.m4a")
+warranty_pdf = client.files.upload(file="shipping_policy.pdf")
+
+response = client.models.generate_content(
+    model="gemini-2.5-flash",
+    contents=[
+        damage_photo,
+        voice_note,
+        warranty_pdf,
+        "Cross-reference the package damage photo and driver voice explanation against the warranty PDF. Should this claim be approved?"
+    ]
+)
+
+print(response.text)`
+      }
+    };
+
+    function selectLab(num) {
+      const lab = cloudLabs[num];
+      if (!lab) return;
+
+      [1, 2, 3, 4].forEach(n => {
+        const btn = document.getElementById(`lab-btn-${n}`);
+        if (n === num) {
+          btn.className = 'px-4 py-2.5 rounded-xl font-mono text-xs font-bold bg-slate-900 text-white shadow-sm transition-all';
+        } else {
+          btn.className = 'px-4 py-2.5 rounded-xl font-mono text-xs font-bold bg-white text-slate-700 border border-slate-200 hover:border-slate-400 transition-all';
+        }
+      });
+
+      document.getElementById('lab-title').textContent = lab.title;
+      document.getElementById('lab-subtitle').textContent = lab.subtitle;
+      document.getElementById('lab-code-display').textContent = lab.code;
+    }
+
+    function copyActiveLabCode() {
+      copyText(document.getElementById('lab-code-display').textContent, 'Cloud SDK Python script copied!');
+    }
+
+    // --- 4. Ollama Step-by-Step Vision Lab Logic (qwen3:8b / qwen3-vl:8b / qwen3-vl:2b) ---
+    let ollamaModelTag = 'qwen3:8b';
+    let ollamaTaskKey = 'screenshot';
+    let studentUploadedFileName = 'sample.png';
+    let studentUploadedBase64 = '';
+
+    const ollamaTasksData = {
+      screenshot: {
+        meta: 'sample.png (UI Screenshot) • 1280×720',
+        prompt: 'Analyze this screenshot. List all visible UI or HTTP errors and suggest exact fixes.',
+        stats: 'eval_rate: 44.8 tok/s • 312 image tokens',
+        svg: `
+          <svg viewBox="0 0 360 185" class="w-full h-auto rounded-lg bg-slate-900 border border-slate-700">
+            <rect x="8" y="8" width="344" height="169" rx="8" fill="#1E293B" stroke="#334155" />
+            <circle cx="22" cy="20" r="4" fill="#EF4444" />
+            <circle cx="34" cy="20" r="4" fill="#F59E0B" />
+            <circle cx="46" cy="20" r="4" fill="#10B981" />
+            <rect x="64" y="14" width="210" height="12" rx="4" fill="#0F172A" />
+            <text x="72" y="23" font-family="monospace" font-size="7.5" fill="#94A3B8">https://app.store.local/checkout</text>
+            <rect x="26" y="40" width="190" height="118" rx="6" fill="#FFFFFF" />
+            <text x="36" y="58" font-family="sans-serif" font-size="10" font-weight="bold" fill="#0F172A">Order Summary</text>
+            <rect x="36" y="68" width="160" height="10" rx="2" fill="#E2E8F0" />
+            <rect x="36" y="84" width="120" height="10" rx="2" fill="#E2E8F0" />
+            <rect x="145" y="122" width="135" height="24" rx="5" fill="#4F46E5" stroke="#F43F5E" stroke-width="1.5" />
+            <text x="155" y="137" font-family="sans-serif" font-size="9" font-weight="bold" fill="#FFFFFF">Pay $149.00 → [CLIPPED]</text>
+            <rect x="200" y="48" width="142" height="58" rx="6" fill="#450A0A" stroke="#EF4444" stroke-width="1.5" />
+            <text x="208" y="64" font-family="monospace" font-size="8" font-weight="bold" fill="#FCA5A5">ERR_422: Unprocessable</text>
+            <text x="208" y="77" font-family="monospace" font-size="7" fill="#FECACA">Missing field: postal_code</text>
+            <text x="208" y="90" font-family="monospace" font-size="7" fill="#F87171">z-index overlap at line 84</text>
+          </svg>
+        `,
+        output: `1. Detected API Error: ERR_422 (Unprocessable Entity) — missing required field 'postal_code'.
+2. Detected UI Bug: The 'Pay $149.00' button overflows outside the Order Summary modal card.
+3. Recommended Fix: Add 'w-full box-border' to the button CSS and validate 'postal_code' before submit.`,
+        jsonOutput: `{
+  "image_type": "web_ui_screenshot",
+  "extracted_text": ["Order Summary", "Pay $149.00", "ERR_422: Unprocessable", "Missing field: postal_code"],
+  "issues_or_defects": [
+    "HTTP 422 missing postal_code payload field",
+    "Primary CTA button overflows card container"
+  ],
+  "summary": "Checkout page exhibits both a missing postal_code validation error and horizontal button clipping."
+}`
+      },
+      handwriting: {
+        meta: 'sample.png (Handwritten Note) • 1024×768',
+        prompt: 'Transcribe all handwritten notes and math formulas accurately into clean Markdown.',
+        stats: 'eval_rate: 46.1 tok/s • 258 image tokens',
+        svg: `
+          <svg viewBox="0 0 360 185" class="w-full h-auto rounded-lg bg-amber-50 border border-amber-200">
+            <rect x="10" y="8" width="340" height="169" rx="6" fill="#FFFBEB" stroke="#FDE68A" />
+            <line x1="44" y1="8" x2="44" y2="177" stroke="#FCA5A5" stroke-width="1.5" />
+            <line x1="10" y1="36" x2="350" y2="36" stroke="#BFDBFE" />
+            <line x1="10" y1="64" x2="350" y2="64" stroke="#BFDBFE" />
+            <line x1="10" y1="92" x2="350" y2="92" stroke="#BFDBFE" />
+            <line x1="10" y1="120" x2="350" y2="120" stroke="#BFDBFE" />
+            <line x1="10" y1="148" x2="350" y2="148" stroke="#BFDBFE" />
+            <text x="54" y="31" font-family="Georgia, serif" font-style="italic" font-size="13" fill="#1E3A8A" font-weight="bold">CS-402: Attention Scaling Notes</text>
+            <text x="54" y="59" font-family="Georgia, serif" font-style="italic" font-size="12" fill="#1E40AF">1) Softmax score:  Attn(Q,K,V) = softmax(QKᵀ / √d_k) V</text>
+            <text x="54" y="87" font-family="Georgia, serif" font-style="italic" font-size="12" fill="#1E40AF">2) Image patch size = 14×14 px  →  256 tokens/frame</text>
+            <text x="54" y="115" font-family="Georgia, serif" font-style="italic" font-size="12" fill="#B91C1C">★ Exam Tip: Always normalize pixel values [-1, 1]!</text>
+            <text x="54" y="143" font-family="Georgia, serif" font-style="italic" font-size="11.5" fill="#1E40AF">TODO: Test qwen3:8b base64 OCR by Friday 5pm</text>
+          </svg>
+        `,
+        output: `### CS-402: Attention Scaling Notes
+1. Softmax score: Attn(Q, K, V) = softmax(Q * K^T / sqrt(d_k)) * V
+2. Image patch size = 14x14 px -> 256 tokens/frame
+3. Exam Tip (Red Ink): Always normalize pixel values [-1, 1]!
+4. TODO: Test qwen3:8b base64 OCR by Friday 5pm`,
+        jsonOutput: `{
+  "image_type": "handwritten_lecture_note",
+  "extracted_text": [
+    "CS-402: Attention Scaling Notes",
+    "Attn(Q,K,V) = softmax(QK^T / sqrt(d_k)) V",
+    "Image patch size = 14x14 px -> 256 tokens/frame",
+    "Exam Tip: Always normalize pixel values [-1, 1]!"
+  ],
+  "issues_or_defects": [],
+  "summary": "Handwritten CS-402 study page covering scaled dot-product attention and vision patch tokenization."
+}`
+      },
+      product: {
+        meta: 'sample.png (Product Inspection) • 1200×900',
+        prompt: 'Read the SKU/serial label and inspect this product unit for physical defects.',
+        stats: 'eval_rate: 43.5 tok/s • 384 image tokens',
+        svg: `
+          <svg viewBox="0 0 360 185" class="w-full h-auto rounded-lg bg-slate-100 border border-slate-300">
+            <rect x="12" y="10" width="336" height="165" rx="8" fill="#F8FAFC" stroke="#CBD5E1" />
+            <rect x="42" y="28" width="180" height="128" rx="12" fill="#0F172A" stroke="#334155" stroke-width="2" />
+            <circle cx="64" cy="50" r="6" fill="#10B981" />
+            <text x="76" y="54" font-family="monospace" font-size="9" fill="#94A3B8">PWR LED: OK</text>
+            <rect x="58" y="96" width="112" height="42" rx="4" fill="#FFFFFF" />
+            <text x="64" y="110" font-family="monospace" font-size="8" font-weight="bold" fill="#0F172A">SKU: IOT-HUB-V3</text>
+            <text x="64" y="122" font-family="monospace" font-size="7.5" fill="#475569">SN: 2026-8841-CH</text>
+            <rect x="64" y="126" width="90" height="7" fill="#0F172A" />
+            <path d="M 192 34 L 214 52" stroke="#F43F5E" stroke-width="2.5" stroke-linecap="round" />
+            <circle cx="203" cy="43" r="18" fill="none" stroke="#F43F5E" stroke-width="2" stroke-dasharray="3 2" />
+            <rect x="232" y="34" width="104" height="54" rx="6" fill="#FFF1F2" stroke="#F43F5E" />
+            <text x="240" y="50" font-family="monospace" font-size="8" font-weight="bold" fill="#BE123C">DEFECT DETECTED</text>
+            <text x="240" y="63" font-family="sans-serif" font-size="8" fill="#881337">18mm surface scratch</text>
+            <text x="240" y="75" font-family="sans-serif" font-size="8" fill="#881337">on top-right bezel</text>
+          </svg>
+        `,
+        output: `• SKU: IOT-HUB-V3 | Serial Number: 2026-8841-CH
+• Power Status: Green PWR LED is illuminated (OK)
+• Defect Found: Yes — 18mm diagonal surface scratch on the top-right black bezel.
+• Recommendation: Hold unit for cosmetic rework.`,
+        jsonOutput: `{
+  "image_type": "hardware_qa_inspection",
+  "extracted_text": ["PWR LED: OK", "SKU: IOT-HUB-V3", "SN: 2026-8841-CH"],
+  "issues_or_defects": [
+    "18mm diagonal surface scratch on top-right bezel"
+  ],
+  "summary": "Unit IOT-HUB-V3 powers on normally but fails cosmetic QA due to a top-right bezel scratch."
+}`
+      }
+    };
+
+    function renderOllamaSteps() {
+      const task = ollamaTasksData[ollamaTaskKey];
+      document.getElementById('ov-sample-meta').textContent = task.meta;
+      document.getElementById('ov-visual-canvas').innerHTML = task.svg;
+      document.getElementById('ov-step3-stats').textContent = task.stats;
+      document.getElementById('ov-step3-output').textContent = task.output;
+
+      document.querySelectorAll('.ov-model-inline').forEach(el => {
+        el.textContent = ollamaModelTag;
+      });
+
+      // Step 1 Command
+      document.getElementById('ov-step1-cmd').textContent = `ollama pull ${ollamaModelTag}\npip install ollama requests pillow`;
+
+      // Step 3 Code (Method A: Base64)
+      document.getElementById('ov-step3-code').textContent = `# step3_local_base64.py — Send a local image via Base64 to Ollama (${ollamaModelTag})
+import base64
+import ollama
+
+# 1. Read the local image file and encode it as a raw Base64 text string
+with open("${studentUploadedFileName}", "rb") as image_file:
+    image_base64 = base64.b64encode(image_file.read()).decode("utf-8")
+
+# 2. Send the prompt + Base64 image to your local Ollama model
+response = ollama.chat(
+    model="${ollamaModelTag}",
+    messages=[
+        {
+            "role": "user",
+            "content": "${task.prompt}",
+            "images": [image_base64]  # Raw Base64 string (no 'data:image/...' prefix)
+        }
+    ]
+)
+
+# 3. Print the model's visual analysis
+print(response["message"]["content"])`;
+
+      // Step 4 Code (Method B: Image URL)
+      document.getElementById('ov-step4-code').textContent = `# step4_image_url.py — Download an image from a Web URL and pass to Ollama (${ollamaModelTag})
+import base64
+import requests
+import ollama
+
+# 1. Fetch image bytes from any public image URL
+image_url = "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/Cat03.jpg/320px-Cat03.jpg"
+headers = {"User-Agent": "Mozilla/5.0 (Student-Vision-Lab/1.0)"}
+response_http = requests.get(image_url, headers=headers, timeout=15)
+response_http.raise_for_status()
+
+# 2. Convert the downloaded bytes into a Base64 string
+image_base64 = base64.b64encode(response_http.content).decode("utf-8")
+
+# 3. Pass the Base64 image to Ollama
+response = ollama.chat(
+    model="${ollamaModelTag}",
+    messages=[
+        {
+            "role": "user",
+            "content": "Describe what is in this image, its colors, and main subject.",
+            "images": [image_base64]
+        }
+    ]
+)
+
+print(response["message"]["content"])`;
+
+      // Step 5 Code (Mini-Challenge: JSON Output)
+      document.getElementById('ov-step5-code').textContent = `# step5_json_inspector.py — Structured JSON Vision Inspector (${ollamaModelTag})
+import base64
+import json
+import ollama
+
+with open("${studentUploadedFileName}", "rb") as f:
+    img_b64 = base64.b64encode(f.read()).decode("utf-8")
+
+response = ollama.chat(
+    model="${ollamaModelTag}",
+    format="json",  # Guarantees valid JSON output from Ollama!
+    messages=[
+        {
+            "role": "user",
+            "content": (
+                "Inspect this image and return ONLY a JSON object with keys: "
+                "'image_type', 'extracted_text', 'issues_or_defects', and 'summary'."
+            ),
+            "images": [img_b64]
+        }
+    ],
+    options={"temperature": 0.1}
+)
+
+parsed_data = json.loads(response["message"]["content"])
+print(json.dumps(parsed_data, indent=2))`;
+    }
+
+    function changeOllamaModel(newTag) {
+      ollamaModelTag = newTag;
+      document.getElementById('ollama-heading-model').textContent = newTag;
+
+      ['qwen3:8b', 'qwen3-vl:8b', 'qwen3-vl:2b'].forEach(tag => {
+        const btn = document.getElementById(`ov-model-btn-${tag}`);
+        if (!btn) return;
+        if (tag === newTag) {
+          btn.className = 'px-3.5 py-2 rounded-lg font-mono text-xs font-bold bg-indigo-600 text-white shadow-sm transition-all';
+        } else {
+          btn.className = 'px-3.5 py-2 rounded-lg font-mono text-xs font-bold text-slate-400 hover:text-white transition-all';
+        }
+      });
+
+      renderOllamaSteps();
+      showToast(`Updated all 5 steps to use ${newTag}`);
+    }
+
+    function selectOllamaTask(taskKey) {
+      ollamaTaskKey = taskKey;
+      studentUploadedFileName = 'sample.png';
+      ['screenshot', 'handwriting', 'product'].forEach(k => {
+        const btn = document.getElementById(`ov-task-${k}`);
+        if (k === taskKey) {
+          btn.className = 'p-3.5 rounded-xl border-2 border-indigo-600 bg-indigo-50/60 text-left transition-all';
+        } else {
+          btn.className = 'p-3.5 rounded-xl border-2 border-slate-200 bg-white hover:border-indigo-300 text-left transition-all';
+        }
+      });
+      renderOllamaSteps();
+    }
+
+    function downloadActiveSamplePng() {
+      const svgEl = document.querySelector('#ov-visual-canvas svg');
+      if (!svgEl) return;
+
+      const clone = svgEl.cloneNode(true);
+      clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+      clone.setAttribute('width', '720');
+      clone.setAttribute('height', '370');
+
+      const serializer = new XMLSerializer();
+      const svgStr = serializer.serializeToString(clone);
+      const svgBlob = new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(svgBlob);
+
+      const img = new Image();
+      img.onload = function () {
+        const canvas = document.createElement('canvas');
+        canvas.width = 720;
+        canvas.height = 370;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        URL.revokeObjectURL(url);
+
+        const pngUrl = canvas.toDataURL('image/png');
+        const link = document.createElement('a');
+        link.href = pngUrl;
+        link.download = 'sample.png';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        showToast('Downloaded sample.png! Place it in your vision_lab folder.');
+      };
+      img.src = url;
+    }
+
+    function handleStudentImageUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      studentUploadedFileName = file.name;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const dataUrl = e.target.result;
+        const rawBase64 = dataUrl.split(',')[1] || '';
+        studentUploadedBase64 = rawBase64;
+
+        const imgObj = new Image();
+        imgObj.onload = function () {
+          document.getElementById('student-img-stats').classList.remove('hidden');
+          document.getElementById('st-file-name').textContent = file.name;
+          document.getElementById('st-file-dims').textContent = `${imgObj.width}×${imgObj.height}px`;
+          document.getElementById('st-b64-len').textContent = `${rawBase64.length.toLocaleString()} chars`;
+          document.getElementById('st-b64-preview').textContent = `${rawBase64.slice(0, 48)}...`;
+          renderOllamaSteps();
+          showToast(`Updated Step 3 & Step 5 scripts for "${file.name}"!`);
+        };
+        imgObj.src = dataUrl;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function copyStudentBase64() {
+      if (!studentUploadedBase64) return;
+      copyText(studentUploadedBase64, 'Raw Base64 string copied!');
+    }
+
+    function runOllamaStep3Sim() {
+      const outEl = document.getElementById('ov-step3-output');
+      const fullText = ollamaTasksData[ollamaTaskKey].output;
+      outEl.textContent = `[ollama] Reading ${studentUploadedFileName} -> encoding Base64 -> running ${ollamaModelTag}...\n`;
+      let idx = 0;
+      clearInterval(window._step3Timer);
+      window._step3Timer = setInterval(() => {
+        idx += 18;
+        if (idx >= fullText.length) {
+          outEl.textContent = fullText;
+          clearInterval(window._step3Timer);
+          showToast(`Step 3 (${ollamaModelTag}) simulation complete!`);
+        } else {
+          outEl.textContent = fullText.slice(0, idx) + '▌';
+        }
+      }, 20);
+    }
+
+    function runOllamaStep4Sim() {
+      const box = document.getElementById('ov-step4-output-box');
+      const outEl = document.getElementById('ov-step4-output');
+      box.classList.remove('hidden');
+      outEl.textContent = `[HTTP 200] Downloaded image bytes (24.8 KB) -> encoded to Base64\n[${ollamaModelTag}] Response: "The image shows an orange tabby cat with green eyes sitting outdoors against a soft blurred background."`;
+      showToast('Step 4 URL fetch simulation complete!');
+    }
+
+    function runOllamaStep5Sim() {
+      const box = document.getElementById('ov-step5-output-box');
+      const outEl = document.getElementById('ov-step5-output');
+      box.classList.remove('hidden');
+      outEl.textContent = ollamaTasksData[ollamaTaskKey].jsonOutput;
+      showToast('Step 5 JSON output simulated!');
+    }
+
+    function toggleChecklistItem(checkbox) {
+      const span = checkbox.nextElementSibling;
+      if (!span) return;
+      if (checkbox.checked) {
+        span.classList.add('line-through', 'opacity-60');
+      } else {
+        span.classList.remove('line-through', 'opacity-60');
+      }
+    }
+
+    function copyOllamaStep1() {
+      copyText(document.getElementById('ov-step1-cmd').textContent, 'Step 1 terminal commands copied!');
+    }
+
+    function copyOllamaStep3() {
+      copyText(document.getElementById('ov-step3-code').textContent, 'step3_local_base64.py copied!');
+    }
+
+    function copyOllamaStep4() {
+      copyText(document.getElementById('ov-step4-code').textContent, 'step4_image_url.py copied!');
+    }
+
+    function copyOllamaStep5() {
+      copyText(document.getElementById('ov-step5-code').textContent, 'step5_json_inspector.py copied!');
+    }
+
+    // --- 4B. Hands-On 2: Audio STT (Whisper / Gemini) & TTS Voice Responses ---
+    let audioTrackMode = 'gemini'; // 'gemini' | 'whisper'
+    let mediaRecorderInstance = null;
+    let recordedAudioChunks = [];
+    let recordedAudioBlob = null;
+
+    function renderAudioHandsOnSteps() {
+      const badgeEl = document.getElementById('aud-step3-badge');
+      const metaEl = document.getElementById('aud-step3-meta');
+      const step3CodeEl = document.getElementById('aud-step3-code');
+      const step3OutEl = document.getElementById('aud-step3-output');
+      const step4CodeEl = document.getElementById('aud-step4-code');
+      const step5CodeEl = document.getElementById('aud-step5-code');
+
+      if (audioTrackMode === 'gemini') {
+        if (badgeEl) badgeEl.textContent = 'File: step3_stt_transcribe.py (Gemini Native Audio)';
+        if (metaEl) metaEl.textContent = 'Model: gemini-2.5-flash • Native Audio';
+
+        if (step3CodeEl) {
+          step3CodeEl.textContent = `# step3_stt_transcribe.py — Speech-to-Text with Gemini Native Audio
+from google import genai
+
+client = genai.Client()
+
+# 1. Upload audio file (question.mp3 or question.wav)
+audio_file = client.files.upload(file="question.mp3")
+
+# 2. Request accurate transcription + timestamps
+response = client.models.generate_content(
+    model="gemini-2.5-flash",
+    contents=[
+        audio_file,
+        "Transcribe this speech accurately with [MM:SS] timestamps and note the speaker's tone."
+    ]
+)
+
+transcript_text = response.text
+print(transcript_text)`;
+        }
+
+        if (step3OutEl) {
+          step3OutEl.textContent = `[00:00] "Hi assistant, why should I resize large images to 1568 pixels before sending them to a multimodal vision model?"
+[Tone: Curious, clear technical question | Duration: 00:06]`;
+        }
+
+        if (step4CodeEl) {
+          step4CodeEl.textContent = `# step4_voice_reply.py — Gemini Answer + Text-to-Speech (gTTS)
+from google import genai
+from gtts import gTTS
+
+client = genai.Client()
+user_question = (
+    "Why should I resize large images to 1568 pixels before sending them "
+    "to a multimodal vision model?"
+)
+
+# 1. Generate a concise voice-friendly answer
+reply = client.models.generate_content(
+    model="gemini-2.5-flash",
+    contents=f"Answer in 2 clear sentences suitable to be read aloud: {user_question}"
+)
+spoken_answer = reply.text.strip()
+print("Reply Text:", spoken_answer)
+
+# 2. Convert text response to speech audio file (reply.mp3)
+tts = gTTS(text=spoken_answer, lang="en")
+tts.save("reply.mp3")
+print("Saved spoken reply to reply.mp3")`;
+        }
+
+        if (step5CodeEl) {
+          step5CodeEl.textContent = `# step5_voice_assistant.py — End-to-End Gemini STT -> LLM -> TTS Pipeline
+from google import genai
+from gtts import gTTS
+
+client = genai.Client()
+
+def voice_assistant(input_audio_path: str, output_audio_path: str = "assistant_reply.mp3"):
+    # Step A: Speech-to-Text via Gemini
+    uploaded = client.files.upload(file=input_audio_path)
+    stt_res = client.models.generate_content(
+        model="gemini-2.5-flash",
+        contents=[uploaded, "Transcribe the exact spoken words only."]
+    )
+    transcript = stt_res.text.strip()
+    print("1. Transcript:", transcript)
+
+    # Step B: Generate helpful response
+    ans_res = client.models.generate_content(
+        model="gemini-2.5-flash",
+        contents=f"Give a concise 2-sentence spoken answer to: {transcript}"
+    )
+    answer = ans_res.text.strip()
+    print("2. Assistant Reply:", answer)
+
+    # Step C: Text-to-Speech voice synthesis
+    gTTS(text=answer, lang="en").save(output_audio_path)
+    print("3. Voice Reply Saved:", output_audio_path)
+    return answer
+
+if __name__ == "__main__":
+    voice_assistant("question.mp3", "assistant_reply.mp3")`;
+        }
+      } else {
+        if (badgeEl) badgeEl.textContent = 'File: step3_stt_transcribe.py (Whisper STT)';
+        if (metaEl) metaEl.textContent = 'Engine: faster-whisper (base) • Local STT';
+
+        if (step3CodeEl) {
+          step3CodeEl.textContent = `# step3_stt_transcribe.py — Local Speech-to-Text with faster-whisper
+from faster_whisper import WhisperModel
+
+# Load a lightweight Whisper model ('tiny' or 'base' works great on laptops)
+model = WhisperModel("base", device="cpu", compute_type="int8")
+
+segments, info = model.transcribe("question.mp3", beam_size=5)
+print(f"Detected language: {info.language} (prob: {info.language_probability:.2f})")
+
+full_transcript = []
+for seg in segments:
+    line = f"[{seg.start:05.2f}s -> {seg.end:05.2f}s] {seg.text.strip()}"
+    print(line)
+    full_transcript.append(seg.text.strip())
+
+transcript_text = " ".join(full_transcript)`;
+        }
+
+        if (step3OutEl) {
+          step3OutEl.textContent = `Detected language: en (prob: 0.99)
+[00.00s -> 03.40s] Hi assistant, why should I resize large images to 1568 pixels
+[03.40s -> 06.10s] before sending them to a multimodal vision model?`;
+        }
+
+        if (step4CodeEl) {
+          step4CodeEl.textContent = `# step4_voice_reply.py — Whisper Transcript -> Gemini Reply -> Local TTS (pyttsx3 / gTTS)
+from google import genai
+from gtts import gTTS
+
+client = genai.Client()
+transcript_text = (
+    "Hi assistant, why should I resize large images to 1568 pixels "
+    "before sending them to a multimodal vision model?"
+)
+
+# 1. Generate answer from Whisper transcript
+reply = client.models.generate_content(
+    model="gemini-2.5-flash",
+    contents=f"Answer concisely in 2 sentences for voice playback: {transcript_text}"
+)
+spoken_answer = reply.text.strip()
+
+# 2. Synthesize audio file via gTTS (or use pyttsx3 for offline system voice)
+gTTS(text=spoken_answer, lang="en").save("reply.mp3")
+print("Spoken reply saved to reply.mp3:", spoken_answer)`;
+        }
+
+        if (step5CodeEl) {
+          step5CodeEl.textContent = `# step5_voice_assistant.py — Whisper STT -> Gemini Reasoning -> TTS Voice Reply
+from faster_whisper import WhisperModel
+from google import genai
+from gtts import gTTS
+
+whisper_model = WhisperModel("base", device="cpu", compute_type="int8")
+genai_client = genai.Client()
+
+def run_voice_loop(audio_in: str = "question.mp3", audio_out: str = "assistant_reply.mp3"):
+    # 1. Whisper Speech-to-Text
+    segments, _ = whisper_model.transcribe(audio_in)
+    transcript = " ".join(s.text.strip() for s in segments).strip()
+    print("Whisper Transcript:", transcript)
+
+    # 2. LLM Response
+    res = genai_client.models.generate_content(
+        model="gemini-2.5-flash",
+        contents=f"Respond clearly in 2 short sentences: {transcript}"
+    )
+    reply_text = res.text.strip()
+
+    # 3. TTS Audio Response
+    gTTS(text=reply_text, lang="en").save(audio_out)
+    print("Saved TTS response:", audio_out)
+
+if __name__ == "__main__":
+    run_voice_loop("question.mp3", "assistant_reply.mp3")`;
+        }
+      }
+    }
+
+    function setAudioTrack(mode) {
+      audioTrackMode = mode;
+      const btnGemini = document.getElementById('aud-track-btn-gemini');
+      const btnWhisper = document.getElementById('aud-track-btn-whisper');
+
+      if (mode === 'gemini') {
+        btnGemini.className = 'px-3.5 py-2 rounded-lg font-mono text-xs font-bold bg-cyan-600 text-white shadow-sm transition-all';
+        btnWhisper.className = 'px-3.5 py-2 rounded-lg font-mono text-xs font-bold text-slate-400 hover:text-white transition-all';
+      } else {
+        btnWhisper.className = 'px-3.5 py-2 rounded-lg font-mono text-xs font-bold bg-indigo-600 text-white shadow-sm transition-all';
+        btnGemini.className = 'px-3.5 py-2 rounded-lg font-mono text-xs font-bold text-slate-400 hover:text-white transition-all';
+      }
+
+      renderAudioHandsOnSteps();
+      showToast(mode === 'gemini' ? 'Switched to Path A: Gemini Native Audio + TTS' : 'Switched to Path B: Whisper STT + TTS');
+    }
+
+    function setAudioRecorderStatus(label, tone = 'slate') {
+      const el = document.getElementById('aud-rec-status');
+      if (!el) return;
+      el.textContent = label;
+      if (tone === 'rec') {
+        el.className = 'font-mono text-[11px] bg-rose-100 border border-rose-300 text-rose-800 px-2.5 py-0.5 rounded-full font-bold';
+      } else if (tone === 'ok') {
+        el.className = 'font-mono text-[11px] bg-emerald-100 border border-emerald-300 text-emerald-800 px-2.5 py-0.5 rounded-full font-bold';
+      } else {
+        el.className = 'font-mono text-[11px] bg-white border border-slate-200 text-slate-700 px-2.5 py-0.5 rounded-full';
+      }
+    }
+
+    function attachAudioBlobForPlayback(blob, labelText) {
+      recordedAudioBlob = blob;
+      const player = document.getElementById('aud-playback-player');
+      const dlBtn = document.getElementById('aud-btn-download');
+      if (player) {
+        player.src = URL.createObjectURL(blob);
+        player.classList.remove('hidden');
+      }
+      if (dlBtn) dlBtn.disabled = false;
+      setAudioRecorderStatus(labelText, 'ok');
+    }
+
+    // Builds a valid 16-bit mono PCM WAV Blob from Float32 samples
+    function createWavBlobFromFloat32(samples, sampleRate = 16000) {
+      const buffer = new ArrayBuffer(44 + samples.length * 2);
+      const view = new DataView(buffer);
+
+      const writeStr = (offset, str) => {
+        for (let i = 0; i < str.length; i++) {
+          view.setUint8(offset + i, str.charCodeAt(i));
+        }
+      };
+
+      writeStr(0, 'RIFF');
+      view.setUint32(4, 36 + samples.length * 2, true);
+      writeStr(8, 'WAVE');
+      writeStr(12, 'fmt ');
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true); // PCM
+      view.setUint16(22, 1, true); // Mono
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate * 2, true);
+      view.setUint16(32, 2, true);
+      view.setUint16(34, 16, true);
+      writeStr(36, 'data');
+      view.setUint32(40, samples.length * 2, true);
+
+      let offset = 44;
+      for (let i = 0; i < samples.length; i++, offset += 2) {
+        const s = Math.max(-1, Math.min(1, samples[i]));
+        view.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
+      }
+
+      return new Blob([buffer], { type: 'audio/wav' });
+    }
+
+    function generateSampleToneWav() {
+      const sampleRate = 16000;
+      const durationSec = 1.5;
+      const totalSamples = sampleRate * durationSec;
+      const samples = new Float32Array(totalSamples);
+
+      // Gentle two-note chime (440Hz -> 587.33Hz) with smooth envelope
+      for (let i = 0; i < totalSamples; i++) {
+        const t = i / sampleRate;
+        const freq = t < 0.75 ? 440 : 587.33;
+        const env = Math.sin(Math.min(1, (t % 0.75) / 0.05) * (Math.PI / 2)) *
+                    Math.cos(Math.max(0, ((t % 0.75) - 0.6) / 0.15) * (Math.PI / 2));
+        samples[i] = 0.25 * Math.max(0, env) * Math.sin(2 * Math.PI * freq * t);
+      }
+
+      const wavBlob = createWavBlobFromFloat32(samples, sampleRate);
+      attachAudioBlobForPlayback(wavBlob, 'Test WAV Ready (1.5s)');
+      showToast('Generated 1.5s sample WAV! Click "Save question.wav" to download.');
+    }
+
+    async function startBrowserAudioRecording() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined') {
+        generateSampleToneWav();
+        showToast('Microphone unavailable here—generated a test WAV instead!');
+        return;
+      }
+
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        recordedAudioChunks = [];
+        mediaRecorderInstance = new MediaRecorder(stream);
+
+        mediaRecorderInstance.ondataavailable = (ev) => {
+          if (ev.data && ev.data.size > 0) recordedAudioChunks.push(ev.data);
+        };
+
+        mediaRecorderInstance.onstop = () => {
+          stream.getTracks().forEach(track => track.stop());
+          const blob = new Blob(recordedAudioChunks, { type: mediaRecorderInstance.mimeType || 'audio/webm' });
+          attachAudioBlobForPlayback(blob, 'Recorded Clip Ready');
+          showToast('Voice recording captured! Play it back or save it.');
+        };
+
+        mediaRecorderInstance.start();
+        document.getElementById('aud-btn-record').disabled = true;
+        document.getElementById('aud-btn-stop').disabled = false;
+        setAudioRecorderStatus('Recording...', 'rec');
+      } catch (err) {
+        generateSampleToneWav();
+        showToast('Mic permission declined or blocked—created a test WAV fallback.');
+      }
+    }
+
+    function stopBrowserAudioRecording() {
+      if (mediaRecorderInstance && mediaRecorderInstance.state !== 'inactive') {
+        mediaRecorderInstance.stop();
+      }
+      document.getElementById('aud-btn-record').disabled = false;
+      document.getElementById('aud-btn-stop').disabled = true;
+    }
+
+    function downloadRecordedAudio() {
+      if (!recordedAudioBlob) return;
+      const isWav = recordedAudioBlob.type.includes('wav');
+      const filename = isWav ? 'question.wav' : 'question.webm';
+      const url = URL.createObjectURL(recordedAudioBlob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      showToast(`Downloaded ${filename}! Move it into your audio_voice_lab folder.`);
+    }
+
+    function playBrowserTtsPreview() {
+      const textEl = document.getElementById('aud-tts-sample-text');
+      const text = textEl ? textEl.textContent.replace(/^"|"$/g, '') : '';
+      if (!text) return;
+
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.rate = 1.0;
+        utter.pitch = 1.0;
+        window.speechSynthesis.speak(utter);
+        showToast('Playing browser TTS voice preview...');
+      } else {
+        showToast('Browser speechSynthesis not supported—use the Python gTTS script below!');
+      }
+    }
+
+    function stopBrowserTtsPreview() {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+    }
+
+    function runAudioStep3Sim() {
+      const outEl = document.getElementById('aud-step3-output');
+      if (!outEl) return;
+      const text = audioTrackMode === 'gemini'
+        ? `[Gemini Native Audio]\n[00:00] "Hi assistant, why should I resize large images to 1568 pixels before sending them to a multimodal vision model?"\n[Metadata] Language: English | Tone: Inquisitive | Tokens used: ~192 audio tokens`
+        : `[faster-whisper: base / int8]\nDetected language: en (confidence: 0.99)\n[00.00s -> 03.35s] Hi assistant, why should I resize large images to 1568 pixels\n[03.35s -> 06.05s] before sending them to a multimodal vision model?`;
+      outEl.textContent = text;
+      showToast('Step 3 STT transcription simulated!');
+    }
+
+    function runAudioStep4Sim() {
+      const box = document.getElementById('aud-step4-output-box');
+      const outEl = document.getElementById('aud-step4-output');
+      if (!box || !outEl) return;
+      box.classList.remove('hidden');
+      outEl.textContent = `Transcribed Input: "Why should I resize large images to 1568 pixels before sending them to a multimodal vision model?"\nLLM Spoken Reply: "Resizing large images to around 1568 pixels keeps token costs low and speeds up inference while preserving small text and UI details."\nTTS Output File:   reply.mp3 (synthesized via gTTS, ~4.2s audio duration)`;
+      showToast('Step 4 LLM + TTS reply simulated!');
+    }
+
+    function runAudioStep5Sim() {
+      const box = document.getElementById('aud-step5-output-box');
+      const outEl = document.getElementById('aud-step5-output');
+      if (!box || !outEl) return;
+      box.classList.remove('hidden');
+      outEl.textContent = `[1/3 STT]  question.mp3 -> "Why should I resize large images to 1568 pixels..."\n[2/3 LLM]  Generated concise voice answer (38 words)\n[3/3 TTS]  Exported assistant_reply.mp3 -> Ready for playback or chat bot!`;
+      showToast('Step 5 end-to-end voice assistant simulated!');
+    }
+
+    function copyAudioStep1() {
+      copyText(document.getElementById('aud-step1-cmd').textContent, 'Audio Step 1 setup commands copied!');
+    }
+
+    function copyAudioStep2() {
+      copyText(document.getElementById('aud-step2-code').textContent, 'step2_make_audio.py copied!');
+    }
+
+    function copyAudioStep3() {
+      copyText(document.getElementById('aud-step3-code').textContent, 'step3_stt_transcribe.py copied!');
+    }
+
+    function copyAudioStep4() {
+      copyText(document.getElementById('aud-step4-code').textContent, 'step4_voice_reply.py copied!');
+    }
+
+    function copyAudioStep5() {
+      copyText(document.getElementById('aud-step5-code').textContent, 'step5_voice_assistant.py copied!');
+    }
+
+    // --- 4C. Hands-On 3: Native Document Understanding (PDF Reports & Tables) ---
+    let pdfDeliveryMode = 'inline'; // 'inline' | 'files'
+
+    function renderPdfHandsOnSteps() {
+      const badge3 = document.getElementById('pdf-step3-badge');
+      const step3Code = document.getElementById('pdf-step3-code');
+      const step4Code = document.getElementById('pdf-step4-code');
+      const step5Code = document.getElementById('pdf-step5-code');
+
+      if (pdfDeliveryMode === 'inline') {
+        if (badge3) badge3.textContent = 'Mode: Inline Bytes (< 20 MB)';
+
+        if (step3Code) {
+          step3Code.textContent = `# step3_summarize_pdf.py — Summarize a PDF directly via Inline Bytes (< 20 MB)
+from pathlib import Path
+from google import genai
+from google.genai import types
+
+client = genai.Client()
+pdf_bytes = Path("report.pdf").read_bytes()
+
+response = client.models.generate_content(
+    model="gemini-2.5-flash",
+    contents=[
+        types.Part.from_bytes(
+            data=pdf_bytes,
+            mime_type="application/pdf",
+        ),
+        "Summarize this PDF report in 5 concise bullet points, highlighting key metrics and takeaways."
+    ]
+)
+
+print(response.text)`;
+        }
+
+        if (step4Code) {
+          step4Code.textContent = `# step4_extract_tables.py — Extract PDF Table Rows into Pydantic JSON (Inline Bytes)
+from pathlib import Path
+from pydantic import BaseModel
+from google import genai
+from google.genai import types
+
+class TableRow(BaseModel):
+    course_track: str
+    enrolled_students: int
+    placement_rate_pct: float
+    avg_package_lpa: float
+
+class ReportExtraction(BaseModel):
+    report_title: str
+    total_enrolled: int
+    rows: list[TableRow]
+    key_takeaway: str
+
+client = genai.Client()
+pdf_bytes = Path("report.pdf").read_bytes()
+
+response = client.models.generate_content(
+    model="gemini-2.5-flash",
+    contents=[
+        types.Part.from_bytes(
+            data=pdf_bytes,
+            mime_type="application/pdf",
+        ),
+        "Extract the report title, total enrolled count, every row from the table, and the key takeaway."
+    ],
+    config=types.GenerateContentConfig(
+        response_mime_type="application/json",
+        response_schema=ReportExtraction,
+    )
+)
+
+parsed: ReportExtraction = response.parsed
+print(parsed.model_dump_json(indent=2))`;
+        }
+
+        if (step5Code) {
+          step5Code.textContent = `# step5_multi_doc_qa.py — Cross-Table Comparison & Metric Audit (Inline Bytes)
+from pathlib import Path
+from google import genai
+from google.genai import types
+
+client = genai.Client()
+pdf_bytes = Path("report.pdf").read_bytes()
+
+prompt = """
+Analyze the table and summary in this PDF and answer:
+1. Compare the highest and lowest placement rate tracks and compute the percentage-point spread.
+2. Sum the 'Enrolled' column across all rows and compare it against the reported total enrolled count.
+3. State whether any reported figure has a discrepancy.
+"""
+
+response = client.models.generate_content(
+    model="gemini-2.5-flash",
+    contents=[
+        types.Part.from_bytes(
+            data=pdf_bytes,
+            mime_type="application/pdf",
+        ),
+        prompt
+    ]
+)
+
+print(response.text)`;
+        }
+      } else {
+        if (badge3) badge3.textContent = 'Mode: Files API (Large / Multi-Turn)';
+
+        if (step3Code) {
+          step3Code.textContent = `# step3_summarize_pdf.py — Summarize a PDF via the Gemini Files API
+from google import genai
+
+client = genai.Client()
+
+# Upload once and reuse across multi-turn prompts or larger PDFs
+uploaded_pdf = client.files.upload(file="report.pdf")
+
+response = client.models.generate_content(
+    model="gemini-2.5-flash",
+    contents=[
+        uploaded_pdf,
+        "Summarize this PDF report in 5 concise bullet points, highlighting key metrics and takeaways."
+    ]
+)
+
+print(response.text)`;
+        }
+
+        if (step4Code) {
+          step4Code.textContent = `# step4_extract_tables.py — Extract PDF Table Rows into Pydantic JSON (Files API)
+from pydantic import BaseModel
+from google import genai
+from google.genai import types
+
+class TableRow(BaseModel):
+    course_track: str
+    enrolled_students: int
+    placement_rate_pct: float
+    avg_package_lpa: float
+
+class ReportExtraction(BaseModel):
+    report_title: str
+    total_enrolled: int
+    rows: list[TableRow]
+    key_takeaway: str
+
+client = genai.Client()
+uploaded_pdf = client.files.upload(file="report.pdf")
+
+response = client.models.generate_content(
+    model="gemini-2.5-flash",
+    contents=[
+        uploaded_pdf,
+        "Extract the report title, total enrolled count, every row from the table, and the key takeaway."
+    ],
+    config=types.GenerateContentConfig(
+        response_mime_type="application/json",
+        response_schema=ReportExtraction,
+    )
+)
+
+parsed: ReportExtraction = response.parsed
+print(parsed.model_dump_json(indent=2))`;
+        }
+
+        if (step5Code) {
+          step5Code.textContent = `# step5_multi_doc_qa.py — Cross-Table Comparison & Metric Audit (Files API)
+from google import genai
+
+client = genai.Client()
+uploaded_pdf = client.files.upload(file="report.pdf")
+
+prompt = """
+Analyze the table and summary in this PDF and answer:
+1. Compare the highest and lowest placement rate tracks and compute the percentage-point spread.
+2. Sum the 'Enrolled' column across all rows and compare it against the reported total enrolled count.
+3. State whether any reported figure has a discrepancy.
+"""
+
+response = client.models.generate_content(
+    model="gemini-2.5-flash",
+    contents=[uploaded_pdf, prompt]
+)
+
+print(response.text)`;
+        }
+      }
+    }
+
+    function setPdfDeliveryMode(mode) {
+      pdfDeliveryMode = mode;
+      const btnInline = document.getElementById('pdf-mode-btn-inline');
+      const btnFiles = document.getElementById('pdf-mode-btn-files');
+
+      if (mode === 'inline') {
+        btnInline.className = 'px-3.5 py-2 rounded-lg font-mono text-xs font-bold bg-indigo-600 text-white shadow-sm transition-all';
+        btnFiles.className = 'px-3.5 py-2 rounded-lg font-mono text-xs font-bold text-slate-400 hover:text-white transition-all';
+      } else {
+        btnFiles.className = 'px-3.5 py-2 rounded-lg font-mono text-xs font-bold bg-cyan-600 text-white shadow-sm transition-all';
+        btnInline.className = 'px-3.5 py-2 rounded-lg font-mono text-xs font-bold text-slate-400 hover:text-white transition-all';
+      }
+
+      renderPdfHandsOnSteps();
+      showToast(mode === 'inline' ? 'Switched PDF steps to Inline Bytes (< 20 MB)' : 'Switched PDF steps to Files API (Large / Multi-Turn)');
+    }
+
+    // Builds a minimal valid 1-page PDF 1.4 byte array containing the Q4 Placement & Training Report
+    function buildValidSampleReportPdfBytes() {
+      const escapePdfText = (s) => s.replace(/\\/g, '\\\\').replace(/\(/g, '\\(').replace(/\)/g, '\\)');
+      const lines = [
+        'Q4 Placement & Training Report',
+        'Cohort Summary: Total Enrolled = 320 | Overall Placement = 91.3%',
+        '------------------------------------------------------------------------',
+        'Course Track           | Enrolled | Placement % | Avg LPA',
+        'AI & ML Engineering    | 120      | 94.2%       | 8.6 LPA',
+        'Full-Stack Cloud       | 110      | 90.9%       | 7.2 LPA',
+        'Data Analytics         | 90       | 87.8%       | 6.4 LPA',
+        '------------------------------------------------------------------------',
+        'Key Takeaway: AI & ML Engineering achieved the highest placement rate',
+        '(94.2%) and average package (8.6 LPA), while December mock-interview',
+        'bootcamps lifted Data Analytics placement outcomes to 87.8%.'
+      ];
+
+      let streamOps = 'BT\n/F1 11 Tf\n50 730 Td\n16 TL\n';
+      lines.forEach((line, idx) => {
+        if (idx === 0) {
+          streamOps += `/F1 15 Tf\n(${escapePdfText(line)}) Tj\n/F1 10 Tf\nT*\n`;
+        } else {
+          streamOps += `(${escapePdfText(line)}) Tj\nT*\n`;
+        }
+      });
+      streamOps += 'ET\n';
+
+      const obj1 = '1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n';
+      const obj2 = '2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n';
+      const obj3 = '3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>\nendobj\n';
+      const obj4 = '4 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Courier >>\nendobj\n';
+      const obj5 = `5 0 obj\n<< /Length ${streamOps.length} >>\nstream\n${streamOps}endstream\nendobj\n`;
+
+      const header = '%PDF-1.4\n';
+      const objects = [obj1, obj2, obj3, obj4, obj5];
+      let body = '';
+      const offsets = [0];
+      let currentOffset = header.length;
+
+      for (const obj of objects) {
+        offsets.push(currentOffset);
+        body += obj;
+        currentOffset += obj.length;
+      }
+
+      const xrefStart = header.length + body.length;
+      let xref = `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`;
+      for (let i = 1; i <= objects.length; i++) {
+        xref += `${String(offsets[i]).padStart(10, '0')} 00000 n \n`;
+      }
+
+      const trailer = `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF\n`;
+      const fullPdfString = header + body + xref + trailer;
+
+      const bytes = new Uint8Array(fullPdfString.length);
+      for (let i = 0; i < fullPdfString.length; i++) {
+        bytes[i] = fullPdfString.charCodeAt(i) & 0xFF;
+      }
+      return bytes;
+    }
+
+    function downloadSampleReportPdf() {
+      const pdfBytes = buildValidSampleReportPdfBytes();
+      const blob = new Blob([pdfBytes], { type: 'application/pdf' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'report.pdf';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      showToast('Downloaded sample report.pdf! Move it into your pdf_docs_lab folder.');
+    }
+
+    function handleLocalPdfInspect(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      const statsBox = document.getElementById('pdf-inspect-stats');
+      const nameEl = document.getElementById('pdf-insp-name');
+      const sizeEl = document.getElementById('pdf-insp-size');
+      const recEl = document.getElementById('pdf-insp-rec');
+
+      const sizeKb = file.size / 1024;
+      const sizeMb = file.size / (1024 * 1024);
+      const formattedSize = sizeMb >= 1 ? `${sizeMb.toFixed(2)} MB` : `${sizeKb.toFixed(1)} KB`;
+
+      if (statsBox && nameEl && sizeEl && recEl) {
+        statsBox.classList.remove('hidden');
+        nameEl.textContent = file.name;
+        sizeEl.textContent = formattedSize;
+
+        if (sizeMb < 20) {
+          recEl.textContent = 'Fits well under 20 MB: Inline Bytes works immediately, or use Files API for multi-turn chats.';
+          recEl.className = 'text-[11px] text-emerald-700 font-sans font-medium';
+          setPdfDeliveryMode('inline');
+        } else {
+          recEl.textContent = 'Above 20 MB: Recommended to use Files API (client.files.upload) for reliable handling.';
+          recEl.className = 'text-[11px] text-cyan-800 font-sans font-medium';
+          setPdfDeliveryMode('files');
+        }
+      }
+      showToast(`Inspected ${file.name} (${formattedSize})`);
+    }
+
+    function runPdfStep3Sim() {
+      const outEl = document.getElementById('pdf-step3-output');
+      if (!outEl) return;
+      outEl.textContent = `• Overall Cohort: 320 students enrolled across 3 tracks with a 91.3% average placement rate.
+• Top-Performing Track: AI & ML Engineering leads with 120 enrolled, 94.2% placement, and 8.6 LPA average package.
+• Full-Stack Cloud: 110 enrolled students achieved a 90.9% placement rate with a 7.2 LPA average package.
+• Data Analytics: 90 enrolled students reached an 87.8% placement rate and 6.4 LPA average package.
+• Key Takeaway: December mock-interview bootcamps boosted Data Analytics conversion, while AI & ML drove top compensation.`;
+      showToast('Step 3 PDF summary simulated!');
+    }
+
+    function runPdfStep4Sim() {
+      const outEl = document.getElementById('pdf-step4-output');
+      if (!outEl) return;
+      outEl.textContent = `{
+  "report_title": "Q4 Placement & Training Report",
+  "total_enrolled": 320,
+  "rows": [
+    {
+      "course_track": "AI & ML Engineering",
+      "enrolled_students": 120,
+      "placement_rate_pct": 94.2,
+      "avg_package_lpa": 8.6
+    },
+    {
+      "course_track": "Full-Stack Cloud",
+      "enrolled_students": 110,
+      "placement_rate_pct": 90.9,
+      "avg_package_lpa": 7.2
+    },
+    {
+      "course_track": "Data Analytics",
+      "enrolled_students": 90,
+      "placement_rate_pct": 87.8,
+      "avg_package_lpa": 6.4
+    }
+  ],
+  "key_takeaway": "AI & ML Engineering led placement rate (94.2%) and average package (8.6 LPA)."
+}`;
+      showToast('Step 4 Pydantic table extraction simulated!');
+    }
+
+    function runPdfStep5Sim() {
+      const outEl = document.getElementById('pdf-step5-output');
+      if (!outEl) return;
+      outEl.textContent = `1. Track Placement Comparison: AI & ML Engineering (94.2%) vs. Data Analytics (87.8%) -> +6.4 percentage-point spread.
+2. Enrollment Audit: 120 + 110 + 90 = 320 total enrolled students, matching the reported summary total (320).
+3. Discrepancy Check: No arithmetic mismatch found across row enrollments or reported headline figures.`;
+      showToast('Step 5 cross-table audit simulated!');
+    }
+
+    function updatePdfChecklistProgress(checkbox) {
+      toggleChecklistItem(checkbox);
+      const items = Array.from(document.querySelectorAll('.pdf-check-item'));
+      const doneCount = items.filter(cb => cb.checked).length;
+      const counterEl = document.getElementById('pdf-checklist-progress');
+      if (counterEl) {
+        counterEl.textContent = `${doneCount} / ${items.length} Completed`;
+      }
+    }
+
+    function copyPdfStep1() {
+      copyText(document.getElementById('pdf-step1-cmd').textContent, 'PDF Step 1 setup commands copied!');
+    }
+
+    function copyPdfStep2() {
+      copyText(document.getElementById('pdf-step2-code').textContent, 'step2_make_sample_pdf.py copied!');
+    }
+
+    function copyPdfStep3() {
+      copyText(document.getElementById('pdf-step3-code').textContent, 'step3_summarize_pdf.py copied!');
+    }
+
+    function copyPdfStep4() {
+      copyText(document.getElementById('pdf-step4-code').textContent, 'step4_extract_tables.py copied!');
+    }
+
+    function copyPdfStep5() {
+      copyText(document.getElementById('pdf-step5-code').textContent, 'step5_multi_doc_qa.py copied!');
+    }
+
+    // --- 5. Token Budget Calculator Logic ---
+    function updateTokenCalc() {
+      const imgs = parseInt(document.getElementById('calc-img-slider').value, 10) || 0;
+      const mins = parseInt(document.getElementById('calc-aud-slider').value, 10) || 0;
+      const pdfs = parseInt(document.getElementById('calc-pdf-slider').value, 10) || 0;
+
+      document.getElementById('calc-img-val').textContent = `${imgs} image${imgs === 1 ? '' : 's'}`;
+      document.getElementById('calc-aud-val').textContent = `${mins} min${mins === 1 ? '' : 's'}`;
+      document.getElementById('calc-pdf-val').textContent = `${pdfs} page${pdfs === 1 ? '' : 's'}`;
+
+      const totalTokens = (imgs * 258) + (mins * 60 * 32) + (pdfs * 258);
+      const maxContext = 1048576;
+      const pct = Math.min(100, (totalTokens / maxContext) * 100);
+      const estCost = (totalTokens / 1000000) * 0.10;
+
+      document.getElementById('calc-total-tokens').textContent = totalTokens.toLocaleString();
+      document.getElementById('calc-ctx-pct').textContent = `${pct.toFixed(2)}%`;
+      document.getElementById('calc-ctx-bar').style.width = `${Math.max(1, pct)}%`;
+      document.getElementById('calc-cost-est').textContent = `$${estCost.toFixed(4)}`;
+      document.getElementById('calc-upload-tip').textContent = (mins > 5 || pdfs > 20 || imgs > 15)
+        ? 'Use client.files.upload()'
+        : 'Inline Bytes OK';
+    }
+
+    // --- 6. Knowledge Check Quiz Logic ---
+    const quizQuestions = [
+      {
+        q: '1. Why do modern multimodal models outperform legacy "OCR + Text LLM" chains on complex PDFs?',
+        options: [
+          'They convert every PDF into a plain CSV file first.',
+          'They process page layouts, charts, and checkboxes visually inside a shared embedding space.',
+          'They ignore images and only read metadata.'
+        ],
+        correct: 1,
+        explanation: 'Natively multimodal models ingest visual page representations alongside text, preserving multi-column order, embedded charts, and stamped checkboxes.'
+      },
+      {
+        q: '2. How many tokens does 1 minute of native audio consume at 32 tokens/second?',
+        options: [
+          '1,920 tokens',
+          '320 tokens',
+          '60,000 tokens'
+        ],
+        correct: 0,
+        explanation: '60 seconds × 32 tokens/second = 1,920 tokens per minute—allowing hours of audio to fit comfortably inside a 1M token context window.'
+      },
+      {
+        q: '3. When sending a local image to Ollama (qwen3:8b) via Python, what format should the "images" field contain?',
+        options: [
+          'A local file path like "C:\\images\\cat.png"',
+          'A raw Base64-encoded string without the "data:image/png;base64," prefix',
+          'A raw HTML <img> tag'
+        ],
+        correct: 1,
+        explanation: 'Ollama expects a list of raw Base64-encoded image strings (e.g., base64.b64encode(f.read()).decode("utf-8")) stripped of data-URI headers.'
+      },
+      {
+        q: '4. How do you pass an image hosted at a public HTTP URL to a local Ollama vision model?',
+        options: [
+          'Pass the HTTP URL string directly inside messages[0]["images"]',
+          'Download the image bytes in Python with requests.get(), encode to Base64, and pass the Base64 string',
+          'Ollama automatically crawls all links inside the prompt'
+        ],
+        correct: 1,
+        explanation: 'Local Ollama does not fetch external web URLs automatically; your Python code downloads the image bytes with requests.get() and converts them to Base64.'
+      },
+      {
+        q: '5. In a Speech-to-Text (STT) + LLM + Text-to-Speech (TTS) voice assistant pipeline, what role does TTS play?',
+        options: [
+          'It converts the LLM’s text answer back into spoken audio (such as reply.mp3) for voice playback.',
+          'It compresses PDF pages into PNG screenshots.',
+          'It replaces the LLM tokenizer with Base64 image strings.'
+        ],
+        correct: 0,
+        explanation: 'Speech-to-Text (Whisper or Gemini) converts user speech into text, the LLM generates an answer, and Text-to-Speech (such as gTTS or pyttsx3) turns that response back into audio.'
+      },
+      {
+        q: '6. When sending a PDF report to Gemini via google-genai to extract table rows into a strict schema, what should you configure?',
+        options: [
+          'Convert every PDF page to JPEG on a 4 GB RAM machine and strip all numbers first.',
+          'Use response_mime_type="application/json" with a Pydantic response_schema and read response.parsed.',
+          'Rename the .pdf file to .txt and pass it as an audio waveform.'
+        ],
+        correct: 1,
+        explanation: 'Passing application/pdf directly with response_mime_type="application/json" and a Pydantic response_schema returns structured, validated data via response.parsed without heavy local OCR/image-rendering tools.'
+      }
+    ];
+
+    function renderQuiz() {
+      const container = document.getElementById('quiz-container');
+      if (!container) return;
+      container.innerHTML = quizQuestions.map((item, qIdx) => `
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 flex flex-col justify-between">
+          <div>
+            <h3 class="font-bold text-slate-900 text-base leading-snug mb-4">${item.q}</h3>
+            <div class="space-y-2.5">
+              ${item.options.map((opt, oIdx) => `
+                <button id="q${qIdx}-opt${oIdx}" onclick="answerQuiz(${qIdx}, ${oIdx})" class="w-full text-left p-3 rounded-xl border border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/40 text-xs sm:text-sm text-slate-700 font-medium transition-all">
+                  <span class="font-mono font-bold text-indigo-600 mr-2">${String.fromCharCode(65 + oIdx)}.</span>${opt}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+          <div id="q${qIdx}-feedback" class="hidden mt-4 p-3.5 rounded-xl text-xs leading-relaxed"></div>
+        </div>
+      `).join('');
+    }
+
+    function answerQuiz(qIdx, oIdx) {
+      const item = quizQuestions[qIdx];
+      const fbEl = document.getElementById(`q${qIdx}-feedback`);
+      if (!item || !fbEl) return;
+
+      item.options.forEach((_, idx) => {
+        const btn = document.getElementById(`q${qIdx}-opt${idx}`);
+        btn.disabled = true;
+        if (idx === item.correct) {
+          btn.className = 'w-full text-left p-3 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-xs sm:text-sm text-emerald-950 font-semibold';
+        } else if (idx === oIdx) {
+          btn.className = 'w-full text-left p-3 rounded-xl border-2 border-rose-400 bg-rose-50 text-xs sm:text-sm text-rose-950 font-medium';
+        } else {
+          btn.className = 'w-full text-left p-3 rounded-xl border border-slate-200 bg-slate-50 text-xs sm:text-sm text-slate-400';
+        }
+      });
+
+      fbEl.classList.remove('hidden');
+      if (oIdx === item.correct) {
+        fbEl.className = 'mt-4 p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs leading-relaxed';
+        fbEl.innerHTML = `<strong><i class="fa-solid fa-circle-check text-emerald-600 mr-1"></i>Correct!</strong> ${item.explanation}`;
+      } else {
+        fbEl.className = 'mt-4 p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-900 text-xs leading-relaxed';
+        fbEl.innerHTML = `<strong><i class="fa-solid fa-circle-xmark text-rose-600 mr-1"></i>Not quite.</strong> ${item.explanation}`;
+      }
+    }
+
+    function resetQuiz() {
+      renderQuiz();
+      showToast('Quiz reset!');
+    }
+
+    // --- 7. Initialize All Interactive Modules on Load ---
+    window.addEventListener('DOMContentLoaded', () => {
+      selectSimulator('vision');
+      selectLab(1);
+      renderOllamaSteps();
+      renderAudioHandsOnSteps();
+      renderPdfHandsOnSteps();
+      updateTokenCalc();
+      renderQuiz();
+    });
+  </script>
+</body>
+</html>

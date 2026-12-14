@@ -1,0 +1,1738 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Voice-Enabled Receipt Scanner — Budget & Audio Exercise</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Subtle editorial ledger rule and tabular numerals for financial figures */
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    .drop-active {
+      border-color: #18181b !important;
+      background-color: #f4f4f5 !important;
+    }
+  </style>
+</head>
+<body class="bg-stone-50 text-zinc-900 font-sans antialiased selection:bg-zinc-900 selection:text-white min-h-screen">
+  <!-- Top Editorial Header -->
+  <header class="border-b border-zinc-200 bg-white">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div>
+        <div class="flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-zinc-500">
+          <span class="inline-block w-2 h-2 rounded-full bg-emerald-600"></span>
+          Hands-On Exercise Project
+        </div>
+        <h1 class="text-xl sm:text-2xl font-semibold tracking-tight text-zinc-900 mt-0.5">
+          Voice-Enabled Receipt Scanner
+        </h1>
+      </div>
+      <p class="text-xs sm:text-sm text-zinc-500 max-w-md">
+        Drop a local receipt image, extract structured items &amp; total, update your monthly budget, and hear the summary aloud.
+      </p>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+    <!-- Feedback / Status Message Banner (replaces alert()) -->
+    <div id="statusMessage" class="hidden rounded-xl border px-4 py-3 text-sm flex items-start justify-between gap-3" role="status">
+      <div id="statusMessageText" class="leading-relaxed"></div>
+      <button id="dismissStatusBtn" type="button" class="text-xs font-medium underline underline-offset-2 opacity-75 hover:opacity-100 shrink-0">
+        Dismiss
+      </button>
+    </div>
+
+    <!-- Interactive Step-by-Step Exercise Guide -->
+    <section aria-label="Step-by-Step Exercise Guide" class="bg-white border border-zinc-200 rounded-2xl p-5 sm:p-6 shadow-2xs space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-3 border-b border-zinc-100">
+        <div>
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">Guided Walkthrough</span>
+          <h2 class="text-base sm:text-lg font-semibold text-zinc-900">Step-by-Step Exercise Checklist</h2>
+        </div>
+        <div class="flex items-center gap-3">
+          <span id="guideProgressLabel" class="text-xs font-medium tabular-nums text-zinc-600">0 of 4 steps done</span>
+          <button
+            id="toggleGuideBtn"
+            type="button"
+            class="text-xs font-medium px-3 py-1.5 rounded-lg border border-zinc-200 text-zinc-700 hover:bg-zinc-100 transition"
+          >
+            Collapse Steps
+          </button>
+        </div>
+      </div>
+
+      <div id="guideStepsContainer" class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+        <!-- Step 1 -->
+        <div class="rounded-xl border border-zinc-200/90 bg-stone-50/70 p-4 flex flex-col justify-between gap-3">
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-semibold uppercase tracking-wider text-zinc-500">Step 1</span>
+              <label class="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-700 cursor-pointer select-none">
+                <input type="checkbox" data-step-check="1" class="rounded border-zinc-300 text-zinc-900 focus:ring-zinc-900" />
+                <span>Done</span>
+              </label>
+            </div>
+            <h3 class="text-sm font-semibold text-zinc-900">Set Monthly Budget &amp; Currency</h3>
+            <p class="text-xs leading-relaxed text-zinc-600">
+              Enter your starting monthly budget and currency code (such as <code class="text-zinc-800">INR</code> or <code class="text-zinc-800">USD</code>) in Configuration. Your progress and spent total persist in <code class="text-zinc-800">localStorage</code>.
+            </p>
+          </div>
+          <button type="button" data-focus-target="monthlyBudgetInput" class="self-start text-xs font-medium text-zinc-800 underline underline-offset-2 hover:text-zinc-600">
+            Jump to Budget Setup
+          </button>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="rounded-xl border border-zinc-200/90 bg-stone-50/70 p-4 flex flex-col justify-between gap-3">
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-semibold uppercase tracking-wider text-zinc-500">Step 2</span>
+              <label class="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-700 cursor-pointer select-none">
+                <input type="checkbox" data-step-check="2" class="rounded border-zinc-300 text-zinc-900 focus:ring-zinc-900" />
+                <span>Done</span>
+              </label>
+            </div>
+            <h3 class="text-sm font-semibold text-zinc-900">Add a Local Receipt Picture (or Load Sample)</h3>
+            <p class="text-xs leading-relaxed text-zinc-600">
+              Drag and drop or browse a PNG, JPG, or WEBP receipt image from your computer folder—or click <strong>Try Sample Receipt</strong> to test immediately without an API key.
+            </p>
+          </div>
+          <button type="button" data-focus-target="dropZone" class="self-start text-xs font-medium text-zinc-800 underline underline-offset-2 hover:text-zinc-600">
+            Jump to Receipt Upload
+          </button>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="rounded-xl border border-zinc-200/90 bg-stone-50/70 p-4 flex flex-col justify-between gap-3">
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-semibold uppercase tracking-wider text-zinc-500">Step 3</span>
+              <label class="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-700 cursor-pointer select-none">
+                <input type="checkbox" data-step-check="3" class="rounded border-zinc-300 text-zinc-900 focus:ring-zinc-900" />
+                <span>Done</span>
+              </label>
+            </div>
+            <h3 class="text-sm font-semibold text-zinc-900">Enter Gemini API Key &amp; Extract Items/Total</h3>
+            <p class="text-xs leading-relaxed text-zinc-600">
+              Paste your Gemini API key into Configuration and click <strong>Scan &amp; Speak Receipt</strong> to extract merchant, currency, line items (name, quantity, price), and total via <code class="text-zinc-800">gemini-2.5-flash</code>.
+            </p>
+          </div>
+          <button type="button" data-focus-target="apiKeyInput" class="self-start text-xs font-medium text-zinc-800 underline underline-offset-2 hover:text-zinc-600">
+            Jump to API Key Field
+          </button>
+        </div>
+
+        <!-- Step 4 -->
+        <div class="rounded-xl border border-zinc-200/90 bg-stone-50/70 p-4 flex flex-col justify-between gap-3">
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-semibold uppercase tracking-wider text-zinc-500">Step 4</span>
+              <label class="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-700 cursor-pointer select-none">
+                <input type="checkbox" data-step-check="4" class="rounded border-zinc-300 text-zinc-900 focus:ring-zinc-900" />
+                <span>Done</span>
+              </label>
+            </div>
+            <h3 class="text-sm font-semibold text-zinc-900">Review Items, Update Budget &amp; Listen to Voice Summary</h3>
+            <p class="text-xs leading-relaxed text-zinc-600">
+              Inspect or edit extracted items and the total before committing to your budget, then use <strong>Speak</strong>, <strong>Replay</strong>, or <strong>Stop</strong> to hear your budget status read aloud.
+            </p>
+          </div>
+          <button type="button" data-focus-target="speakBtn" class="self-start text-xs font-medium text-zinc-800 underline underline-offset-2 hover:text-zinc-600">
+            Jump to Voice Readout
+          </button>
+        </div>
+      </div>
+
+      <!-- Exercise Note on Local Folder / Python & Local Models -->
+      <div class="rounded-xl bg-stone-50 border border-zinc-200/80 px-4 py-3 text-xs leading-relaxed text-zinc-600">
+        <strong class="font-semibold text-zinc-800">Exercise Note (Local Folder, Python &amp; Local Models):</strong>
+        For automated batch scanning of a local <code class="text-zinc-800">receipts/</code> folder on disk, you can pair this workflow with a small Python script writing to <code class="text-zinc-800">budget.json</code> and speaking via <code class="text-zinc-800">espeak</code> or <code class="text-zinc-800">pyttsx3</code>. If you prefer a local model via Ollama, use a vision-capable model such as <code class="text-zinc-800">qwen3-vl:8b</code> rather than a text-only model like <code class="text-zinc-800">qwen3:8b</code>.
+      </div>
+    </section>
+
+    <!-- Hands-On Practice: Local Folder Python Exercise (Steps 1-5) -->
+    <section id="pythonExerciseSection" aria-label="Hands-On Practice Python Exercise" class="bg-white border border-zinc-200 rounded-2xl p-5 sm:p-6 shadow-2xs space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-3 border-b border-zinc-100">
+        <div>
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">Hands-On Practice as Learning</span>
+          <h2 class="text-base sm:text-lg font-semibold text-zinc-900">Local Folder Python Exercise (<code class="text-sm font-mono text-zinc-800">receipts/</code> + <code class="text-sm font-mono text-zinc-800">scan.py</code>)</h2>
+        </div>
+        <span id="pyExerciseProgressLabel" class="text-xs font-medium tabular-nums text-zinc-600">0 of 5 python steps done</span>
+      </div>
+
+      <p class="text-xs sm:text-sm leading-relaxed text-zinc-700">
+        Here is an easy, step-by-step exercise project using a local folder (<code class="text-zinc-900">receipts/</code>) and a single Python script. It uses the Gemini API (<code class="text-zinc-900">google-genai</code>) so you do not have to run a heavy local vision model on your machine.
+      </p>
+
+      <!-- Step 1 -->
+      <div class="rounded-xl border border-zinc-200/90 bg-stone-50/60 p-4 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="text-sm font-semibold text-zinc-900">Step 1: Set Up the Project Folder</h3>
+          <label class="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-700 cursor-pointer select-none">
+            <input type="checkbox" data-py-step="1" class="rounded border-zinc-300 text-zinc-900 focus:ring-zinc-900" />
+            <span>Done</span>
+          </label>
+        </div>
+        <p class="text-xs leading-relaxed text-zinc-600">
+          Create a project directory with a <code class="text-zinc-800">receipts/</code> folder for your photos:
+        </p>
+        <div class="relative rounded-xl bg-zinc-900 text-zinc-100 overflow-hidden border border-zinc-800">
+          <div class="flex items-center justify-between px-3.5 py-2 bg-zinc-950/70 border-b border-zinc-800 text-[11px] text-zinc-400">
+            <span>Bash</span>
+            <button
+              type="button"
+              data-copy-target="pyCodeStep1"
+              class="copy-code-btn px-2.5 py-1 rounded-md bg-zinc-800 hover:bg-zinc-700 text-zinc-100 font-medium transition"
+            >
+              Copy
+            </button>
+          </div>
+          <pre id="pyCodeStep1" class="p-3.5 text-xs font-mono leading-relaxed overflow-x-auto"><code>mkdir receipt_voice_scanner
+cd receipt_voice_scanner
+mkdir receipts
+touch scan.py budget.json</code></pre>
+        </div>
+        <p class="text-xs text-zinc-600">
+          Put a test photo inside <code class="text-zinc-800">receipts/receipt.jpg</code>.
+        </p>
+      </div>
+
+      <!-- Step 2 -->
+      <div class="rounded-xl border border-zinc-200/90 bg-stone-50/60 p-4 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="text-sm font-semibold text-zinc-900">Step 2: Install Dependencies &amp; Set Your API Key</h3>
+          <label class="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-700 cursor-pointer select-none">
+            <input type="checkbox" data-py-step="2" class="rounded border-zinc-300 text-zinc-900 focus:ring-zinc-900" />
+            <span>Done</span>
+          </label>
+        </div>
+        <p class="text-xs leading-relaxed text-zinc-600">
+          Install the official Google Gen AI SDK and Pydantic for structured schema validation:
+        </p>
+        <div class="relative rounded-xl bg-zinc-900 text-zinc-100 overflow-hidden border border-zinc-800">
+          <div class="flex items-center justify-between px-3.5 py-2 bg-zinc-950/70 border-b border-zinc-800 text-[11px] text-zinc-400">
+            <span>Bash</span>
+            <button
+              type="button"
+              data-copy-target="pyCodeStep2Install"
+              class="copy-code-btn px-2.5 py-1 rounded-md bg-zinc-800 hover:bg-zinc-700 text-zinc-100 font-medium transition"
+            >
+              Copy
+            </button>
+          </div>
+          <pre id="pyCodeStep2Install" class="p-3.5 text-xs font-mono leading-relaxed overflow-x-auto"><code>pip install google-genai pydantic</code></pre>
+        </div>
+        <p class="text-xs leading-relaxed text-zinc-600">
+          Export your Gemini API key in the terminal:
+        </p>
+        <div class="relative rounded-xl bg-zinc-900 text-zinc-100 overflow-hidden border border-zinc-800">
+          <div class="flex items-center justify-between px-3.5 py-2 bg-zinc-950/70 border-b border-zinc-800 text-[11px] text-zinc-400">
+            <span>Bash</span>
+            <button
+              type="button"
+              data-copy-target="pyCodeStep2Env"
+              class="copy-code-btn px-2.5 py-1 rounded-md bg-zinc-800 hover:bg-zinc-700 text-zinc-100 font-medium transition"
+            >
+              Copy
+            </button>
+          </div>
+          <pre id="pyCodeStep2Env" class="p-3.5 text-xs font-mono leading-relaxed overflow-x-auto"><code>export GEMINI_API_KEY="your-api-key-here"</code></pre>
+        </div>
+      </div>
+
+      <!-- Step 3 -->
+      <div class="rounded-xl border border-zinc-200/90 bg-stone-50/60 p-4 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="text-sm font-semibold text-zinc-900">Step 3: Initialize Your Budget File</h3>
+          <label class="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-700 cursor-pointer select-none">
+            <input type="checkbox" data-py-step="3" class="rounded border-zinc-300 text-zinc-900 focus:ring-zinc-900" />
+            <span>Done</span>
+          </label>
+        </div>
+        <p class="text-xs leading-relaxed text-zinc-600">
+          Add your starting monthly budget and spent total to <code class="text-zinc-800">budget.json</code>:
+        </p>
+        <div class="relative rounded-xl bg-zinc-900 text-zinc-100 overflow-hidden border border-zinc-800">
+          <div class="flex items-center justify-between px-3.5 py-2 bg-zinc-950/70 border-b border-zinc-800 text-[11px] text-zinc-400">
+            <span>JSON — budget.json</span>
+            <button
+              type="button"
+              data-copy-target="pyCodeStep3Budget"
+              class="copy-code-btn px-2.5 py-1 rounded-md bg-zinc-800 hover:bg-zinc-700 text-zinc-100 font-medium transition"
+            >
+              Copy
+            </button>
+          </div>
+          <pre id="pyCodeStep3Budget" class="p-3.5 text-xs font-mono leading-relaxed overflow-x-auto"><code>{
+  "monthly_budget": 10000.0,
+  "spent": 0.0
+}</code></pre>
+        </div>
+      </div>
+
+      <!-- Step 4 -->
+      <div class="rounded-xl border border-zinc-200/90 bg-stone-50/60 p-4 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="text-sm font-semibold text-zinc-900">Step 4: Write <code class="font-mono text-zinc-800">scan.py</code></h3>
+          <label class="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-700 cursor-pointer select-none">
+            <input type="checkbox" data-py-step="4" class="rounded border-zinc-300 text-zinc-900 focus:ring-zinc-900" />
+            <span>Done</span>
+          </label>
+        </div>
+        <p class="text-xs leading-relaxed text-zinc-600">
+          This script reads <code class="text-zinc-800">receipts/receipt.jpg</code>, extracts the receipt data into a strict Pydantic model, updates <code class="text-zinc-800">budget.json</code>, and speaks the result using <code class="text-zinc-800">espeak</code> (with a clean text fallback if <code class="text-zinc-800">espeak</code> is not installed).
+        </p>
+        <div class="relative rounded-xl bg-zinc-900 text-zinc-100 overflow-hidden border border-zinc-800">
+          <div class="flex items-center justify-between px-3.5 py-2 bg-zinc-950/70 border-b border-zinc-800 text-[11px] text-zinc-400">
+            <span>Python — scan.py</span>
+            <button
+              type="button"
+              data-copy-target="pyCodeStep4Scan"
+              class="copy-code-btn px-2.5 py-1 rounded-md bg-zinc-800 hover:bg-zinc-700 text-zinc-100 font-medium transition"
+            >
+              Copy
+            </button>
+          </div>
+          <pre id="pyCodeStep4Scan" class="p-3.5 text-xs font-mono leading-relaxed overflow-x-auto"><code>import json
+import subprocess
+from pathlib import Path
+from pydantic import BaseModel, Field
+from google import genai
+from google.genai import types
+
+IMAGE_PATH = Path("receipts/receipt.jpg")
+BUDGET_PATH = Path("budget.json")
+
+
+class ReceiptItem(BaseModel):
+    name: str = Field(description="Item name on the receipt")
+    price: float = Field(description="Total price for this item")
+
+
+class ReceiptData(BaseModel):
+    merchant: str = Field(description="Store or merchant name")
+    currency: str = Field(default="INR", description="Currency code or name, e.g. INR or USD")
+    items: list[ReceiptItem] = Field(default_factory=list)
+    total: float = Field(description="Final total amount paid")
+
+
+def load_budget() -> dict:
+    if BUDGET_PATH.exists():
+        return json.loads(BUDGET_PATH.read_text(encoding="utf-8"))
+    return {"monthly_budget": 10000.0, "spent": 0.0}
+
+
+def save_budget(data: dict) -> None:
+    BUDGET_PATH.write_text(json.dumps(data, indent=2), encoding="utf-8")
+
+
+def extract_receipt(image_path: Path) -> ReceiptData:
+    client = genai.Client()
+    image_bytes = image_path.read_bytes()
+
+    response = client.models.generate_content(
+        model="gemini-2.5-flash",
+        contents=[
+            types.Part.from_bytes(data=image_bytes, mime_type="image/jpeg"),
+            "Extract the merchant, currency, line items, and final total from this receipt.",
+        ],
+        config=types.GenerateContentConfig(
+            response_mime_type="application/json",
+            response_schema=ReceiptData,
+        ),
+    )
+    return ReceiptData.model_validate_json(response.text)
+
+
+def speak(message: str) -> None:
+    print(f"\n[Voice Summary]: {message}")
+    try:
+        subprocess.run(["espeak", message], check=False)
+    except FileNotFoundError:
+        print("(Install 'espeak' to hear this spoken aloud automatically.)")
+
+
+def main() -> None:
+    if not IMAGE_PATH.exists():
+        print(f"Place a receipt image at {IMAGE_PATH} and run again.")
+        return
+
+    receipt = extract_receipt(IMAGE_PATH)
+    print(f"Merchant: {receipt.merchant} | Total: {receipt.total} {receipt.currency}")
+    for item in receipt.items:
+        print(f"  - {item.name}: {item.price}")
+
+    budget = load_budget()
+    budget["spent"] = round(budget["spent"] + receipt.total, 2)
+    remaining = round(budget["monthly_budget"] - budget["spent"], 2)
+    save_budget(budget)
+
+    if remaining &gt;= 0:
+        status = f"You have {remaining} {receipt.currency} left."
+    else:
+        status = f"You are over budget by {abs(remaining)} {receipt.currency}."
+
+    spoken_text = (
+        f"Added {receipt.total} {receipt.currency} from {receipt.merchant}. "
+        f"Total spent is {budget['spent']} out of {budget['monthly_budget']}. {status}"
+    )
+    speak(spoken_text)
+
+
+if __name__ == "__main__":
+    main()</code></pre>
+        </div>
+      </div>
+
+      <!-- Step 5 -->
+      <div class="rounded-xl border border-zinc-200/90 bg-stone-50/60 p-4 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="text-sm font-semibold text-zinc-900">Step 5: Run &amp; Test Your Exercise</h3>
+          <label class="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-700 cursor-pointer select-none">
+            <input type="checkbox" data-py-step="5" class="rounded border-zinc-300 text-zinc-900 focus:ring-zinc-900" />
+            <span>Done</span>
+          </label>
+        </div>
+        <ol class="list-decimal list-inside space-y-2 text-xs leading-relaxed text-zinc-700">
+          <li>Drop a receipt image at <code class="text-zinc-900">receipts/receipt.jpg</code>.</li>
+          <li>Run the script:</li>
+        </ol>
+        <div class="relative rounded-xl bg-zinc-900 text-zinc-100 overflow-hidden border border-zinc-800">
+          <div class="flex items-center justify-between px-3.5 py-2 bg-zinc-950/70 border-b border-zinc-800 text-[11px] text-zinc-400">
+            <span>Bash</span>
+            <button
+              type="button"
+              data-copy-target="pyCodeStep5Run"
+              class="copy-code-btn px-2.5 py-1 rounded-md bg-zinc-800 hover:bg-zinc-700 text-zinc-100 font-medium transition"
+            >
+              Copy
+            </button>
+          </div>
+          <pre id="pyCodeStep5Run" class="p-3.5 text-xs font-mono leading-relaxed overflow-x-auto"><code>python scan.py</code></pre>
+        </div>
+        <ol start="3" class="list-decimal list-inside space-y-1.5 text-xs leading-relaxed text-zinc-700">
+          <li>Check the printed items, verify <code class="text-zinc-900">budget.json</code> updated its <code class="text-zinc-900">spent</code> value, and confirm the voice readout.</li>
+          <li><strong>Exercise twist:</strong> Drop a second receipt into <code class="text-zinc-900">receipts/receipt.jpg</code> and run <code class="text-zinc-900">python scan.py</code> again to watch <code class="text-zinc-900">spent</code> accumulate and <code class="text-zinc-900">remaining</code> drop.</li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- Budget Status Banner & Progress Card -->
+    <section aria-label="Monthly Budget Overview" class="bg-white border border-zinc-200 rounded-2xl p-5 sm:p-6 shadow-2xs">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+        <div class="flex items-center gap-3 flex-wrap">
+          <h2 class="text-sm font-semibold uppercase tracking-wider text-zinc-500">Monthly Budget Status</h2>
+          <span id="budgetStatusBadge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+            On Track
+          </span>
+        </div>
+        <div id="budgetDeltaText" class="text-sm font-medium tabular-nums text-zinc-700">
+          10,000.00 remaining
+        </div>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="w-full h-3 bg-zinc-100 rounded-full overflow-hidden border border-zinc-200/70 mb-4">
+        <div id="budgetProgressBar" class="h-full bg-zinc-900 transition-all duration-300 rounded-full" style="width: 0%;"></div>
+      </div>
+
+      <!-- Key Metrics Row -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 pt-1">
+        <div class="rounded-xl bg-stone-50 border border-zinc-200/80 p-3.5">
+          <div class="text-xs text-zinc-500">Spent This Month</div>
+          <div id="metricSpent" class="text-lg sm:text-xl font-semibold tabular-nums text-zinc-900 mt-0.5">0.00</div>
+        </div>
+        <div class="rounded-xl bg-stone-50 border border-zinc-200/80 p-3.5">
+          <div class="text-xs text-zinc-500">Monthly Budget</div>
+          <div id="metricBudget" class="text-lg sm:text-xl font-semibold tabular-nums text-zinc-900 mt-0.5">10,000.00</div>
+        </div>
+        <div class="rounded-xl bg-stone-50 border border-zinc-200/80 p-3.5">
+          <div class="text-xs text-zinc-500">Utilization</div>
+          <div id="metricPercent" class="text-lg sm:text-xl font-semibold tabular-nums text-zinc-900 mt-0.5">0%</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Two-Column Interactive Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <!-- Left Column: Configuration & Image Upload (5 cols on desktop) -->
+      <div class="lg:col-span-5 space-y-6">
+        <!-- API Key & Budget Settings Card -->
+        <section aria-label="Settings and Budget Configuration" class="bg-white border border-zinc-200 rounded-2xl p-5 sm:p-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-base font-semibold text-zinc-900">Configuration</h2>
+            <button
+              id="resetBudgetBtn"
+              type="button"
+              class="text-xs font-medium px-3 py-1.5 rounded-lg border border-zinc-200 text-zinc-700 hover:bg-zinc-100 active:scale-[0.99] transition"
+            >
+              Reset Budget
+            </button>
+          </div>
+
+          <!-- Gemini API Key -->
+          <div class="space-y-1.5">
+            <label for="apiKeyInput" class="block text-xs font-medium text-zinc-700">
+              Gemini API Key <span class="text-zinc-400 font-normal">(optional for demo mode)</span>
+            </label>
+            <div class="relative">
+              <input
+                id="apiKeyInput"
+                type="password"
+                autocomplete="off"
+                placeholder="AIzaSy..."
+                class="w-full rounded-xl border border-zinc-300 bg-white px-3.5 py-2.5 text-sm text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-zinc-900 focus:border-zinc-900"
+              />
+            </div>
+            <p class="text-[11px] leading-relaxed text-zinc-500">
+              Kept in browser memory/session only—never sent anywhere except directly to Google's Gemini API when scanning real images.
+            </p>
+          </div>
+
+          <!-- Monthly Budget & Default Currency -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="space-y-1.5">
+              <label for="monthlyBudgetInput" class="block text-xs font-medium text-zinc-700">
+                Monthly Budget
+              </label>
+              <input
+                id="monthlyBudgetInput"
+                type="number"
+                min="1"
+                step="any"
+                value="10000"
+                class="w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-sm tabular-nums text-zinc-900 focus:outline-none focus:ring-2 focus:ring-zinc-900 focus:border-zinc-900"
+              />
+            </div>
+            <div class="space-y-1.5">
+              <label for="currencyInput" class="block text-xs font-medium text-zinc-700">
+                Budget Currency
+              </label>
+              <input
+                id="currencyInput"
+                type="text"
+                maxlength="12"
+                value="INR"
+                class="w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 focus:outline-none focus:ring-2 focus:ring-zinc-900 focus:border-zinc-900"
+              />
+            </div>
+          </div>
+
+          <div class="pt-1 flex items-center justify-between text-xs text-zinc-500 border-t border-zinc-100">
+            <span>Budget &amp; spent auto-save in <code class="text-zinc-700">localStorage</code></span>
+            <span id="scannedCountLabel" class="font-medium text-zinc-700 tabular-nums">0 receipts</span>
+          </div>
+        </section>
+
+        <!-- Receipt Image Upload & Action Card -->
+        <section aria-label="Receipt Image Upload" class="bg-white border border-zinc-200 rounded-2xl p-5 sm:p-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-base font-semibold text-zinc-900">Receipt Image</h2>
+            <span class="text-xs text-zinc-500">PNG, JPG, WEBP</span>
+          </div>
+
+          <!-- Dropzone -->
+          <div
+            id="dropZone"
+            tabindex="0"
+            role="button"
+            aria-label="Upload or drop a receipt image"
+            class="border-2 border-dashed border-zinc-300 rounded-xl p-4 text-center transition cursor-pointer hover:border-zinc-400 hover:bg-stone-50/70 focus:outline-none focus:ring-2 focus:ring-zinc-900"
+          >
+            <input
+              id="fileInput"
+              type="file"
+              accept="image/png,image/jpeg,image/webp"
+              class="hidden"
+            />
+
+            <!-- Preview State -->
+            <div id="imagePreviewWrapper" class="hidden space-y-3">
+              <img
+                id="imagePreview"
+                src=""
+                alt="Selected receipt preview"
+                class="w-full max-h-60 object-contain rounded-lg bg-zinc-100 border border-zinc-200 mx-auto"
+              />
+              <div class="flex items-center justify-between gap-2 text-xs text-zinc-600 px-1">
+                <span id="fileNameLabel" class="truncate font-medium"></span>
+                <button
+                  id="clearImageBtn"
+                  type="button"
+                  class="text-zinc-500 hover:text-zinc-900 underline underline-offset-2 shrink-0"
+                >
+                  Remove
+                </button>
+              </div>
+            </div>
+
+            <!-- Empty Prompt State -->
+            <div id="emptyDropState" class="py-4 space-y-1.5">
+              <svg class="w-8 h-8 mx-auto text-zinc-400" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5m-13.5-9L12 3m0 0 4.5 4.5M12 3v13.5" />
+              </svg>
+              <p class="text-sm font-medium text-zinc-800">Drop a local receipt photo here, or browse</p>
+              <p class="text-xs text-zinc-500">Pick a receipt image from your computer folder</p>
+            </div>
+          </div>
+
+          <!-- Primary & Demo Buttons -->
+          <div class="space-y-2.5 pt-1">
+            <button
+              id="scanAndSpeakBtn"
+              type="button"
+              class="w-full rounded-xl bg-zinc-900 text-white font-medium text-sm py-3 px-4 hover:bg-zinc-800 active:scale-[0.99] transition disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+            >
+              <svg id="scanSpinner" class="hidden w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
+              </svg>
+              <span id="scanBtnText">Scan &amp; Speak Receipt</span>
+            </button>
+
+            <button
+              id="demoReceiptBtn"
+              type="button"
+              class="w-full rounded-xl border border-zinc-300 bg-white text-zinc-800 font-medium text-xs sm:text-sm py-2.5 px-4 hover:bg-zinc-50 active:scale-[0.99] transition"
+            >
+              Try Sample Receipt (No API Key Needed)
+            </button>
+          </div>
+        </section>
+      </div>
+
+      <!-- Right Column: Extracted Breakdown & Voice Readout (7 cols on desktop) -->
+      <div class="lg:col-span-7 space-y-6">
+        <!-- Voice Readout Card -->
+        <section aria-label="Voice Readout Controls" class="bg-white border border-zinc-200 rounded-2xl p-5 sm:p-6 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div>
+              <h2 class="text-base font-semibold text-zinc-900">Voice Readout</h2>
+              <p class="text-xs text-zinc-500">Browser Web Speech synthesis (<code class="text-zinc-700">speechSynthesis</code>)</p>
+            </div>
+            <span id="speechStateLabel" class="inline-flex items-center self-start sm:self-auto text-xs font-medium px-2.5 py-1 rounded-full bg-zinc-100 text-zinc-600">
+              Idle
+            </span>
+          </div>
+
+          <!-- Spoken Summary Box -->
+          <div class="rounded-xl bg-stone-50 border border-zinc-200/90 p-4">
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-zinc-400 mb-1.5">
+              Spoken Summary Script
+            </div>
+            <p id="spokenScriptText" class="text-sm sm:text-base leading-relaxed text-zinc-800">
+              Scan a receipt or load the sample receipt to generate your spoken budget summary.
+            </p>
+          </div>
+
+          <!-- Playback Controls + Voice & Rate -->
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button
+              id="speakBtn"
+              type="button"
+              class="rounded-xl bg-zinc-900 text-white text-xs sm:text-sm font-medium px-4 py-2.5 hover:bg-zinc-800 active:scale-[0.99] transition"
+            >
+              Speak
+            </button>
+            <button
+              id="replayBtn"
+              type="button"
+              class="rounded-xl border border-zinc-300 bg-white text-zinc-800 text-xs sm:text-sm font-medium px-4 py-2.5 hover:bg-zinc-50 active:scale-[0.99] transition"
+            >
+              Replay
+            </button>
+            <button
+              id="stopSpeechBtn"
+              type="button"
+              class="rounded-xl border border-zinc-300 bg-white text-zinc-700 text-xs sm:text-sm font-medium px-4 py-2.5 hover:bg-zinc-50 active:scale-[0.99] transition"
+            >
+              Stop
+            </button>
+          </div>
+
+          <!-- Voice & Speed Selectors -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1 border-t border-zinc-100">
+            <div class="space-y-1">
+              <label for="voiceSelect" class="block text-xs font-medium text-zinc-600">Voice</label>
+              <select
+                id="voiceSelect"
+                class="w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-xs sm:text-sm text-zinc-900 focus:outline-none focus:ring-2 focus:ring-zinc-900"
+              >
+                <option value="">Default System Voice</option>
+              </select>
+            </div>
+            <div class="space-y-1">
+              <label for="rateSelect" class="block text-xs font-medium text-zinc-600">Speech Rate</label>
+              <select
+                id="rateSelect"
+                class="w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-xs sm:text-sm text-zinc-900 focus:outline-none focus:ring-2 focus:ring-zinc-900"
+              >
+                <option value="0.85">0.85x — Calm &amp; Clear</option>
+                <option value="1" selected>1.0x — Normal</option>
+                <option value="1.2">1.2x — Brisk</option>
+              </select>
+            </div>
+          </div>
+        </section>
+
+        <!-- Extracted Receipt Breakdown Card -->
+        <section aria-label="Extracted Receipt Breakdown" class="bg-white border border-zinc-200 rounded-2xl p-5 sm:p-6 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-3 border-b border-zinc-200">
+            <div class="flex-1 min-w-0">
+              <span class="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">Review &amp; Edit Before Committing</span>
+              <label for="receiptMerchantInput" class="sr-only">Merchant Name</label>
+              <input
+                id="receiptMerchantInput"
+                type="text"
+                placeholder="No receipt scanned yet"
+                class="mt-1 w-full rounded-lg border border-zinc-200 bg-stone-50/70 px-3 py-1.5 text-base sm:text-lg font-semibold text-zinc-900 focus:outline-none focus:ring-2 focus:ring-zinc-900 focus:bg-white"
+              />
+            </div>
+            <div class="sm:text-right shrink-0">
+              <label for="receiptTotalInput" class="block text-xs text-zinc-500">Receipt Total</label>
+              <div class="mt-1 flex items-center sm:justify-end gap-1.5">
+                <span id="receiptTotalCurrencyLabel" class="text-xs font-medium text-zinc-500">—</span>
+                <input
+                  id="receiptTotalInput"
+                  type="number"
+                  step="any"
+                  min="0"
+                  disabled
+                  placeholder="0.00"
+                  class="w-32 rounded-lg border border-zinc-300 bg-white px-2.5 py-1.5 text-right text-base font-bold tabular-nums text-zinc-900 disabled:bg-stone-50 disabled:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-zinc-900"
+                />
+              </div>
+            </div>
+          </div>
+
+          <!-- Line Items Table -->
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-zinc-200 text-xs font-medium text-zinc-500">
+                  <th class="py-2.5 pr-3">Item</th>
+                  <th class="py-2.5 px-2 text-center w-20">Qty</th>
+                  <th class="py-2.5 pl-3 text-right w-32">Price</th>
+                </tr>
+              </thead>
+              <tbody id="receiptItemsBody" class="divide-y divide-zinc-100 text-sm">
+                <tr>
+                  <td colspan="3" class="py-8 text-center text-zinc-400 text-sm">
+                    Line items will appear here after scanning a receipt or loading the sample.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Commit & Sync Controls -->
+          <div class="pt-3 border-t border-zinc-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div class="flex items-center gap-3 text-xs text-zinc-500">
+              <span id="receiptItemCount">0 items</span>
+              <span>•</span>
+              <span id="receiptCurrencyBadge" class="font-medium text-zinc-700">Currency: —</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button
+                id="recalcTotalBtn"
+                type="button"
+                disabled
+                class="rounded-xl border border-zinc-300 bg-white text-zinc-700 text-xs font-medium px-3 py-2 hover:bg-zinc-50 disabled:opacity-40 disabled:cursor-not-allowed transition"
+              >
+                Sum Items to Total
+              </button>
+              <button
+                id="commitBudgetBtn"
+                type="button"
+                disabled
+                class="rounded-xl bg-zinc-900 text-white text-xs sm:text-sm font-medium px-4 py-2 hover:bg-zinc-800 disabled:opacity-40 disabled:cursor-not-allowed transition"
+              >
+                Commit to Budget &amp; Speak
+              </button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. State & Storage Keys
+    // =========================================================================
+    const STORAGE_KEY = 'voice_receipt_scanner_budget_v1';
+    const DEFAULT_BUDGET = 10000;
+    const DEFAULT_CURRENCY = 'INR';
+
+    // Session-only API key variable (never persisted to localStorage)
+    let sessionApiKey = '';
+
+    // Application state
+    let state = {
+      monthlyBudget: DEFAULT_BUDGET,
+      spent: 0,
+      currency: DEFAULT_CURRENCY,
+      receiptCount: 0,
+      lastReceipt: null,
+      lastSpokenText: 'Scan a receipt or load the sample receipt to generate your spoken budget summary.',
+      completedSteps: [],
+      completedPythonSteps: [],
+      guideCollapsed: false,
+    };
+
+    // Pending draft receipt awaiting user review before committing to monthly spent
+    let pendingReceipt = null;
+
+    // Currently selected file & base64 data
+    let selectedFile = null;
+    let selectedBase64 = null;
+    let selectedMimeType = null;
+
+    // Sample demo receipts so users can test immediately without an API key
+    const SAMPLE_RECEIPTS = [
+      {
+        merchant: 'Nilgiris Fresh Mart',
+        currency: 'INR',
+        total: 685.0,
+        items: [
+          { name: 'Farm Milk 1L', quantity: 1, price: 68.0 },
+          { name: 'Brown Bread Loaf', quantity: 1, price: 52.0 },
+          { name: 'Basmati Rice 2kg', quantity: 1, price: 290.0 },
+          { name: 'Organic Tomatoes 1kg', quantity: 1, price: 65.0 },
+          { name: 'Paneer 200g', quantity: 1, price: 110.0 },
+          { name: 'Filter Coffee Powder', quantity: 1, price: 100.0 },
+        ],
+      },
+      {
+        merchant: 'South Indian Tiffin House',
+        currency: 'INR',
+        total: 340.0,
+        items: [
+          { name: 'Masala Dosa', quantity: 1, price: 110.0 },
+          { name: 'Idli Vada Combo', quantity: 1, price: 85.0 },
+          { name: 'Filter Kaapi', quantity: 2, price: 70.0 },
+          { name: 'Pongal Bowl', quantity: 1, price: 75.0 },
+        ],
+      },
+    ];
+    let sampleIndex = 0;
+
+    // =========================================================================
+    // 2. DOM References
+    // =========================================================================
+    const els = {
+      statusMessage: document.getElementById('statusMessage'),
+      statusMessageText: document.getElementById('statusMessageText'),
+      dismissStatusBtn: document.getElementById('dismissStatusBtn'),
+
+      guideProgressLabel: document.getElementById('guideProgressLabel'),
+      toggleGuideBtn: document.getElementById('toggleGuideBtn'),
+      guideStepsContainer: document.getElementById('guideStepsContainer'),
+
+      budgetStatusBadge: document.getElementById('budgetStatusBadge'),
+      budgetDeltaText: document.getElementById('budgetDeltaText'),
+      budgetProgressBar: document.getElementById('budgetProgressBar'),
+      metricSpent: document.getElementById('metricSpent'),
+      metricBudget: document.getElementById('metricBudget'),
+      metricPercent: document.getElementById('metricPercent'),
+      scannedCountLabel: document.getElementById('scannedCountLabel'),
+
+      apiKeyInput: document.getElementById('apiKeyInput'),
+      monthlyBudgetInput: document.getElementById('monthlyBudgetInput'),
+      currencyInput: document.getElementById('currencyInput'),
+      resetBudgetBtn: document.getElementById('resetBudgetBtn'),
+
+      dropZone: document.getElementById('dropZone'),
+      fileInput: document.getElementById('fileInput'),
+      imagePreviewWrapper: document.getElementById('imagePreviewWrapper'),
+      imagePreview: document.getElementById('imagePreview'),
+      fileNameLabel: document.getElementById('fileNameLabel'),
+      clearImageBtn: document.getElementById('clearImageBtn'),
+      emptyDropState: document.getElementById('emptyDropState'),
+
+      scanAndSpeakBtn: document.getElementById('scanAndSpeakBtn'),
+      scanSpinner: document.getElementById('scanSpinner'),
+      scanBtnText: document.getElementById('scanBtnText'),
+      demoReceiptBtn: document.getElementById('demoReceiptBtn'),
+
+      speechStateLabel: document.getElementById('speechStateLabel'),
+      spokenScriptText: document.getElementById('spokenScriptText'),
+      speakBtn: document.getElementById('speakBtn'),
+      replayBtn: document.getElementById('replayBtn'),
+      stopSpeechBtn: document.getElementById('stopSpeechBtn'),
+      voiceSelect: document.getElementById('voiceSelect'),
+      rateSelect: document.getElementById('rateSelect'),
+
+      receiptMerchantInput: document.getElementById('receiptMerchantInput'),
+      receiptTotalCurrencyLabel: document.getElementById('receiptTotalCurrencyLabel'),
+      receiptTotalInput: document.getElementById('receiptTotalInput'),
+      receiptItemsBody: document.getElementById('receiptItemsBody'),
+      receiptItemCount: document.getElementById('receiptItemCount'),
+      receiptCurrencyBadge: document.getElementById('receiptCurrencyBadge'),
+      recalcTotalBtn: document.getElementById('recalcTotalBtn'),
+      commitBudgetBtn: document.getElementById('commitBudgetBtn'),
+    };
+
+    // =========================================================================
+    // 3. Persistence & Formatting Helpers
+    // =========================================================================
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state.monthlyBudget = Number.isFinite(Number(parsed.monthlyBudget)) && Number(parsed.monthlyBudget) > 0
+            ? Number(parsed.monthlyBudget)
+            : DEFAULT_BUDGET;
+          state.spent = Number.isFinite(Number(parsed.spent)) && Number(parsed.spent) >= 0
+            ? Number(parsed.spent)
+            : 0;
+          state.currency = typeof parsed.currency === 'string' && parsed.currency.trim()
+            ? parsed.currency.trim()
+            : DEFAULT_CURRENCY;
+          state.receiptCount = Number.isFinite(Number(parsed.receiptCount))
+            ? Number(parsed.receiptCount)
+            : 0;
+          state.lastReceipt = parsed.lastReceipt || null;
+          state.lastSpokenText = typeof parsed.lastSpokenText === 'string' && parsed.lastSpokenText.trim()
+            ? parsed.lastSpokenText
+            : state.lastSpokenText;
+          state.completedSteps = Array.isArray(parsed.completedSteps)
+            ? parsed.completedSteps.map(Number).filter((n) => n >= 1 && n <= 4)
+            : [];
+          state.completedPythonSteps = Array.isArray(parsed.completedPythonSteps)
+            ? parsed.completedPythonSteps.map(Number).filter((n) => n >= 1 && n <= 5)
+            : [];
+          state.guideCollapsed = Boolean(parsed.guideCollapsed);
+        }
+      } catch (err) {
+        console.warn('Could not load saved budget state:', err);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (err) {
+        console.warn('Could not save budget state:', err);
+      }
+    }
+
+    function formatAmount(num) {
+      const n = Number(num) || 0;
+      return n.toLocaleString(undefined, {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      });
+    }
+
+    function escapeAttr(val) {
+      return String(val ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/"/g, '&quot;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function spokenCurrencyName(code) {
+      const upper = (code || '').trim().toUpperCase();
+      if (upper === 'INR' || upper === '₹') return 'rupees';
+      if (upper === 'USD' || upper === '$') return 'dollars';
+      if (upper === 'EUR' || upper === '€') return 'euros';
+      if (upper === 'GBP' || upper === '£') return 'pounds';
+      return code || 'units';
+    }
+
+    function showStatus(text, tone = 'info') {
+      els.statusMessage.classList.remove(
+        'hidden',
+        'bg-zinc-100', 'border-zinc-300', 'text-zinc-800',
+        'bg-emerald-50', 'border-emerald-200', 'text-emerald-800',
+        'bg-amber-50', 'border-amber-200', 'text-amber-800',
+        'bg-rose-50', 'border-rose-200', 'text-rose-800'
+      );
+
+      const toneMap = {
+        info: ['bg-zinc-100', 'border-zinc-300', 'text-zinc-800'],
+        success: ['bg-emerald-50', 'border-emerald-200', 'text-emerald-800'],
+        warning: ['bg-amber-50', 'border-amber-200', 'text-amber-800'],
+        error: ['bg-rose-50', 'border-rose-200', 'text-rose-800'],
+      };
+
+      els.statusMessage.classList.add(...(toneMap[tone] || toneMap.info));
+      els.statusMessageText.textContent = text;
+    }
+
+    function hideStatus() {
+      els.statusMessage.classList.add('hidden');
+    }
+
+    function markStepDone(stepNumber) {
+      if (!state.completedSteps.includes(stepNumber)) {
+        state.completedSteps.push(stepNumber);
+        saveState();
+        renderGuideUI();
+      }
+    }
+
+    // =========================================================================
+    // 4. UI Rendering (Guide, Budget, Reviewable Receipt Breakdown, Voice)
+    // =========================================================================
+    function renderGuideUI() {
+      const count = state.completedSteps.length;
+      els.guideProgressLabel.textContent = `${count} of 4 steps done`;
+
+      document.querySelectorAll('[data-step-check]').forEach((cb) => {
+        const num = Number(cb.getAttribute('data-step-check'));
+        cb.checked = state.completedSteps.includes(num);
+      });
+
+      const pyCount = state.completedPythonSteps.length;
+      const pyLabel = document.getElementById('pyExerciseProgressLabel');
+      if (pyLabel) {
+        pyLabel.textContent = `${pyCount} of 5 python steps done`;
+      }
+      document.querySelectorAll('[data-py-step]').forEach((cb) => {
+        const num = Number(cb.getAttribute('data-py-step'));
+        cb.checked = state.completedPythonSteps.includes(num);
+      });
+
+      els.guideStepsContainer.classList.toggle('hidden', state.guideCollapsed);
+      els.toggleGuideBtn.textContent = state.guideCollapsed ? 'Expand Steps' : 'Collapse Steps';
+    }
+
+    function renderBudgetUI() {
+      const budget = Math.max(state.monthlyBudget, 0.01);
+      const spent = Math.max(state.spent, 0);
+      const remaining = Number((state.monthlyBudget - spent).toFixed(2));
+      const rawPct = (spent / budget) * 100;
+      const clampedBarPct = Math.min(Math.max(rawPct, 0), 100);
+
+      els.monthlyBudgetInput.value = state.monthlyBudget;
+      els.currencyInput.value = state.currency;
+
+      els.metricSpent.textContent = `${state.currency} ${formatAmount(spent)}`;
+      els.metricBudget.textContent = `${state.currency} ${formatAmount(state.monthlyBudget)}`;
+      els.metricPercent.textContent = `${Math.round(rawPct)}%`;
+      els.scannedCountLabel.textContent = `${state.receiptCount} ${state.receiptCount === 1 ? 'receipt' : 'receipts'}`;
+
+      els.budgetProgressBar.style.width = `${clampedBarPct}%`;
+
+      // Reset badge and bar styles
+      els.budgetStatusBadge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border';
+      els.budgetProgressBar.className = 'h-full transition-all duration-300 rounded-full';
+
+      if (remaining < 0) {
+        els.budgetStatusBadge.textContent = 'Over Budget';
+        els.budgetStatusBadge.classList.add('bg-rose-50', 'text-rose-700', 'border-rose-200');
+        els.budgetProgressBar.classList.add('bg-rose-600');
+        els.budgetDeltaText.textContent = `Over by ${state.currency} ${formatAmount(Math.abs(remaining))}`;
+        els.budgetDeltaText.className = 'text-sm font-semibold tabular-nums text-rose-700';
+      } else if (rawPct >= 80) {
+        els.budgetStatusBadge.textContent = 'Approaching Limit';
+        els.budgetStatusBadge.classList.add('bg-amber-50', 'text-amber-800', 'border-amber-200');
+        els.budgetProgressBar.classList.add('bg-amber-500');
+        els.budgetDeltaText.textContent = `${state.currency} ${formatAmount(remaining)} remaining`;
+        els.budgetDeltaText.className = 'text-sm font-semibold tabular-nums text-amber-800';
+      } else {
+        els.budgetStatusBadge.textContent = 'On Track';
+        els.budgetStatusBadge.classList.add('bg-emerald-50', 'text-emerald-700', 'border-emerald-200');
+        els.budgetProgressBar.classList.add('bg-zinc-900');
+        els.budgetDeltaText.textContent = `${state.currency} ${formatAmount(remaining)} remaining`;
+        els.budgetDeltaText.className = 'text-sm font-medium tabular-nums text-zinc-700';
+      }
+    }
+
+    function renderReceiptUI(receipt, isDraft = false) {
+      if (!receipt) {
+        els.receiptMerchantInput.value = '';
+        els.receiptMerchantInput.disabled = true;
+        els.receiptTotalCurrencyLabel.textContent = '—';
+        els.receiptTotalInput.value = '';
+        els.receiptTotalInput.disabled = true;
+        els.recalcTotalBtn.disabled = true;
+        els.commitBudgetBtn.disabled = true;
+        els.receiptItemCount.textContent = '0 items';
+        els.receiptCurrencyBadge.textContent = 'Currency: —';
+        els.receiptItemsBody.innerHTML = `
+          <tr>
+            <td colspan="3" class="py-8 text-center text-zinc-400 text-sm">
+              Line items will appear here after scanning a receipt or loading the sample.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      const curr = receipt.currency || state.currency;
+      const items = Array.isArray(receipt.items) ? receipt.items : [];
+
+      els.receiptMerchantInput.value = receipt.merchant || 'Unknown Merchant';
+      els.receiptMerchantInput.disabled = !isDraft;
+      els.receiptTotalCurrencyLabel.textContent = curr;
+      els.receiptTotalInput.value = Number(receipt.total || 0).toFixed(2);
+      els.receiptTotalInput.disabled = !isDraft;
+      els.recalcTotalBtn.disabled = !isDraft || items.length === 0;
+      els.commitBudgetBtn.disabled = !isDraft;
+      els.commitBudgetBtn.textContent = isDraft ? 'Commit to Budget & Speak' : 'Committed to Budget';
+
+      els.receiptItemCount.textContent = `${items.length} ${items.length === 1 ? 'item' : 'items'}`;
+      els.receiptCurrencyBadge.textContent = `Currency: ${curr}`;
+
+      if (items.length === 0) {
+        els.receiptItemsBody.innerHTML = `
+          <tr>
+            <td colspan="3" class="py-6 text-center text-zinc-400 text-sm">
+              No individual line items were listed on this receipt.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      els.receiptItemsBody.innerHTML = items
+        .map((item, idx) => {
+          const qty = Number(item.quantity) > 0 ? Number(item.quantity) : 1;
+          const price = Number(item.price) || 0;
+          if (!isDraft) {
+            return `
+              <tr class="hover:bg-stone-50/70">
+                <td class="py-2.5 pr-3 text-zinc-800">${escapeAttr(item.name || 'Item')}</td>
+                <td class="py-2.5 px-2 text-center tabular-nums text-zinc-600">${qty}</td>
+                <td class="py-2.5 pl-3 text-right font-medium tabular-nums text-zinc-900">${curr} ${formatAmount(price)}</td>
+              </tr>
+            `;
+          }
+          return `
+            <tr class="hover:bg-stone-50/70">
+              <td class="py-2 pr-3">
+                <input
+                  type="text"
+                  data-item-idx="${idx}"
+                  data-item-field="name"
+                  value="${escapeAttr(item.name || 'Item')}"
+                  class="w-full rounded-md border border-zinc-200 bg-white px-2 py-1 text-sm text-zinc-800 focus:outline-none focus:ring-2 focus:ring-zinc-900"
+                />
+              </td>
+              <td class="py-2 px-2 text-center">
+                <input
+                  type="number"
+                  min="1"
+                  step="1"
+                  data-item-idx="${idx}"
+                  data-item-field="quantity"
+                  value="${qty}"
+                  class="w-16 rounded-md border border-zinc-200 bg-white px-1.5 py-1 text-center text-sm tabular-nums text-zinc-800 focus:outline-none focus:ring-2 focus:ring-zinc-900"
+                />
+              </td>
+              <td class="py-2 pl-3 text-right">
+                <input
+                  type="number"
+                  min="0"
+                  step="any"
+                  data-item-idx="${idx}"
+                  data-item-field="price"
+                  value="${price}"
+                  class="w-24 rounded-md border border-zinc-200 bg-white px-2 py-1 text-right text-sm font-medium tabular-nums text-zinc-900 focus:outline-none focus:ring-2 focus:ring-zinc-900"
+                />
+              </td>
+            </tr>
+          `;
+        })
+        .join('');
+    }
+
+    function buildSpokenSummary(receipt) {
+      const currLabel = spokenCurrencyName(receipt.currency || state.currency);
+      const totalAmt = Number(receipt.total) || 0;
+      const spentAmt = Number(state.spent) || 0;
+      const budgetAmt = Number(state.monthlyBudget) || 0;
+      const remaining = Number((budgetAmt - spentAmt).toFixed(2));
+      const merchantName = receipt.merchant || 'the merchant';
+
+      let statusSentence = '';
+      if (remaining < 0) {
+        statusSentence = `You are over budget by ${formatAmount(Math.abs(remaining))} ${currLabel}.`;
+      } else if (budgetAmt > 0 && spentAmt / budgetAmt >= 0.8) {
+        statusSentence = `Approaching limit: ${formatAmount(remaining)} ${currLabel} remaining.`;
+      } else {
+        statusSentence = `On track with ${formatAmount(remaining)} ${currLabel} remaining.`;
+      }
+
+      return `Receipt from ${merchantName} is ${formatAmount(totalAmt)} ${currLabel}. Total spent this month is ${formatAmount(spentAmt)} out of ${formatAmount(budgetAmt)}. ${statusSentence}`;
+    }
+
+    function updateSpokenText(text) {
+      state.lastSpokenText = text;
+      els.spokenScriptText.textContent = text;
+      saveState();
+    }
+
+    // =========================================================================
+    // 5. File Upload & Preview Handling
+    // =========================================================================
+    function handleFileSelection(file) {
+      if (!file) return;
+      const allowedTypes = ['image/png', 'image/jpeg', 'image/webp'];
+      if (!allowedTypes.includes(file.type)) {
+        showStatus('Please choose a PNG, JPG, or WEBP receipt image.', 'warning');
+        return;
+      }
+
+      selectedFile = file;
+      selectedMimeType = file.type;
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        const dataUrl = String(reader.result || '');
+        els.imagePreview.src = dataUrl;
+        els.fileNameLabel.textContent = file.name;
+        els.emptyDropState.classList.add('hidden');
+        els.imagePreviewWrapper.classList.remove('hidden');
+
+        // Extract raw base64 portion after comma
+        const commaIdx = dataUrl.indexOf(',');
+        selectedBase64 = commaIdx >= 0 ? dataUrl.slice(commaIdx + 1) : '';
+        markStepDone(2);
+        hideStatus();
+      };
+      reader.onerror = () => {
+        showStatus('Could not read the selected image file.', 'error');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearSelectedImage() {
+      selectedFile = null;
+      selectedBase64 = null;
+      selectedMimeType = null;
+      els.fileInput.value = '';
+      els.imagePreview.src = '';
+      els.fileNameLabel.textContent = '';
+      els.imagePreviewWrapper.classList.add('hidden');
+      els.emptyDropState.classList.remove('hidden');
+    }
+
+    // =========================================================================
+    // 6. Gemini Vision API Extraction (gemini-2.5-flash)
+    // =========================================================================
+    async function extractReceiptWithGemini(apiKey, base64Data, mimeType) {
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+      const payload = {
+        contents: [
+          {
+            role: 'user',
+            parts: [
+              {
+                text: 'Extract the merchant name, currency code (e.g. INR or USD), individual line items with name, quantity, and price, and the final total from this receipt image. Return structured JSON matching the schema.',
+              },
+              {
+                inlineData: {
+                  mimeType: mimeType,
+                  data: base64Data,
+                },
+              },
+            ],
+          },
+        ],
+        generationConfig: {
+          responseMimeType: 'application/json',
+          responseSchema: {
+            type: 'OBJECT',
+            properties: {
+              merchant: { type: 'STRING' },
+              currency: { type: 'STRING' },
+              items: {
+                type: 'ARRAY',
+                items: {
+                  type: 'OBJECT',
+                  properties: {
+                    name: { type: 'STRING' },
+                    quantity: { type: 'NUMBER' },
+                    price: { type: 'NUMBER' },
+                  },
+                  required: ['name', 'quantity', 'price'],
+                },
+              },
+              total: { type: 'NUMBER' },
+            },
+            required: ['merchant', 'currency', 'items', 'total'],
+          },
+        },
+      };
+
+      const response = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+
+      if (!response.ok) {
+        let errorMsg = `Gemini API error (${response.status})`;
+        try {
+          const errJson = await response.json();
+          if (errJson?.error?.message) {
+            errorMsg = errJson.error.message;
+          }
+        } catch (_) {
+          // Ignore non-JSON error body
+        }
+        throw new Error(errorMsg);
+      }
+
+      const data = await response.json();
+      const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (!rawText) {
+        throw new Error('Gemini returned an empty response.');
+      }
+
+      const parsed = JSON.parse(rawText);
+      const totalNum = Number(parsed.total);
+      if (!Number.isFinite(totalNum) || totalNum < 0) {
+        throw new Error('Could not determine a valid receipt total.');
+      }
+
+      return {
+        merchant: String(parsed.merchant || 'Merchant'),
+        currency: String(parsed.currency || state.currency || DEFAULT_CURRENCY).toUpperCase(),
+        items: Array.isArray(parsed.items)
+          ? parsed.items.map((it) => ({
+              name: String(it.name || 'Item'),
+              quantity: Number(it.quantity) > 0 ? Number(it.quantity) : 1,
+              price: Number(it.price) || 0,
+            }))
+          : [],
+        total: Number(totalNum.toFixed(2)),
+      };
+    }
+
+    // =========================================================================
+    // 7. Staging for Review & Committing Receipt to Budget
+    // =========================================================================
+    function stageReceiptForReview(receipt, isDemo = false) {
+      pendingReceipt = {
+        merchant: receipt.merchant || 'Merchant',
+        currency: receipt.currency || state.currency || DEFAULT_CURRENCY,
+        total: Number((Number(receipt.total) || 0).toFixed(2)),
+        items: Array.isArray(receipt.items)
+          ? receipt.items.map((item) => ({
+              name: String(item.name || 'Item'),
+              quantity: Number(item.quantity) > 0 ? Number(item.quantity) : 1,
+              price: Number(item.price) || 0,
+            }))
+          : [],
+      };
+
+      renderReceiptUI(pendingReceipt, true);
+      showStatus(
+        isDemo
+          ? `Loaded sample receipt from ${pendingReceipt.merchant}. Review items/total below and click "Commit to Budget & Speak".`
+          : `Extracted receipt from ${pendingReceipt.merchant}. Review or edit items/total below before committing to your budget.`,
+        'info'
+      );
+    }
+
+    function commitPendingReceipt() {
+      if (!pendingReceipt) return;
+
+      const merchantVal = (els.receiptMerchantInput.value || '').trim() || 'Merchant';
+      const totalVal = parseFloat(els.receiptTotalInput.value);
+      if (!Number.isFinite(totalVal) || totalVal < 0) {
+        showStatus('Please enter a valid non-negative receipt total before committing.', 'warning');
+        return;
+      }
+
+      const committedReceipt = {
+        merchant: merchantVal,
+        currency: pendingReceipt.currency || state.currency,
+        total: Number(totalVal.toFixed(2)),
+        items: pendingReceipt.items.map((it) => ({ ...it })),
+      };
+
+      pendingReceipt = null;
+      state.spent = Number((state.spent + committedReceipt.total).toFixed(2));
+      state.receiptCount += 1;
+      state.lastReceipt = committedReceipt;
+      markStepDone(4);
+
+      const summary = buildSpokenSummary(committedReceipt);
+      updateSpokenText(summary);
+      saveState();
+
+      renderBudgetUI();
+      renderReceiptUI(committedReceipt, false);
+      speakText(summary);
+
+      showStatus(
+        `Committed ${committedReceipt.currency} ${formatAmount(committedReceipt.total)} from ${committedReceipt.merchant} to your monthly budget.`,
+        'success'
+      );
+    }
+
+    function setScanning(isScanning) {
+      els.scanAndSpeakBtn.disabled = isScanning;
+      els.demoReceiptBtn.disabled = isScanning;
+      els.scanSpinner.classList.toggle('hidden', !isScanning);
+      els.scanBtnText.textContent = isScanning ? 'Scanning Receipt...' : 'Scan & Speak Receipt';
+    }
+
+    // =========================================================================
+    // 8. Browser Web Speech API (speechSynthesis)
+    // =========================================================================
+    let availableVoices = [];
+
+    function populateVoices() {
+      if (!('speechSynthesis' in window)) return;
+      availableVoices = window.speechSynthesis.getVoices() || [];
+      const previousSelection = els.voiceSelect.value;
+
+      els.voiceSelect.innerHTML = '<option value="">Default System Voice</option>';
+      availableVoices.forEach((voice, idx) => {
+        const opt = document.createElement('option');
+        opt.value = String(idx);
+        opt.textContent = `${voice.name} (${voice.lang})`;
+        els.voiceSelect.appendChild(opt);
+      });
+
+      if (previousSelection && Number(previousSelection) < availableVoices.length) {
+        els.voiceSelect.value = previousSelection;
+      }
+    }
+
+    function setSpeechStateLabel(text, active = false) {
+      els.speechStateLabel.textContent = text;
+      els.speechStateLabel.className = active
+        ? 'inline-flex items-center self-start sm:self-auto text-xs font-medium px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200'
+        : 'inline-flex items-center self-start sm:self-auto text-xs font-medium px-2.5 py-1 rounded-full bg-zinc-100 text-zinc-600';
+    }
+
+    function stopSpeaking() {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      setSpeechStateLabel('Stopped', false);
+    }
+
+    function speakText(text) {
+      const cleanText = (text || '').trim();
+      if (!cleanText) return;
+
+      if (!('speechSynthesis' in window)) {
+        setSpeechStateLabel('Unavailable', false);
+        showStatus('Web Speech API is not supported in this browser. Readout text is shown above.', 'warning');
+        return;
+      }
+
+      window.speechSynthesis.cancel();
+
+      const utterance = new SpeechSynthesisUtterance(cleanText);
+      const selectedIdx = els.voiceSelect.value;
+      if (selectedIdx !== '' && availableVoices[Number(selectedIdx)]) {
+        utterance.voice = availableVoices[Number(selectedIdx)];
+      }
+      utterance.rate = parseFloat(els.rateSelect.value) || 1.0;
+      utterance.pitch = 1.0;
+
+      utterance.onstart = () => setSpeechStateLabel('Speaking...', true);
+      utterance.onend = () => setSpeechStateLabel('Idle', false);
+      utterance.onerror = () => setSpeechStateLabel('Idle', false);
+
+      window.speechSynthesis.speak(utterance);
+    }
+
+    // =========================================================================
+    // 9. Event Listeners
+    // =========================================================================
+    els.dismissStatusBtn.addEventListener('click', hideStatus);
+
+    // Step guide toggles & jump links
+    els.toggleGuideBtn.addEventListener('click', () => {
+      state.guideCollapsed = !state.guideCollapsed;
+      saveState();
+      renderGuideUI();
+    });
+
+    document.querySelectorAll('[data-step-check]').forEach((cb) => {
+      cb.addEventListener('change', () => {
+        const stepNum = Number(cb.getAttribute('data-step-check'));
+        if (cb.checked) {
+          if (!state.completedSteps.includes(stepNum)) {
+            state.completedSteps.push(stepNum);
+          }
+        } else {
+          state.completedSteps = state.completedSteps.filter((n) => n !== stepNum);
+        }
+        saveState();
+        renderGuideUI();
+      });
+    });
+
+    document.querySelectorAll('[data-py-step]').forEach((cb) => {
+      cb.addEventListener('change', () => {
+        const stepNum = Number(cb.getAttribute('data-py-step'));
+        if (cb.checked) {
+          if (!state.completedPythonSteps.includes(stepNum)) {
+            state.completedPythonSteps.push(stepNum);
+          }
+        } else {
+          state.completedPythonSteps = state.completedPythonSteps.filter((n) => n !== stepNum);
+        }
+        saveState();
+        renderGuideUI();
+      });
+    });
+
+    function copyTextToClipboard(text) {
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        return navigator.clipboard.writeText(text).catch(() => fallbackExecCommandCopy(text));
+      }
+      return Promise.resolve(fallbackExecCommandCopy(text));
+    }
+
+    function fallbackExecCommandCopy(text) {
+      const helper = document.createElement('textarea');
+      helper.value = text;
+      helper.setAttribute('readonly', '');
+      helper.style.position = 'fixed';
+      helper.style.left = '-9999px';
+      document.body.appendChild(helper);
+      helper.select();
+      try {
+        document.execCommand('copy');
+      } catch (_) {
+        // Ignore clipboard failure
+      }
+      document.body.removeChild(helper);
+    }
+
+    document.querySelectorAll('.copy-code-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const targetId = btn.getAttribute('data-copy-target');
+        const targetEl = targetId ? document.getElementById(targetId) : null;
+        if (!targetEl) return;
+        const codeText = targetEl.textContent || '';
+        copyTextToClipboard(codeText).then(() => {
+          const prevLabel = btn.textContent;
+          btn.textContent = 'Copied';
+          setTimeout(() => {
+            btn.textContent = prevLabel;
+          }, 1500);
+        });
+      });
+    });
+
+    els.apiKeyInput.addEventListener('input', (e) => {
+      sessionApiKey = e.target.value.trim();
+      if (sessionApiKey) {
+        markStepDone(3);
+      }
+    });
+
+    els.monthlyBudgetInput.addEventListener('change', (e) => {
+      const val = parseFloat(e.target.value);
+      if (!Number.isFinite(val) || val <= 0) {
+        showStatus('Please enter a monthly budget greater than 0.', 'warning');
+        els.monthlyBudgetInput.value = state.monthlyBudget;
+        return;
+      }
+      state.monthlyBudget = Number(val.toFixed(2));
+      markStepDone(1);
+      saveState();
+      renderBudgetUI();
+      if (state.lastReceipt) {
+        updateSpokenText(buildSpokenSummary(state.lastReceipt));
+      }
+    });
+
+    els.currencyInput.addEventListener('change', (e) => {
+      const nextCurr = (e.target.value || '').trim().toUpperCase();
+      if (!nextCurr) {
+        els.currencyInput.value = state.currency;
+        return;
+      }
+      state.currency = nextCurr;
+      markStepDone(1);
+      saveState();
+      renderBudgetUI();
+      if (pendingReceipt) {
+        pendingReceipt.currency = nextCurr;
+        renderReceiptUI(pendingReceipt, true);
+      } else if (state.lastReceipt) {
+        renderReceiptUI(state.lastReceipt, false);
+        updateSpokenText(buildSpokenSummary(state.lastReceipt));
+      }
+    });
+
+    els.resetBudgetBtn.addEventListener('click', () => {
+      stopSpeaking();
+      pendingReceipt = null;
+      state.spent = 0;
+      state.receiptCount = 0;
+      state.lastReceipt = null;
+      updateSpokenText('Budget reset to zero spent. Scan a receipt or load the sample receipt to begin.');
+      saveState();
+      renderBudgetUI();
+      renderReceiptUI(null, false);
+      showStatus('Monthly spent tracker has been reset to 0.00.', 'info');
+    });
+
+    // Editable item inputs in pending review state
+    els.receiptItemsBody.addEventListener('input', (e) => {
+      if (!pendingReceipt) return;
+      const target = e.target;
+      const idx = Number(target.getAttribute('data-item-idx'));
+      const field = target.getAttribute('data-item-field');
+      if (!Number.isInteger(idx) || !pendingReceipt.items[idx] || !field) return;
+
+      if (field === 'name') {
+        pendingReceipt.items[idx].name = target.value;
+      } else if (field === 'quantity') {
+        const q = parseFloat(target.value);
+        pendingReceipt.items[idx].quantity = Number.isFinite(q) && q > 0 ? q : 1;
+      } else if (field === 'price') {
+        const p = parseFloat(target.value);
+        pendingReceipt.items[idx].price = Number.isFinite(p) && p >= 0 ? p : 0;
+      }
+    });
+
+    els.recalcTotalBtn.addEventListener('click', () => {
+      if (!pendingReceipt) return;
+      const sum = pendingReceipt.items.reduce((acc, it) => acc + (Number(it.price) || 0), 0);
+      const rounded = Number(sum.toFixed(2));
+      pendingReceipt.total = rounded;
+      els.receiptTotalInput.value = rounded.toFixed(2);
+      showStatus(`Updated receipt total to ${pendingReceipt.currency} ${formatAmount(rounded)} from line items.`, 'info');
+    });
+
+    els.commitBudgetBtn.addEventListener('click', () => {
+      commitPendingReceipt();
+    });
+
+    // Dropzone & file input events
+    els.dropZone.addEventListener('click', (e) => {
+      if (e.target === els.clearImageBtn) return;
+      els.fileInput.click();
+    });
+
+    els.dropZone.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        els.fileInput.click();
+      }
+    });
+
+    els.fileInput.addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (file) handleFileSelection(file);
+    });
+
+    els.dropZone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      els.dropZone.classList.add('drop-active');
+    });
+
+    els.dropZone.addEventListener('dragleave', () => {
+      els.dropZone.classList.remove('drop-active');
+    });
+
+    els.dropZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      els.dropZone.classList.remove('drop-active');
+      const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+      if (file) handleFileSelection(file);
+    });
+
+    els.clearImageBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      clearSelectedImage();
+    });
+
+    // Scan & Speak real image via Gemini API
+    els.scanAndSpeakBtn.addEventListener('click', async () => {
+      if (!selectedBase64 || !selectedMimeType) {
+        showStatus('Please upload or drop a receipt image first—or click "Try Sample Receipt".', 'warning');
+        return;
+      }
+
+      const key = sessionApiKey || els.apiKeyInput.value.trim();
+      if (!key) {
+        showStatus('Enter a Gemini API key to scan a real image, or click "Try Sample Receipt (No API Key Needed)".', 'warning');
+        return;
+      }
+
+      setScanning(true);
+      hideStatus();
+
+      try {
+        const extracted = await extractReceiptWithGemini(key, selectedBase64, selectedMimeType);
+        markStepDone(3);
+        stageReceiptForReview(extracted, false);
+      } catch (err) {
+        showStatus(`Scan failed: ${err.message || 'Unable to process receipt.'}`, 'error');
+      } finally {
+        setScanning(false);
+      }
+    });
+
+    // Sample receipt button for instant offline/no-key testing
+    els.demoReceiptBtn.addEventListener('click', () => {
+      const template = SAMPLE_RECEIPTS[sampleIndex % SAMPLE_RECEIPTS.length];
+      sampleIndex += 1;
+
+      const receiptCopy = {
+        merchant: template.merchant,
+        currency: state.currency || template.currency,
+        total: template.total,
+        items: template.items.map((item) => ({ ...item })),
+      };
+
+      markStepDone(2);
+      stageReceiptForReview(receiptCopy, true);
+    });
+
+    // Voice playback buttons
+    els.speakBtn.addEventListener('click', () => {
+      speakText(state.lastSpokenText);
+    });
+
+    els.replayBtn.addEventListener('click', () => {
+      speakText(state.lastSpokenText);
+    });
+
+    els.stopSpeechBtn.addEventListener('click', () => {
+      stopSpeaking();
+    });
+
+    if ('speechSynthesis' in window) {
+      populateVoices();
+      window.speechSynthesis.onvoiceschanged = populateVoices;
+    }
+
+    // =========================================================================
+    // 10. Initial Boot
+    // =========================================================================
+    loadState();
+    renderGuideUI();
+    renderBudgetUI();
+    renderReceiptUI(state.lastReceipt, false);
+    els.spokenScriptText.textContent = state.lastSpokenText;
+  </script>
+</body>
+</html>
