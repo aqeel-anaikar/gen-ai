@@ -1,0 +1,1379 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Module 4: RAG (Retrieval-Augmented Generation) — Interactive Guide & Hands-On Lab</title>
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Custom subtle scrollbars for code blocks */
+    pre::-webkit-scrollbar {
+      height: 8px;
+    }
+    pre::-webkit-scrollbar-track {
+      background: #0f172a;
+      border-radius: 8px;
+    }
+    pre::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 8px;
+    }
+    pre::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
+    input[type="range"] {
+      accent-color: #4f46e5;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200 antialiased">
+
+  <!-- Toast Notification for Copy & Feedback -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden transform transition-all duration-300 translate-y-2 opacity-0">
+    <div class="bg-slate-900 dark:bg-indigo-600 text-white px-4 py-2.5 rounded-xl shadow-lg flex items-center gap-2 text-sm font-medium border border-slate-700 dark:border-indigo-400">
+      <svg class="w-4 h-4 text-emerald-400 dark:text-white shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path>
+      </svg>
+      <span id="toast-msg">Copied to clipboard!</span>
+    </div>
+  </div>
+
+  <!-- Sticky Navigation Header -->
+  <header class="sticky top-0 z-40 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <!-- Brand / Module Title -->
+      <a href="#overview" class="flex items-center gap-2.5 shrink-0">
+        <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold shadow-sm">
+          M4
+        </div>
+        <div>
+          <span class="font-bold text-slate-900 dark:text-white text-sm sm:text-base block leading-tight">Module 4: RAG</span>
+          <span class="text-xs text-slate-500 dark:text-slate-400 hidden sm:block">Retrieval-Augmented Generation</span>
+        </div>
+      </a>
+
+      <!-- Desktop Section Links -->
+      <nav class="hidden md:flex items-center gap-1 text-sm font-medium">
+        <a href="#overview" class="px-3 py-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 transition">1. Overview</a>
+        <a href="#embeddings" class="px-3 py-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 transition">2. Embeddings</a>
+        <a href="#vectordb" class="px-3 py-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 transition">3. Vector DBs</a>
+        <a href="#pipeline" class="px-3 py-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 transition">4. RAG Pipeline</a>
+        <a href="#practice-path" class="px-3 py-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 transition">Practice Path</a>
+        <a href="#checklist" class="px-3 py-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 transition">Lab Checklist</a>
+      </nav>
+
+      <!-- Progress Pill + Theme Toggle -->
+      <div class="flex items-center gap-2.5">
+        <div class="hidden sm:flex items-center gap-2 bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200 dark:border-indigo-800/70 px-3 py-1.5 rounded-full text-xs font-semibold text-indigo-700 dark:text-indigo-300">
+          <span>Lab Progress:</span>
+          <span id="nav-progress-text">0 / 9</span>
+        </div>
+        <button id="theme-toggle" aria-label="Toggle Dark Mode" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+          <!-- Sun icon (shown in dark mode) -->
+          <svg id="icon-sun" class="w-5 h-5 hidden dark:block text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>
+          </svg>
+          <!-- Moon icon (shown in light mode) -->
+          <svg id="icon-moon" class="w-5 h-5 block dark:hidden text-slate-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Scrollable Quick Nav -->
+    <div class="md:hidden flex items-center gap-1.5 overflow-x-auto px-4 py-2 border-t border-slate-100 dark:border-slate-800 text-xs font-medium whitespace-nowrap">
+      <a href="#overview" class="px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200">1. Overview</a>
+      <a href="#embeddings" class="px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200">2. Embeddings</a>
+      <a href="#vectordb" class="px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200">3. Vector DBs</a>
+      <a href="#pipeline" class="px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200">4. RAG Pipeline</a>
+      <a href="#practice-path" class="px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200">Practice Path</a>
+      <a href="#checklist" class="px-2.5 py-1.5 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300">Checklist</a>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-16">
+
+    <!-- ===================================================================== -->
+    <!-- HERO & SECTION 1: RAG OVERVIEW                                        -->
+    <!-- ===================================================================== -->
+    <section id="overview" class="space-y-8 scroll-mt-24">
+      <!-- Hero Banner -->
+      <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-600 via-indigo-700 to-slate-900 text-white p-6 sm:p-10 shadow-xl">
+        <div class="max-w-3xl space-y-4">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-sm text-xs font-semibold tracking-wide uppercase">
+            <span>GenAI Practical Curriculum</span>
+            <span>•</span>
+            <span>Hands-On Lab</span>
+          </div>
+          <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-tight">
+            Retrieval-Augmented Generation (RAG)
+          </h1>
+          <p class="text-indigo-100 text-base sm:text-lg leading-relaxed">
+            Learn how to connect any Large Language Model (LLM) to your private, custom documents—such as company policies, textbooks, and course notes—at runtime <strong>without expensive retraining or fine-tuning</strong>.
+          </p>
+          <div class="pt-2 flex flex-wrap gap-3">
+            <a href="#embeddings" class="px-5 py-3 rounded-xl bg-white text-indigo-700 font-semibold text-sm shadow-sm hover:bg-indigo-50 transition">
+              Start Step-by-Step Labs ↓
+            </a>
+            <a href="#rag-sandbox" class="px-5 py-3 rounded-xl bg-indigo-500/30 border border-white/25 text-white font-semibold text-sm hover:bg-indigo-500/40 transition">
+              Try Live RAG Simulator
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Visual 5-Stage RAG Pipeline Architecture -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">The 5-Stage RAG Pipeline</h2>
+            <p class="text-sm text-slate-600 dark:text-slate-400">Split into two distinct phases: Offline Indexing (prepare once) and Online Querying (run per question).</p>
+          </div>
+          <div class="flex items-center gap-2 text-xs font-semibold">
+            <span class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300">Stages 1–3: Offline</span>
+            <span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">Stages 4–5: Runtime</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+          <!-- Stage 1 -->
+          <div class="rounded-2xl p-4 bg-amber-50/70 dark:bg-amber-950/20 border border-amber-200/80 dark:border-amber-800/50 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="w-7 h-7 rounded-lg bg-amber-500 text-white text-xs font-bold flex items-center justify-center">1</span>
+                <span class="text-[11px] font-semibold uppercase tracking-wider text-amber-700 dark:text-amber-400">Offline</span>
+              </div>
+              <h3 class="font-bold text-slate-900 dark:text-white text-sm mb-1">Load & Chunk</h3>
+              <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">Split PDFs, Markdown, or notes into small overlapping chunks (e.g., 300–500 chars) so context isn't cut off.</p>
+            </div>
+          </div>
+
+          <!-- Stage 2 -->
+          <div class="rounded-2xl p-4 bg-amber-50/70 dark:bg-amber-950/20 border border-amber-200/80 dark:border-amber-800/50 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="w-7 h-7 rounded-lg bg-amber-500 text-white text-xs font-bold flex items-center justify-center">2</span>
+                <span class="text-[11px] font-semibold uppercase tracking-wider text-amber-700 dark:text-amber-400">Offline</span>
+              </div>
+              <h3 class="font-bold text-slate-900 dark:text-white text-sm mb-1">Generate Embeddings</h3>
+              <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">Pass each chunk through an embedding model to convert meaning into numerical coordinates (vectors).</p>
+            </div>
+          </div>
+
+          <!-- Stage 3 -->
+          <div class="rounded-2xl p-4 bg-amber-50/70 dark:bg-amber-950/20 border border-amber-200/80 dark:border-amber-800/50 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="w-7 h-7 rounded-lg bg-amber-500 text-white text-xs font-bold flex items-center justify-center">3</span>
+                <span class="text-[11px] font-semibold uppercase tracking-wider text-amber-700 dark:text-amber-400">Offline</span>
+              </div>
+              <h3 class="font-bold text-slate-900 dark:text-white text-sm mb-1">Store in Vector DB</h3>
+              <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">Save vectors, original text chunks, and source metadata inside ChromaDB, FAISS, or Qdrant.</p>
+            </div>
+          </div>
+
+          <!-- Stage 4 -->
+          <div class="rounded-2xl p-4 bg-emerald-50/70 dark:bg-emerald-950/20 border border-emerald-200/80 dark:border-emerald-800/50 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="w-7 h-7 rounded-lg bg-emerald-600 text-white text-xs font-bold flex items-center justify-center">4</span>
+                <span class="text-[11px] font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">Runtime</span>
+              </div>
+              <h3 class="font-bold text-slate-900 dark:text-white text-sm mb-1">Retrieve Top-K</h3>
+              <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">Embed the student's question with the <em>same</em> model and fetch the top-K closest matching chunks.</p>
+            </div>
+          </div>
+
+          <!-- Stage 5 -->
+          <div class="rounded-2xl p-4 bg-emerald-50/70 dark:bg-emerald-950/20 border border-emerald-200/80 dark:border-emerald-800/50 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="w-7 h-7 rounded-lg bg-emerald-600 text-white text-xs font-bold flex items-center justify-center">5</span>
+                <span class="text-[11px] font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">Runtime</span>
+              </div>
+              <h3 class="font-bold text-slate-900 dark:text-white text-sm mb-1">Augment & Generate</h3>
+              <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">Inject retrieved chunks into a strict prompt so the LLM answers accurately with source citations.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RAG vs Fine-Tuning Comparison Table -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-sm">
+        <h2 class="text-xl font-bold text-slate-900 dark:text-white mb-4">Why RAG Beats Fine-Tuning for Custom Knowledge</h2>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400">
+                <th class="py-3 pr-4 font-semibold">Feature</th>
+                <th class="py-3 px-4 font-semibold text-indigo-600 dark:text-indigo-400">RAG (Retrieval-Augmented Generation)</th>
+                <th class="py-3 pl-4 font-semibold">Fine-Tuning</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100 dark:divide-slate-800/80">
+              <tr>
+                <td class="py-3.5 pr-4 font-medium text-slate-900 dark:text-white">Best Use Case</td>
+                <td class="py-3.5 px-4 text-slate-700 dark:text-slate-300">Injecting new, private, or frequently changing facts (HR policies, textbooks, notes)</td>
+                <td class="py-3.5 pl-4 text-slate-600 dark:text-slate-400">Teaching a specific tone, output format, or specialized domain style</td>
+              </tr>
+              <tr>
+                <td class="py-3.5 pr-4 font-medium text-slate-900 dark:text-white">Data Freshness</td>
+                <td class="py-3.5 px-4 text-slate-700 dark:text-slate-300">Instant updates—simply re-index edited or newly added documents</td>
+                <td class="py-3.5 pl-4 text-slate-600 dark:text-slate-400">Requires re-running GPU training jobs whenever data changes</td>
+              </tr>
+              <tr>
+                <td class="py-3.5 pr-4 font-medium text-slate-900 dark:text-white">Hallucination Control</td>
+                <td class="py-3.5 px-4 text-slate-700 dark:text-slate-300">High—answers are grounded in retrieved excerpts with verifiable citations</td>
+                <td class="py-3.5 pl-4 text-slate-600 dark:text-slate-400">Lower—the model still generates purely from frozen parametric weights</td>
+              </tr>
+              <tr>
+                <td class="py-3.5 pr-4 font-medium text-slate-900 dark:text-white">Hardware & Cost</td>
+                <td class="py-3.5 px-4 text-slate-700 dark:text-slate-300">Low—runs smoothly on 4 GB RAM student laptops & free-tier APIs</td>
+                <td class="py-3.5 pl-4 text-slate-600 dark:text-slate-400">High—requires dedicated GPUs and large curated training datasets</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 2: EMBEDDINGS & VECTOR MATH                                   -->
+    <!-- ===================================================================== -->
+    <section id="embeddings" class="space-y-8 scroll-mt-24">
+      <div class="border-l-4 border-indigo-600 pl-4">
+        <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Topic 1 • Semantic Representation</span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-1">Embeddings & Vector Math</h2>
+        <p class="text-slate-600 dark:text-slate-400 mt-1">Converting text into numerical vectors and measuring semantic similarity with Cosine Similarity.</p>
+      </div>
+
+      <!-- Concept Cards: Lexical vs Semantic + Formula -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-4">
+          <h3 class="text-lg font-bold text-slate-900 dark:text-white">Keyword Search vs. Vector Search</h3>
+          <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+            An embedding model maps text into a multi-dimensional coordinate space (e.g., 384 or 768 numbers). Texts with similar meanings land near each other even if they share zero exact words.
+          </p>
+          <div class="space-y-3 pt-1">
+            <div class="p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/60">
+              <div class="text-xs font-bold text-rose-700 dark:text-rose-400 uppercase mb-1">Keyword Search (Lexical)</div>
+              <div class="text-sm font-mono text-slate-800 dark:text-slate-200">"Python bug" vs "Code error" → <span class="font-bold text-rose-600 dark:text-rose-400">0% Match</span></div>
+            </div>
+            <div class="p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900/60">
+              <div class="text-xs font-bold text-emerald-700 dark:text-emerald-400 uppercase mb-1">Vector Search (Semantic)</div>
+              <div class="text-sm font-mono text-slate-800 dark:text-slate-200">"Python bug" vs "Code error" → <span class="font-bold text-emerald-600 dark:text-emerald-400">High Similarity (~0.85)</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-4">
+          <h3 class="text-lg font-bold text-slate-900 dark:text-white">Cosine Similarity Scale</h3>
+          <div class="p-3.5 rounded-xl bg-slate-100 dark:bg-slate-800/80 font-mono text-xs sm:text-sm text-center text-slate-800 dark:text-slate-200">
+            CosineSimilarity(A, B) = (A · B) / (‖A‖ × ‖B‖)
+          </div>
+          <div class="grid grid-cols-2 gap-2.5 text-xs">
+            <div class="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200/70 dark:border-emerald-800/50">
+              <span class="font-mono font-bold text-emerald-700 dark:text-emerald-400 text-sm">1.0</span>
+              <p class="text-slate-600 dark:text-slate-400 mt-0.5">Identical direction (0°) — Same meaning</p>
+            </div>
+            <div class="p-3 rounded-xl bg-indigo-50 dark:bg-indigo-950/30 border border-indigo-200/70 dark:border-indigo-800/50">
+              <span class="font-mono font-bold text-indigo-700 dark:text-indigo-400 text-sm">0.7 – 0.9</span>
+              <p class="text-slate-600 dark:text-slate-400 mt-0.5">Small angle — Ideal RAG match range</p>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+              <span class="font-mono font-bold text-slate-700 dark:text-slate-300 text-sm">0.0</span>
+              <p class="text-slate-600 dark:text-slate-400 mt-0.5">Perpendicular (90°) — Unrelated topics</p>
+            </div>
+            <div class="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200/70 dark:border-rose-800/50">
+              <span class="font-mono font-bold text-rose-700 dark:text-rose-400 text-sm">-1.0</span>
+              <p class="text-slate-600 dark:text-slate-400 mt-0.5">Opposite direction (180°) — Contradiction</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- INTERACTIVE WIDGET: 3D Vector Math & Cosine Similarity Simulator -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border-2 border-indigo-500/30 dark:border-indigo-500/40 p-6 sm:p-8 shadow-md space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <span class="inline-block px-2.5 py-0.5 rounded-md bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 text-xs font-bold mb-1">Interactive Practice</span>
+            <h3 class="text-xl font-bold text-slate-900 dark:text-white">3D Toy Vector & Cosine Similarity Simulator</h3>
+            <p class="text-sm text-slate-600 dark:text-slate-400">Adjust the sliders for <strong>[Coding, Food, Travel]</strong> or load presets to watch the math update live.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="setVectorPreset('coding')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 text-slate-700 dark:text-slate-200 transition">Preset: Python vs Java</button>
+            <button onclick="setVectorPreset('unrelated')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 text-slate-700 dark:text-slate-200 transition">Preset: Python vs Biryani</button>
+            <button onclick="setVectorPreset('travel')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 text-slate-700 dark:text-slate-200 transition">Preset: Food & Travel</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <!-- Vector A Sliders -->
+          <div class="lg:col-span-4 p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-sm text-indigo-600 dark:text-indigo-400">Vector A (Query)</span>
+              <span id="vecA-display" class="font-mono text-xs text-slate-500 dark:text-slate-400">[0.95, 0.05, 0.10]</span>
+            </div>
+            <div>
+              <div class="flex justify-between text-xs mb-1"><span>Coding</span><span id="val-a0" class="font-mono font-semibold">0.95</span></div>
+              <input id="slider-a0" type="range" min="0" max="1" step="0.05" value="0.95" oninput="updateCosineSim()" class="w-full cursor-pointer" />
+            </div>
+            <div>
+              <div class="flex justify-between text-xs mb-1"><span>Food</span><span id="val-a1" class="font-mono font-semibold">0.05</span></div>
+              <input id="slider-a1" type="range" min="0" max="1" step="0.05" value="0.05" oninput="updateCosineSim()" class="w-full cursor-pointer" />
+            </div>
+            <div>
+              <div class="flex justify-between text-xs mb-1"><span>Travel</span><span id="val-a2" class="font-mono font-semibold">0.10</span></div>
+              <input id="slider-a2" type="range" min="0" max="1" step="0.05" value="0.10" oninput="updateCosineSim()" class="w-full cursor-pointer" />
+            </div>
+          </div>
+
+          <!-- Vector B Sliders -->
+          <div class="lg:col-span-4 p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-sm text-emerald-600 dark:text-emerald-400">Vector B (Document)</span>
+              <span id="vecB-display" class="font-mono text-xs text-slate-500 dark:text-slate-400">[0.90, 0.05, 0.15]</span>
+            </div>
+            <div>
+              <div class="flex justify-between text-xs mb-1"><span>Coding</span><span id="val-b0" class="font-mono font-semibold">0.90</span></div>
+              <input id="slider-b0" type="range" min="0" max="1" step="0.05" value="0.90" oninput="updateCosineSim()" class="w-full cursor-pointer" />
+            </div>
+            <div>
+              <div class="flex justify-between text-xs mb-1"><span>Food</span><span id="val-b1" class="font-mono font-semibold">0.05</span></div>
+              <input id="slider-b1" type="range" min="0" max="1" step="0.05" value="0.05" oninput="updateCosineSim()" class="w-full cursor-pointer" />
+            </div>
+            <div>
+              <div class="flex justify-between text-xs mb-1"><span>Travel</span><span id="val-b2" class="font-mono font-semibold">0.15</span></div>
+              <input id="slider-b2" type="range" min="0" max="1" step="0.05" value="0.15" oninput="updateCosineSim()" class="w-full cursor-pointer" />
+            </div>
+          </div>
+
+          <!-- Live Calculation Output -->
+          <div class="lg:col-span-4 p-5 rounded-xl bg-slate-900 text-white space-y-4">
+            <div class="flex items-center justify-between">
+              <span class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Cosine Similarity</span>
+              <span id="sim-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300">Strong Match</span>
+            </div>
+            <div id="sim-score" class="text-4xl font-extrabold font-mono text-emerald-400">0.9977</div>
+            <!-- Progress Bar -->
+            <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden">
+              <div id="sim-bar" class="h-full bg-emerald-400 transition-all duration-200" style="width: 99.77%"></div>
+            </div>
+            <div class="pt-1 border-t border-slate-800 text-xs font-mono text-slate-300 space-y-1">
+              <div class="flex justify-between"><span>Dot Product (A · B):</span><span id="sim-dot">0.8725</span></div>
+              <div class="flex justify-between"><span>Norm ‖A‖ × ‖B‖:</span><span id="sim-norms">0.8745</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP-BY-STEP HANDS-ON PRACTICE: EMBEDDINGS -->
+      <div class="space-y-4">
+        <h3 class="text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
+          <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white text-sm flex items-center justify-center font-bold">✓</span>
+          Hands-On Practice: Step-by-Step Python Lab
+        </h3>
+
+        <!-- Step 1 -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-3">
+              <span class="px-2.5 py-1 rounded-lg bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 text-xs font-bold">Step 1</span>
+              <h4 class="font-bold text-slate-900 dark:text-white">Compute Cosine Similarity from Scratch with NumPy</h4>
+            </div>
+            <button onclick="copyCode('code-emb-1')" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-indigo-600 hover:text-white text-xs font-semibold transition flex items-center gap-1.5">
+              <span>Copy Code</span>
+            </button>
+          </div>
+          <p class="text-sm text-slate-600 dark:text-slate-400">Save this as <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-mono text-xs">step1_vector_math.py</code> and run it to verify how NumPy computes dot products and vector norms.</p>
+          <pre class="bg-slate-950 text-slate-100 p-4 rounded-xl overflow-x-auto text-xs sm:text-sm font-mono leading-relaxed"><code id="code-emb-1">import numpy as np
+
+# Toy 3D vectors: [Coding, Food, Travel]
+doc_python  = np.array([0.95, 0.05, 0.10])  # "Learn Python lists and loops"
+doc_java    = np.array([0.90, 0.05, 0.15])  # "Java object-oriented programming"
+doc_biryani = np.array([0.05, 0.98, 0.20])  # "Authentic Chennai biryani recipe"
+
+def cosine_similarity(vec_a, vec_b):
+    dot_product = np.dot(vec_a, vec_b)
+    norm_a = np.linalg.norm(vec_a)
+    norm_b = np.linalg.norm(vec_b)
+    return dot_product / (norm_a * norm_b)
+
+print(f"Python vs Java:    {cosine_similarity(doc_python, doc_java):.4f}")
+print(f"Python vs Biryani: {cosine_similarity(doc_python, doc_biryani):.4f}")</code></pre>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-3">
+              <span class="px-2.5 py-1 rounded-lg bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 text-xs font-bold">Step 2</span>
+              <h4 class="font-bold text-slate-900 dark:text-white">Generate Real Text Embeddings (Local Ollama or Cloud Gemini)</h4>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="tab-ollama" onclick="switchEmbTab('ollama')" class="px-3 py-1 rounded-lg text-xs font-semibold bg-indigo-600 text-white">Local Ollama (~45MB)</button>
+              <button id="tab-gemini" onclick="switchEmbTab('gemini')" class="px-3 py-1 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">Cloud Gemini API</button>
+              <button onclick="copyActiveEmbCode()" class="px-3 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-indigo-600 hover:text-white text-xs font-semibold transition">Copy</button>
+            </div>
+          </div>
+
+          <!-- Ollama Panel -->
+          <div id="panel-ollama" class="space-y-2">
+            <p class="text-sm text-slate-600 dark:text-slate-400">First run <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-mono text-xs">ollama pull all-minilm</code> in your terminal, then run <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-mono text-xs">step2_semantic_search.py</code>:</p>
+            <pre class="bg-slate-950 text-slate-100 p-4 rounded-xl overflow-x-auto text-xs sm:text-sm font-mono leading-relaxed"><code id="code-emb-ollama">import requests
+import numpy as np
+
+def get_embedding(text, model="all-minilm"):
+    response = requests.post(
+        "http://localhost:11434/api/embeddings",
+        json={"model": model, "prompt": text}
+    )
+    return np.array(response.json()["embedding"])
+
+def cosine_similarity(a, b):
+    return np.dot(a, b) / (np.linalg.norm(a) * np.linalg.norm(b))
+
+sentences = [
+    "Reset your Linux password using the passwd command in terminal.",
+    "The placement drive starts tomorrow at 9 AM in the auditorium.",
+    "Use Pydantic BaseModel to validate JSON outputs from an LLM."
+]
+
+doc_vectors = [get_embedding(s) for s in sentences]
+
+# Notice this query shares almost ZERO exact keywords with the top match!
+query = "How do I enforce strict schema rules on AI responses?"
+query_vec = get_embedding(query)
+
+scores = [(cosine_similarity(query_vec, vec), text) for vec, text in zip(doc_vectors, sentences)]
+scores.sort(reverse=True)
+
+for score, text in scores:
+    print(f"[{score:.4f}] -> {text}")</code></pre>
+          </div>
+
+          <!-- Gemini Panel -->
+          <div id="panel-gemini" class="hidden space-y-2">
+            <p class="text-sm text-slate-600 dark:text-slate-400">Install <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-mono text-xs">pip install google-genai numpy</code> and use Google's <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-mono text-xs">text-embedding-004</code> (768 dimensions):</p>
+            <pre class="bg-slate-950 text-slate-100 p-4 rounded-xl overflow-x-auto text-xs sm:text-sm font-mono leading-relaxed"><code id="code-emb-gemini">from google import genai
+import numpy as np
+
+client = genai.Client(api_key="YOUR_GEMINI_API_KEY")
+
+def get_embedding(text):
+    result = client.models.embed_content(
+        model="text-embedding-004",
+        contents=text
+    )
+    return np.array(result.embeddings[0].values)
+
+vec1 = get_embedding("Enforce JSON schema with Pydantic")
+vec2 = get_embedding("Validate structured outputs from an LLM")
+sim = np.dot(vec1, vec2) / (np.linalg.norm(vec1) * np.linalg.norm(vec2))
+print(f"Dimensions: {len(vec1)} | Cosine Similarity: {sim:.4f}")</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 3: VECTOR DATABASES                                           -->
+    <!-- ===================================================================== -->
+    <section id="vectordb" class="space-y-8 scroll-mt-24">
+      <div class="border-l-4 border-indigo-600 pl-4">
+        <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Topic 2 • Persistent Storage & Indexing</span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-1">Vector Databases</h2>
+        <p class="text-slate-600 dark:text-slate-400 mt-1">Setting up a lightweight local vector store (ChromaDB, FAISS, or Qdrant) without Docker or heavy servers.</p>
+      </div>
+
+      <!-- Vector DB Comparison Table -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-sm">
+        <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-4">Choosing a Lightweight Local Vector Store</h3>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400">
+                <th class="py-3 pr-4 font-semibold">Vector Store</th>
+                <th class="py-3 px-4 font-semibold">Architecture</th>
+                <th class="py-3 px-4 font-semibold">Built-in Embeddings?</th>
+                <th class="py-3 px-4 font-semibold">Metadata Filtering</th>
+                <th class="py-3 pl-4 font-semibold">Best Classroom Use Case</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100 dark:divide-slate-800/80">
+              <tr class="bg-indigo-50/40 dark:bg-indigo-950/20">
+                <td class="py-3.5 pr-4 font-bold text-indigo-700 dark:text-indigo-300">ChromaDB ★</td>
+                <td class="py-3.5 px-4">Embedded SQLite + HNSW index</td>
+                <td class="py-3.5 px-4 text-emerald-600 dark:text-emerald-400 font-medium">Yes (all-MiniLM-L6-v2)</td>
+                <td class="py-3.5 px-4">Yes (<code class="text-xs font-mono">where={...}</code>)</td>
+                <td class="py-3.5 pl-4">Fastest setup for student labs; persists text + metadata to disk</td>
+              </tr>
+              <tr>
+                <td class="py-3.5 pr-4 font-bold text-slate-900 dark:text-white">FAISS (Meta)</td>
+                <td class="py-3.5 px-4">C++ binary vector index</td>
+                <td class="py-3.5 px-4 text-slate-500">No (raw NumPy arrays)</td>
+                <td class="py-3.5 px-4 text-slate-500">No (manual dict mapping)</td>
+                <td class="py-3.5 pl-4">Ultra-fast raw vector search & learning low-level indexing</td>
+              </tr>
+              <tr>
+                <td class="py-3.5 pr-4 font-bold text-slate-900 dark:text-white">Qdrant Local</td>
+                <td class="py-3.5 px-4">Embedded Rust storage</td>
+                <td class="py-3.5 px-4">Optional (FastEmbed)</td>
+                <td class="py-3.5 px-4">Rich payload filtering</td>
+                <td class="py-3.5 pl-4">Production-ready schema that scales cleanly to cloud</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- STEP-BY-STEP HANDS-ON PRACTICE: CHROMADB & FAISS -->
+      <div class="space-y-4">
+        <h3 class="text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
+          <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white text-sm flex items-center justify-center font-bold">✓</span>
+          Hands-On Practice: Persistent ChromaDB in 3 Easy Steps
+        </h3>
+
+        <!-- Step 1: Install -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-3">
+              <span class="px-2.5 py-1 rounded-lg bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 text-xs font-bold">Step 1</span>
+              <h4 class="font-bold text-slate-900 dark:text-white">Install ChromaDB</h4>
+            </div>
+            <button onclick="copyCode('code-vdb-install')" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-indigo-600 hover:text-white text-xs font-semibold transition">Copy Command</button>
+          </div>
+          <pre class="bg-slate-950 text-slate-100 p-4 rounded-xl overflow-x-auto text-xs sm:text-sm font-mono"><code id="code-vdb-install">pip install chromadb</code></pre>
+        </div>
+
+        <!-- Step 2: Index & Persist -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-3">
+              <span class="px-2.5 py-1 rounded-lg bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 text-xs font-bold">Step 2</span>
+              <h4 class="font-bold text-slate-900 dark:text-white">Index & Persist Course Notes (<code class="font-mono text-xs">index_notes.py</code>)</h4>
+            </div>
+            <button onclick="copyCode('code-vdb-index')" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-indigo-600 hover:text-white text-xs font-semibold transition">Copy Code</button>
+          </div>
+          <p class="text-sm text-slate-600 dark:text-slate-400">Using <code class="font-mono text-xs bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded">PersistentClient</code> saves vectors into a local <code class="font-mono text-xs">./rag_chroma_db</code> folder so you only index once.</p>
+          <pre class="bg-slate-950 text-slate-100 p-4 rounded-xl overflow-x-auto text-xs sm:text-sm font-mono leading-relaxed"><code id="code-vdb-index">import chromadb
+
+# 1. Create a persistent local database on disk
+client = chromadb.PersistentClient(path="./rag_chroma_db")
+
+# 2. Get or create a collection using Cosine Distance
+collection = client.get_or_create_collection(
+    name="genai_course_notes",
+    metadata={"hnsw:space": "cosine"}
+)
+
+# 3. Prepare document chunks with metadata tags
+documents = [
+    "Module 1 covers tokenization, context windows, and transformer attention.",
+    "Module 2 teaches REST API integration using Groq, OpenRouter, and Google AI Studio.",
+    "Module 3 enforces structured JSON outputs using Python Pydantic BaseModel.",
+    "Module 4 connects LLMs to private documents using Retrieval-Augmented Generation.",
+    "Final capstone projects must run under 4 GB RAM and be submitted by Friday."
+]
+
+metadatas = [
+    {"module": 1, "category": "theory"},
+    {"module": 2, "category": "practical"},
+    {"module": 3, "category": "practical"},
+    {"module": 4, "category": "practical"},
+    {"module": 0, "category": "admin"}
+]
+
+ids = ["chunk_1", "chunk_2", "chunk_3", "chunk_4", "chunk_5"]
+
+# 4. Upsert (insert or update) into ChromaDB
+collection.upsert(ids=ids, documents=documents, metadatas=metadatas)
+print(f"Successfully indexed {collection.count()} chunks into ./rag_chroma_db")</code></pre>
+        </div>
+
+        <!-- Step 3: Query & Filter -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-3">
+              <span class="px-2.5 py-1 rounded-lg bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 text-xs font-bold">Step 3</span>
+              <h4 class="font-bold text-slate-900 dark:text-white">Query & Filter from Disk (<code class="font-mono text-xs">search_notes.py</code>)</h4>
+            </div>
+            <button onclick="copyCode('code-vdb-query')" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-indigo-600 hover:text-white text-xs font-semibold transition">Copy Code</button>
+          </div>
+          <p class="text-sm text-slate-600 dark:text-slate-400">Run this in a separate script—no re-embedding needed! Notice how <code class="font-mono text-xs bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded">where={"category": "practical"}</code> filters results before ranking.</p>
+          <pre class="bg-slate-950 text-slate-100 p-4 rounded-xl overflow-x-auto text-xs sm:text-sm font-mono leading-relaxed"><code id="code-vdb-query">import chromadb
+
+client = chromadb.PersistentClient(path="./rag_chroma_db")
+collection = client.get_collection(name="genai_course_notes")
+
+# Semantic search + Metadata filter
+results = collection.query(
+    query_texts=["How do I get reliable JSON from an AI model?"],
+    n_results=2,
+    where={"category": "practical"}
+)
+
+for doc, meta, dist in zip(
+    results["documents"][0],
+    results["metadatas"][0],
+    results["distances"][0]
+):
+    similarity = 1 - dist  # Convert cosine distance to similarity
+    print(f"[Similarity: {similarity:.4f} | Module {meta['module']}] {doc}")</code></pre>
+        </div>
+
+        <!-- Optional Bonus: FAISS -->
+        <details class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm">
+          <summary class="font-bold text-slate-900 dark:text-white cursor-pointer flex items-center justify-between">
+            <span>Bonus Under-the-Hood Comparison: Raw Vector Indexing with FAISS (<code class="font-mono text-xs">pip install faiss-cpu</code>)</span>
+            <span class="text-xs text-indigo-600 dark:text-indigo-400 font-semibold">Click to expand</span>
+          </summary>
+          <div class="mt-4 space-y-3">
+            <div class="flex justify-between items-center">
+              <p class="text-sm text-slate-600 dark:text-slate-400">FAISS stores pure <code class="font-mono text-xs">float32</code> matrices without text or metadata—you map integer IDs back to text yourself.</p>
+              <button onclick="copyCode('code-faiss')" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-indigo-600 hover:text-white text-xs font-semibold transition shrink-0">Copy Code</button>
+            </div>
+            <pre class="bg-slate-950 text-slate-100 p-4 rounded-xl overflow-x-auto text-xs sm:text-sm font-mono leading-relaxed"><code id="code-faiss">import faiss
+import numpy as np
+
+dimension = 4
+vectors = np.array([
+    [0.9, 0.1, 0.0, 0.0],  # ID 0: Python
+    [0.8, 0.2, 0.0, 0.0],  # ID 1: Java
+    [0.0, 0.1, 0.9, 0.1],  # ID 2: Databases
+], dtype="float32")
+texts = ["Python lists and dicts", "Java OOP principles", "SQL and vector indexing"]
+
+# Normalize vectors so Inner Product equals Cosine Similarity
+faiss.normalize_L2(vectors)
+index = faiss.IndexFlatIP(dimension)
+index.add(vectors)
+
+query = np.array([[0.85, 0.15, 0.0, 0.0]], dtype="float32")
+faiss.normalize_L2(query)
+
+scores, indices = index.search(query, k=2)
+for score, idx in zip(scores[0], indices[0]):
+    print(f"[Score: {score:.4f}] ID {idx} -> {texts[idx]}")</code></pre>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 4: COMPLETE END-TO-END RAG PIPELINE                           -->
+    <!-- ===================================================================== -->
+    <section id="pipeline" class="space-y-8 scroll-mt-24">
+      <div class="border-l-4 border-indigo-600 pl-4">
+        <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Topic 3 • Full Integration & Grounding</span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-1">The Complete RAG Pipeline</h2>
+        <p class="text-slate-600 dark:text-slate-400 mt-1">Chunking documents → Generating embeddings → Retrieving top-k matches → Feeding context to the LLM to answer with citations.</p>
+      </div>
+
+      <!-- INTERACTIVE LIVE RAG SANDBOX -->
+      <div id="rag-sandbox" class="bg-white dark:bg-slate-900 rounded-2xl border-2 border-indigo-500/30 dark:border-indigo-500/40 p-6 sm:p-8 shadow-md space-y-6 scroll-mt-24">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <span class="inline-block px-2.5 py-0.5 rounded-md bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 text-xs font-bold mb-1">Interactive RAG Sandbox</span>
+            <h3 class="text-xl font-bold text-slate-900 dark:text-white">Test Chunking, Top-K Retrieval & Citation Grounding Live</h3>
+            <p class="text-sm text-slate-600 dark:text-slate-400">Tweak chunk size, overlap, and Top-K below to see how documents split and how the LLM cites exact chunk IDs.</p>
+          </div>
+        </div>
+
+        <!-- Controls Row -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+          <div>
+            <div class="flex justify-between text-xs font-semibold mb-1.5">
+              <span>Chunk Size (chars)</span>
+              <span id="rag-chunk-size-val" class="font-mono text-indigo-600 dark:text-indigo-400">150</span>
+            </div>
+            <input id="rag-chunk-size" type="range" min="90" max="240" step="10" value="150" oninput="runRagSandbox()" class="w-full cursor-pointer" />
+          </div>
+          <div>
+            <div class="flex justify-between text-xs font-semibold mb-1.5">
+              <span>Overlap (chars)</span>
+              <span id="rag-overlap-val" class="font-mono text-indigo-600 dark:text-indigo-400">30</span>
+            </div>
+            <input id="rag-overlap" type="range" min="0" max="60" step="10" value="30" oninput="runRagSandbox()" class="w-full cursor-pointer" />
+          </div>
+          <div>
+            <div class="flex justify-between text-xs font-semibold mb-1.5">
+              <span>Top-K Retrieved Chunks</span>
+              <span id="rag-topk-val" class="font-mono text-indigo-600 dark:text-indigo-400">2</span>
+            </div>
+            <input id="rag-topk" type="range" min="1" max="4" step="1" value="2" oninput="runRagSandbox()" class="w-full cursor-pointer" />
+          </div>
+        </div>
+
+        <!-- Question Selector -->
+        <div class="space-y-2">
+          <label class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Select a Student Query to Run Pipeline:</label>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+            <button onclick="selectRagQuery(0)" id="q-btn-0" class="text-left p-3 rounded-xl border-2 border-indigo-600 bg-indigo-50/70 dark:bg-indigo-950/40 text-xs sm:text-sm font-medium transition">
+              "What time do I need to arrive for placement drives and what should I bring?"
+            </button>
+            <button onclick="selectRagQuery(1)" id="q-btn-1" class="text-left p-3 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-indigo-400 text-xs sm:text-sm font-medium transition">
+              "What are the RAM requirements and deadline for lab submissions?"
+            </button>
+            <button onclick="selectRagQuery(2)" id="q-btn-2" class="text-left p-3 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-indigo-400 text-xs sm:text-sm font-medium transition">
+              "What is the monthly stipend for summer internships?" <span class="text-rose-500 font-semibold">(Unanswerable)</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Sandbox Output Grid: Left = Chunks & Scores | Right = Augmented Prompt & Cited LLM Output -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Left: Chunked Knowledge Base -->
+          <div class="lg:col-span-6 space-y-3">
+            <div class="flex items-center justify-between">
+              <h4 class="text-sm font-bold text-slate-900 dark:text-white">1. Chunked Knowledge Base (<span id="total-chunks-count">0</span> chunks)</h4>
+              <span class="text-xs text-emerald-600 dark:text-emerald-400 font-semibold">Highlighted = Top-K Retrieved</span>
+            </div>
+            <div id="sandbox-chunks-list" class="space-y-2.5 max-h-80 overflow-y-auto pr-1">
+              <!-- Populated dynamically by JS -->
+            </div>
+          </div>
+
+          <!-- Right: LLM Grounded Answer with Citations -->
+          <div class="lg:col-span-6 flex flex-col justify-between space-y-4">
+            <div class="p-5 rounded-2xl bg-slate-950 text-slate-100 space-y-3 border border-slate-800">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold uppercase tracking-wider text-indigo-400">2. Grounded LLM Output (temp = 0.0)</span>
+                <span class="text-[11px] px-2 py-0.5 rounded bg-slate-800 text-slate-300 font-mono">llama-3.1-8b-instant</span>
+              </div>
+              <p id="sandbox-llm-answer" class="text-sm leading-relaxed text-slate-100">
+                <!-- Populated dynamically -->
+              </p>
+            </div>
+
+            <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">3. Exact Prompt Sent to LLM</span>
+              <pre id="sandbox-prompt-preview" class="text-xs font-mono text-slate-700 dark:text-slate-300 whitespace-pre-wrap max-h-40 overflow-y-auto"></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP-BY-STEP HANDS-ON PRACTICE: FULL RAG PYTHON SCRIPT -->
+      <div class="space-y-4">
+        <h3 class="text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
+          <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white text-sm flex items-center justify-center font-bold">✓</span>
+          Hands-On Practice: Build the Complete Citation-Backed RAG App
+        </h3>
+
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h4 class="font-bold text-slate-900 dark:text-white">Full End-to-End Script (<code class="font-mono text-xs">rag_with_citations.py</code>)</h4>
+              <p class="text-sm text-slate-600 dark:text-slate-400">Install <code class="font-mono text-xs bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded">pip install chromadb openai</code> and set your free Groq, OpenRouter, or local Ollama URL.</p>
+            </div>
+            <button onclick="copyCode('code-full-rag')" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition shadow-sm">
+              Copy Complete RAG Script
+            </button>
+          </div>
+
+          <pre class="bg-slate-950 text-slate-100 p-4 rounded-xl overflow-x-auto text-xs sm:text-sm font-mono leading-relaxed"><code id="code-full-rag">import chromadb
+from openai import OpenAI
+
+# STEP 1: Load private/custom documents with source labels
+raw_docs = [
+    {
+        "source": "placement_handbook_v2.md",
+        "text": (
+            "Students must carry a printed resume, two passport-size photos, and their ID card "
+            "for all on-campus and partner placement drives. Late entries after 8:45 AM are not "
+            "permitted into the assessment hall."
+        ),
+    },
+    {
+        "source": "lab_rules_2026.txt",
+        "text": (
+            "All practical assignments must run reliably on standard 4 GB RAM student machines "
+            "without requiring paid GPU cloud instances. Submissions are due Fridays at 5:00 PM "
+            "IST via the course repository."
+        ),
+    },
+    {
+        "source": "attendance_policy.md",
+        "text": (
+            "A minimum of 80% attendance is required across theory and lab sessions to qualify for "
+            "mock interview evaluations. Medical absences require supporting documentation within "
+            "three working days."
+        ),
+    },
+]
+
+# STEP 2: Chunk documents with character window + overlap
+def chunk_text(text: str, chunk_size: int = 160, overlap: int = 30) -> list[str]:
+    if chunk_size <= overlap:
+        raise ValueError("chunk_size must be larger than overlap")
+    chunks = []
+    start = 0
+    while start < len(text):
+        end = start + chunk_size
+        chunk = text[start:end].strip()
+        if chunk:
+            chunks.append(chunk)
+        if end >= len(text):
+            break
+        start = end - overlap
+    return chunks
+
+# STEP 3: Generate embeddings & store in ChromaDB
+client = chromadb.Client()
+collection = client.get_or_create_collection(
+    name="student_rag_lab",
+    metadata={"hnsw:space": "cosine"},
+)
+
+ids, documents, metadatas = [], [], []
+for doc_idx, item in enumerate(raw_docs):
+    for chunk_idx, chunk in enumerate(chunk_text(item["text"], chunk_size=160, overlap=30)):
+        ids.append(f"d{doc_idx}_c{chunk_idx}")
+        documents.append(chunk)
+        metadatas.append({"source": item["source"], "chunk_index": chunk_idx})
+
+collection.upsert(ids=ids, documents=documents, metadatas=metadatas)
+
+# STEP 4 & 5: Retrieve Top-K matches & generate grounded answer with citations
+def answer_with_citations(question: str, top_k: int = 3) -> str:
+    results = collection.query(query_texts=[question], n_results=top_k)
+
+    retrieved_blocks = []
+    for chunk, meta, dist in zip(
+        results["documents"][0],
+        results["metadatas"][0],
+        results["distances"][0],
+    ):
+        similarity = 1 - dist
+        source_tag = f"{meta['source']}#chunk{meta['chunk_index']}"
+        retrieved_blocks.append(f"[{source_tag} | similarity={similarity:.2f}]\n{chunk}")
+
+    context_payload = "\n\n".join(retrieved_blocks)
+
+    # Works with Groq, OpenRouter, or local Ollama (http://localhost:11434/v1)
+    llm = OpenAI(base_url="https://api.groq.com/openai/v1", api_key="YOUR_API_KEY")
+
+    system_prompt = (
+        "You are a strict classroom assistant. Answer ONLY using the provided Context blocks. "
+        "Cite the exact source tag (for example, [placement_handbook_v2.md#chunk0]) after every "
+        "claim. If the Context does not contain the answer, respond only with: "
+        "'I cannot verify that from the provided documents.'"
+    )
+
+    completion = llm.chat.completions.create(
+        model="llama-3.1-8b-instant",
+        temperature=0.0,
+        messages=[
+            {"role": "system", "content": system_prompt},
+            {"role": "user", "content": f"Context:\n{context_payload}\n\nQuestion: {question}"},
+        ],
+    )
+    return completion.choices[0].message.content
+
+print(answer_with_citations("What time do I need to arrive for a placement drive, and what should I bring?"))
+print("\n---\n")
+print(answer_with_citations("What is the stipend for summer internships?"))</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 5: GUIDED PRACTICE PATH                                       -->
+    <!-- ===================================================================== -->
+    <section id="practice-path" class="space-y-6 scroll-mt-24">
+      <div class="border-l-4 border-emerald-500 pl-4">
+        <span class="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">From Concepts to Capstone</span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-1">Your RAG Practice Path</h2>
+        <p class="text-slate-600 dark:text-slate-400 mt-1">Follow these milestones in order. Each step produces something you can test in the next one—no model retraining required.</p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <a href="#embeddings" class="group rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm hover:border-indigo-400 dark:hover:border-indigo-500 transition">
+          <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">01 · Understand</span>
+          <h3 class="font-bold text-slate-900 dark:text-white mt-2">Try semantic retrieval</h3>
+          <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">Compare a paraphrased question with keyword search. Note when meaning matches even without shared words.</p>
+          <span class="inline-block mt-3 text-xs font-semibold text-indigo-600 dark:text-indigo-400 group-hover:underline">Open embeddings lab →</span>
+        </a>
+        <a href="#vectordb" class="group rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm hover:border-indigo-400 dark:hover:border-indigo-500 transition">
+          <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">02 · Store</span>
+          <h3 class="font-bold text-slate-900 dark:text-white mt-2">Build a persistent index</h3>
+          <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">Index a small set of notes with source metadata, then restart your script and retrieve from the saved store.</p>
+          <span class="inline-block mt-3 text-xs font-semibold text-indigo-600 dark:text-indigo-400 group-hover:underline">Open vector DB lab →</span>
+        </a>
+        <a href="#pipeline" class="group rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm hover:border-indigo-400 dark:hover:border-indigo-500 transition">
+          <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">03 · Ground</span>
+          <h3 class="font-bold text-slate-900 dark:text-white mt-2">Connect retrieval to an LLM</h3>
+          <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">Tune chunking and top-K, add citations, and verify that unsupported questions are declined.</p>
+          <span class="inline-block mt-3 text-xs font-semibold text-indigo-600 dark:text-indigo-400 group-hover:underline">Open pipeline lab →</span>
+        </a>
+        <a href="hands_on_project_chat_with_your_syllabus_pdf_bot.html" class="group rounded-2xl border border-emerald-200 dark:border-emerald-800 bg-emerald-50/70 dark:bg-emerald-950/20 p-5 shadow-sm hover:border-emerald-400 dark:hover:border-emerald-500 transition">
+          <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">04 · Build</span>
+          <h3 class="font-bold text-slate-900 dark:text-white mt-2">Ship the PDF Q&amp;A bot</h3>
+          <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">Apply the pipeline to a syllabus or textbook with page-level citations and a clear refusal path.</p>
+          <span class="inline-block mt-3 text-xs font-semibold text-emerald-700 dark:text-emerald-400 group-hover:underline">Go to capstone project →</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 6: STUDENT HANDS-ON LAB CHECKLIST                             -->
+    <!-- ===================================================================== -->
+    <section id="checklist" class="space-y-6 scroll-mt-24">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-sm space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Self-Paced Lab Verification</span>
+            <h2 class="text-2xl font-bold text-slate-900 dark:text-white mt-0.5">Student Hands-On Practice Checklist</h2>
+            <p class="text-sm text-slate-600 dark:text-slate-400">Tick off each milestone as you complete the exercises on your machine. Progress saves automatically.</p>
+          </div>
+          <button onclick="resetChecklist()" class="self-start sm:self-auto px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+            Reset Progress
+          </button>
+        </div>
+
+        <!-- Overall Progress Bar -->
+        <div class="space-y-1.5">
+          <div class="flex justify-between text-xs font-semibold">
+            <span class="text-slate-600 dark:text-slate-400">Completion Progress</span>
+            <span id="checklist-percent" class="text-indigo-600 dark:text-indigo-400">0% (0 of 9 tasks)</span>
+          </div>
+          <div class="w-full h-3 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+            <div id="checklist-bar" class="h-full bg-indigo-600 transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- 3 Columns of Lab Tasks -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <!-- Part 1 Tasks -->
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700/80 space-y-3">
+            <h3 class="font-bold text-sm text-indigo-600 dark:text-indigo-400">Lab 1: Embeddings & Math</h3>
+            <label class="flex items-start gap-2.5 text-sm cursor-pointer">
+              <input type="checkbox" class="lab-check mt-1 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" data-task="0" onchange="saveChecklist()" />
+              <span>Run NumPy cosine similarity script and verify Python vs. Java scores ~0.9977.</span>
+            </label>
+            <label class="flex items-start gap-2.5 text-sm cursor-pointer">
+              <input type="checkbox" class="lab-check mt-1 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" data-task="1" onchange="saveChecklist()" />
+              <span>Test a zero-keyword-overlap query (e.g. <em>"forgot login credentials"</em>) against Linux password docs.</span>
+            </label>
+            <label class="flex items-start gap-2.5 text-sm cursor-pointer">
+              <input type="checkbox" class="lab-check mt-1 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" data-task="2" onchange="saveChecklist()" />
+              <span>Add a <code class="font-mono text-xs">0.45</code> similarity threshold filter to reject irrelevant matches.</span>
+            </label>
+          </div>
+
+          <!-- Part 2 Tasks -->
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700/80 space-y-3">
+            <h3 class="font-bold text-sm text-indigo-600 dark:text-indigo-400">Lab 2: Local Vector Store</h3>
+            <label class="flex items-start gap-2.5 text-sm cursor-pointer">
+              <input type="checkbox" class="lab-check mt-1 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" data-task="3" onchange="saveChecklist()" />
+              <span>Persist 5 course notes to <code class="font-mono text-xs">./rag_chroma_db</code> using <code class="font-mono text-xs">PersistentClient</code>.</span>
+            </label>
+            <label class="flex items-start gap-2.5 text-sm cursor-pointer">
+              <input type="checkbox" class="lab-check mt-1 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" data-task="4" onchange="saveChecklist()" />
+              <span>Query the saved database from a separate script using <code class="font-mono text-xs">where={"category": "practical"}</code>.</span>
+            </label>
+            <label class="flex items-start gap-2.5 text-sm cursor-pointer">
+              <input type="checkbox" class="lab-check mt-1 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" data-task="5" onchange="saveChecklist()" />
+              <span>Update a chunk via <code class="font-mono text-xs">upsert()</code> and delete one chunk via <code class="font-mono text-xs">delete()</code>.</span>
+            </label>
+          </div>
+
+          <!-- Part 3 Tasks -->
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700/80 space-y-3">
+            <h3 class="font-bold text-sm text-indigo-600 dark:text-indigo-400">Lab 3: End-to-End RAG</h3>
+            <label class="flex items-start gap-2.5 text-sm cursor-pointer">
+              <input type="checkbox" class="lab-check mt-1 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" data-task="6" onchange="saveChecklist()" />
+              <span>Compare <code class="font-mono text-xs">overlap=0</code> vs. <code class="font-mono text-xs">overlap=30</code> to see how boundary context is preserved.</span>
+            </label>
+            <label class="flex items-start gap-2.5 text-sm cursor-pointer">
+              <input type="checkbox" class="lab-check mt-1 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" data-task="7" onchange="saveChecklist()" />
+              <span>Verify the LLM includes exact <code class="font-mono text-xs">[source#chunk]</code> citations after every claim.</span>
+            </label>
+            <label class="flex items-start gap-2.5 text-sm cursor-pointer">
+              <input type="checkbox" class="lab-check mt-1 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" data-task="8" onchange="saveChecklist()" />
+              <span>Confirm the LLM refuses unanswerable questions without hallucinating facts.</span>
+            </label>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-200 dark:border-slate-800 py-8 mt-12 text-center text-xs text-slate-500 dark:text-slate-400">
+    <p>Module 4: Retrieval-Augmented Generation (RAG) • Interactive Classroom Guide & Hands-On Lab</p>
+  </footer>
+
+  <!-- Interactive JavaScript Logic -->
+  <script>
+    // =========================================================================
+    // 1. DARK MODE TOGGLE
+    // =========================================================================
+    const themeToggleBtn = document.getElementById('theme-toggle');
+    if (localStorage.getItem('rag_theme') === 'dark' ||
+        (!localStorage.getItem('rag_theme') && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+      document.documentElement.classList.add('dark');
+    }
+
+    themeToggleBtn.addEventListener('click', () => {
+      document.documentElement.classList.toggle('dark');
+      const isDark = document.documentElement.classList.contains('dark');
+      localStorage.setItem('rag_theme', isDark ? 'dark' : 'light');
+    });
+
+    // =========================================================================
+    // 2. CLIPBOARD COPY WITH TOAST FEEDBACK (Uses document.execCommand fallback)
+    // =========================================================================
+    let toastTimeout;
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      const msgEl = document.getElementById('toast-msg');
+      msgEl.textContent = message;
+      toast.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      });
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.add('translate-y-2', 'opacity-0');
+        setTimeout(() => toast.classList.add('hidden'), 300);
+      }, 2200);
+    }
+
+    function copyCode(elementId) {
+      const codeEl = document.getElementById(elementId);
+      if (!codeEl) return;
+      const text = codeEl.innerText;
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast('Code copied to clipboard!');
+      } catch (err) {
+        showToast('Unable to copy automatically.');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    // Embedding Tab Switcher (Ollama vs Gemini)
+    let activeEmbTab = 'ollama';
+    function switchEmbTab(tab) {
+      activeEmbTab = tab;
+      const ollamaPanel = document.getElementById('panel-ollama');
+      const geminiPanel = document.getElementById('panel-gemini');
+      const ollamaBtn = document.getElementById('tab-ollama');
+      const geminiBtn = document.getElementById('tab-gemini');
+
+      if (tab === 'ollama') {
+        ollamaPanel.classList.remove('hidden');
+        geminiPanel.classList.add('hidden');
+        ollamaBtn.className = 'px-3 py-1 rounded-lg text-xs font-semibold bg-indigo-600 text-white';
+        geminiBtn.className = 'px-3 py-1 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300';
+      } else {
+        geminiPanel.classList.remove('hidden');
+        ollamaPanel.classList.add('hidden');
+        geminiBtn.className = 'px-3 py-1 rounded-lg text-xs font-semibold bg-indigo-600 text-white';
+        ollamaBtn.className = 'px-3 py-1 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300';
+      }
+    }
+
+    function copyActiveEmbCode() {
+      copyCode(activeEmbTab === 'ollama' ? 'code-emb-ollama' : 'code-emb-gemini');
+    }
+
+    // =========================================================================
+    // 3. INTERACTIVE 3D COSINE SIMILARITY SIMULATOR
+    // =========================================================================
+    function setVectorPreset(preset) {
+      const presets = {
+        coding:    { a: [0.95, 0.05, 0.10], b: [0.90, 0.05, 0.15] },
+        unrelated: { a: [0.95, 0.05, 0.10], b: [0.05, 0.98, 0.20] },
+        travel:    { a: [0.10, 0.85, 0.75], b: [0.05, 0.80, 0.85] },
+      };
+      const p = presets[preset];
+      if (!p) return;
+      for (let i = 0; i < 3; i++) {
+        document.getElementById(`slider-a${i}`).value = p.a[i];
+        document.getElementById(`slider-b${i}`).value = p.b[i];
+      }
+      updateCosineSim();
+    }
+
+    function updateCosineSim() {
+      const a = [
+        parseFloat(document.getElementById('slider-a0').value),
+        parseFloat(document.getElementById('slider-a1').value),
+        parseFloat(document.getElementById('slider-a2').value),
+      ];
+      const b = [
+        parseFloat(document.getElementById('slider-b0').value),
+        parseFloat(document.getElementById('slider-b1').value),
+        parseFloat(document.getElementById('slider-b2').value),
+      ];
+
+      for (let i = 0; i < 3; i++) {
+        document.getElementById(`val-a${i}`).textContent = a[i].toFixed(2);
+        document.getElementById(`val-b${i}`).textContent = b[i].toFixed(2);
+      }
+
+      document.getElementById('vecA-display').textContent = `[${a.map(v => v.toFixed(2)).join(', ')}]`;
+      document.getElementById('vecB-display').textContent = `[${b.map(v => v.toFixed(2)).join(', ')}]`;
+
+      const dot = a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+      const normA = Math.sqrt(a[0] ** 2 + a[1] ** 2 + a[2] ** 2);
+      const normB = Math.sqrt(b[0] ** 2 + b[1] ** 2 + b[2] ** 2);
+      const denom = normA * normB;
+      const sim = denom === 0 ? 0 : dot / denom;
+
+      document.getElementById('sim-score').textContent = sim.toFixed(4);
+      document.getElementById('sim-dot').textContent = dot.toFixed(4);
+      document.getElementById('sim-norms').textContent = denom.toFixed(4);
+      document.getElementById('sim-bar').style.width = `${Math.max(0, Math.min(100, sim * 100))}%`;
+
+      const badge = document.getElementById('sim-badge');
+      const scoreEl = document.getElementById('sim-score');
+      const barEl = document.getElementById('sim-bar');
+
+      if (sim >= 0.75) {
+        badge.textContent = 'Strong RAG Match';
+        badge.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300';
+        scoreEl.className = 'text-4xl font-extrabold font-mono text-emerald-400';
+        barEl.className = 'h-full bg-emerald-400 transition-all duration-200';
+      } else if (sim >= 0.45) {
+        badge.textContent = 'Moderate Overlap';
+        badge.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500/20 text-amber-300';
+        scoreEl.className = 'text-4xl font-extrabold font-mono text-amber-400';
+        barEl.className = 'h-full bg-amber-400 transition-all duration-200';
+      } else {
+        badge.textContent = 'Unrelated (Filter Out)';
+        badge.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-500/20 text-rose-300';
+        scoreEl.className = 'text-4xl font-extrabold font-mono text-rose-400';
+        barEl.className = 'h-full bg-rose-400 transition-all duration-200';
+      }
+    }
+
+    // =========================================================================
+    // 4. INTERACTIVE LIVE RAG PIPELINE SANDBOX
+    // =========================================================================
+    const sandboxDocs = [
+      {
+        source: 'placement_handbook_v2.md',
+        text: 'Students must carry a printed resume, two passport-size photos, and their ID card for all on-campus and partner placement drives. Late entries after 8:45 AM are not permitted into the assessment hall.'
+      },
+      {
+        source: 'lab_rules_2026.txt',
+        text: 'All practical assignments must run reliably on standard 4 GB RAM student machines without requiring paid GPU cloud instances. Submissions are due Fridays at 5:00 PM IST via the course repository.'
+      },
+      {
+        source: 'attendance_policy.md',
+        text: 'A minimum of 80% attendance is required across theory and lab sessions to qualify for mock interview evaluations. Medical absences require supporting documentation within three working days.'
+      }
+    ];
+
+    const sandboxQueries = [
+      {
+        question: 'What time do I need to arrive for placement drives and what should I bring?',
+        keywords: ['arrive', 'time', '8:45', 'placement', 'drives', 'bring', 'carry', 'resume', 'photos', 'id', 'card', 'late'],
+        unanswerable: false
+      },
+      {
+        question: 'What are the RAM requirements and deadline for lab submissions?',
+        keywords: ['ram', '4', 'gb', 'machines', 'gpu', 'deadline', 'submissions', 'due', 'fridays', '5:00', 'pm', 'repository', 'practical'],
+        unanswerable: false
+      },
+      {
+        question: 'What is the monthly stipend for summer internships?',
+        keywords: ['stipend', 'summer', 'internships', 'salary', 'monthly'],
+        unanswerable: true
+      }
+    ];
+
+    let currentQueryIdx = 0;
+
+    function chunkTextClient(text, chunkSize, overlap) {
+      const safeOverlap = Math.min(overlap, chunkSize - 10);
+      const chunks = [];
+      let start = 0;
+      while (start < text.length) {
+        const end = start + chunkSize;
+        const piece = text.slice(start, end).trim();
+        if (piece) chunks.push(piece);
+        if (end >= text.length) break;
+        start = end - safeOverlap;
+      }
+      return chunks;
+    }
+
+    function computeSemanticProxyScore(chunkText, keywords) {
+      const lower = chunkText.toLowerCase();
+      let hits = 0;
+      keywords.forEach(kw => {
+        if (lower.includes(kw)) hits++;
+      });
+      // Map keyword/semantic overlap into realistic cosine similarity range [0.18 .. 0.92]
+      if (hits === 0) return 0.18 + (chunkText.length % 9) * 0.01;
+      return Math.min(0.93, 0.52 + hits * 0.08);
+    }
+
+    function selectRagQuery(idx) {
+      currentQueryIdx = idx;
+      for (let i = 0; i < 3; i++) {
+        const btn = document.getElementById(`q-btn-${i}`);
+        if (i === idx) {
+          btn.className = 'text-left p-3 rounded-xl border-2 border-indigo-600 bg-indigo-50/70 dark:bg-indigo-950/40 text-xs sm:text-sm font-medium transition';
+        } else {
+          btn.className = 'text-left p-3 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-indigo-400 text-xs sm:text-sm font-medium transition';
+        }
+      }
+      runRagSandbox();
+    }
+
+    function runRagSandbox() {
+      const chunkSize = parseInt(document.getElementById('rag-chunk-size').value, 10);
+      const overlap = parseInt(document.getElementById('rag-overlap').value, 10);
+      const topK = parseInt(document.getElementById('rag-topk').value, 10);
+
+      document.getElementById('rag-chunk-size-val').textContent = chunkSize;
+      document.getElementById('rag-overlap-val').textContent = overlap;
+      document.getElementById('rag-topk-val').textContent = topK;
+
+      const queryObj = sandboxQueries[currentQueryIdx];
+      const allChunks = [];
+
+      sandboxDocs.forEach(doc => {
+        const pieces = chunkTextClient(doc.text, chunkSize, overlap);
+        pieces.forEach((text, cIdx) => {
+          const tag = `${doc.source}#chunk${cIdx}`;
+          const score = computeSemanticProxyScore(text, queryObj.keywords);
+          allChunks.push({ tag, text, score });
+        });
+      });
+
+      document.getElementById('total-chunks-count').textContent = allChunks.length;
+
+      // Sort copy to identify top-K tags
+      const sorted = [...allChunks].sort((a, b) => b.score - a.score);
+      const topTags = new Set(sorted.slice(0, topK).map(c => c.tag));
+      const topChunks = sorted.slice(0, topK);
+
+      // Render chunks list
+      const listEl = document.getElementById('sandbox-chunks-list');
+      listEl.innerHTML = allChunks.map(c => {
+        const isTop = topTags.has(c.tag);
+        return `
+          <div class="p-3 rounded-xl border text-xs transition ${
+            isTop
+              ? 'bg-emerald-50/90 dark:bg-emerald-950/35 border-emerald-400 dark:border-emerald-700'
+              : 'bg-slate-50 dark:bg-slate-800/40 border-slate-200 dark:border-slate-800 opacity-75'
+          }">
+            <div class="flex items-center justify-between font-mono mb-1">
+              <span class="font-bold ${isTop ? 'text-emerald-700 dark:text-emerald-300' : 'text-slate-600 dark:text-slate-400'}">[${c.tag}]</span>
+              <span class="px-2 py-0.5 rounded ${isTop ? 'bg-emerald-600 text-white font-bold' : 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300'}">
+                sim: ${c.score.toFixed(2)} ${isTop ? '★ TOP-K' : ''}
+              </span>
+            </div>
+            <p class="text-slate-700 dark:text-slate-300 leading-relaxed">${c.text}</p>
+          </div>
+        `;
+      }).join('');
+
+      // Build Prompt Preview
+      const contextStr = topChunks
+        .map(c => `[${c.tag} | similarity=${c.score.toFixed(2)}]\n${c.text}`)
+        .join('\n\n');
+
+      const promptText = `SYSTEM: Answer ONLY using the Context below. Cite [source#chunk] after every claim. If missing, say "I cannot verify that from the provided documents."\n\nCONTEXT:\n${contextStr}\n\nQUESTION: ${queryObj.question}`;
+      document.getElementById('sandbox-prompt-preview').textContent = promptText;
+
+      // Build Grounded Answer with exact citations from retrieved chunks
+      const answerEl = document.getElementById('sandbox-llm-answer');
+      if (queryObj.unanswerable) {
+        answerEl.innerHTML = `<span class="text-amber-300 font-semibold">I cannot verify that from the provided documents.</span> <span class="block text-xs text-slate-400 mt-2">(Notice: Even though Top-${topK} chunks were retrieved with low similarity ~${topChunks[0].score.toFixed(2)}, strict system instructions prevented hallucinating an internship stipend!)</span>`;
+      } else if (currentQueryIdx === 0) {
+        const c0 = topChunks.find(c => c.tag.includes('chunk0'))?.tag || topChunks[0].tag;
+        const c1 = topChunks.find(c => c.tag.includes('chunk1'))?.tag || c0;
+        answerEl.innerHTML = `For placement drives, you must bring a <strong>printed resume, two passport-size photos, and your ID card</strong> <span class="text-emerald-400 font-mono text-xs">[${c0}]</span>. You must arrive before <strong>8:45 AM</strong>, as late entries are not permitted into the assessment hall <span class="text-emerald-400 font-mono text-xs">[${c1}]</span>.`;
+      } else {
+        const c0 = topChunks.find(c => c.tag.includes('chunk0'))?.tag || topChunks[0].tag;
+        const c1 = topChunks.find(c => c.tag.includes('chunk1'))?.tag || c0;
+        answerEl.innerHTML = `All practical assignments must run smoothly on <strong>4 GB RAM student machines</strong> without paid GPU cloud instances <span class="text-emerald-400 font-mono text-xs">[${c0}]</span>, and submissions are due on <strong>Fridays at 5:00 PM IST</strong> via the course repository <span class="text-emerald-400 font-mono text-xs">[${c1}]</span>.`;
+      }
+    }
+
+    // =========================================================================
+    // 5. STUDENT CHECKLIST PERSISTENCE
+    // =========================================================================
+    function loadChecklist() {
+      const saved = JSON.parse(localStorage.getItem('rag_m4_checklist') || '[]');
+      const boxes = document.querySelectorAll('.lab-check');
+      boxes.forEach((box, idx) => {
+        box.checked = saved.includes(idx);
+      });
+      updateChecklistUI();
+    }
+
+    function saveChecklist() {
+      const boxes = document.querySelectorAll('.lab-check');
+      const checkedIndices = [];
+      boxes.forEach((box, idx) => {
+        if (box.checked) checkedIndices.push(idx);
+      });
+      localStorage.setItem('rag_m4_checklist', JSON.stringify(checkedIndices));
+      updateChecklistUI();
+    }
+
+    function resetChecklist() {
+      localStorage.removeItem('rag_m4_checklist');
+      document.querySelectorAll('.lab-check').forEach(b => (b.checked = false));
+      updateChecklistUI();
+      showToast('Lab checklist progress reset.');
+    }
+
+    function updateChecklistUI() {
+      const boxes = document.querySelectorAll('.lab-check');
+      const total = boxes.length;
+      let done = 0;
+      boxes.forEach(b => {
+        if (b.checked) done++;
+      });
+      const pct = Math.round((done / total) * 100);
+      document.getElementById('checklist-percent').textContent = `${pct}% (${done} of ${total} tasks)`;
+      document.getElementById('checklist-bar').style.width = `${pct}%`;
+      document.getElementById('nav-progress-text').textContent = `${done} / ${total}`;
+    }
+
+    // Initialize interactive components on page load
+    window.addEventListener('DOMContentLoaded', () => {
+      updateCosineSim();
+      runRagSandbox();
+      loadChecklist();
+    });
+  </script>
+</body>
+</html>
