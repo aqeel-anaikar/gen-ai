@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hands-On Project: Automated Invoice & Resume Parser</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    code, pre, textarea.mono, .font-mono { font-family: 'JetBrains Mono', monospace; }
+    .scroll-thin::-webkit-scrollbar { height: 6px; width: 6px; }
+    .scroll-thin::-webkit-scrollbar-thumb { background: #64748b; border-radius: 999px; }
+    .fade-in { animation: fadeIn 0.2s ease-out; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .pulse-extract { animation: pulseRing 0.55s ease-out; }
+    @keyframes pulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(79, 70, 229, 0.45); }
+      100% { box-shadow: 0 0 0 10px rgba(79, 70, 229, 0); }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
+
+  <!-- Sticky Header -->
+  <header class="sticky top-0 z-40 bg-white/90 dark:bg-slate-900/90 backdrop-blur border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Title -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-emerald-600 text-white flex items-center justify-center font-bold shadow-md">
+          &lt;/&gt;
+        </div>
+        <div>
+          <div class="text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Module 2 &bull; Hands-On Project</div>
+          <h1 class="text-sm sm:text-base font-extrabold leading-tight">Automated Invoice &amp; Resume Parser</h1>
+        </div>
+      </div>
+
+      <!-- Mode Switcher & Progress Badge -->
+      <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+        <div class="inline-flex bg-slate-100 dark:bg-slate-800 p-1 rounded-xl border border-slate-200 dark:border-slate-700">
+          <button id="modeBtn-invoice" onclick="switchMode('invoice')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-indigo-600 text-white shadow-sm">
+            Invoice Parser
+          </button>
+          <button id="modeBtn-resume" onclick="switchMode('resume')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">
+            Resume Parser
+          </button>
+        </div>
+
+        <div class="hidden sm:flex items-center gap-2 bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-900 px-3 py-1.5 rounded-xl">
+          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          <span id="headerBadge" class="text-xs font-bold text-emerald-700 dark:text-emerald-300">0/6 Steps</span>
+        </div>
+
+        <button onclick="toggleTheme()" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-sm transition" title="Toggle Theme">
+          <span id="themeIcon">🌙</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-slate-900 text-white dark:bg-white dark:text-slate-900 px-4 py-2.5 rounded-xl shadow-xl text-xs font-semibold border border-slate-700 dark:border-slate-200"></div>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- 1. Project Overview & 4-Step Pipeline Banner -->
+    <section class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm">
+      <div class="flex flex-wrap items-start justify-between gap-4 mb-5">
+        <div class="max-w-3xl">
+          <h2 class="text-lg sm:text-xl font-extrabold tracking-tight">From Messy Raw Text to Spreadsheet &amp; DB-Ready JSON</h2>
+          <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-1 leading-relaxed">
+            Pick a messy real-world email, Slack note, or plain-text CV below (or paste your own), configure strict schema rules, inspect the XML-delimited prompt, and run the deterministic offline parser to generate validated JSON, CSV rows, and SQL <code>INSERT</code> statements.
+          </p>
+        </div>
+        <span class="text-xs font-semibold px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-900">
+          100% Offline Interactive Lab
+        </span>
+      </div>
+
+      <!-- 4-Step Pipeline Visualizer -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 p-3.5 flex items-start gap-3">
+          <span class="w-7 h-7 shrink-0 rounded-lg bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300 text-xs font-bold flex items-center justify-center">1</span>
+          <div>
+            <div class="text-xs font-bold">Raw Messy Text / Email</div>
+            <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Unstructured notes, forwards, missing fields</div>
+          </div>
+        </div>
+        <div class="rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 p-3.5 flex items-start gap-3">
+          <span class="w-7 h-7 shrink-0 rounded-lg bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300 text-xs font-bold flex items-center justify-center">2</span>
+          <div>
+            <div class="text-xs font-bold">Delimited Prompt + Schema</div>
+            <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">XML tags + strict null/evidence rules</div>
+          </div>
+        </div>
+        <div class="rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 p-3.5 flex items-start gap-3">
+          <span class="w-7 h-7 shrink-0 rounded-lg bg-violet-100 text-violet-700 dark:bg-violet-950 dark:text-violet-300 text-xs font-bold flex items-center justify-center">3</span>
+          <div>
+            <div class="text-xs font-bold">Structured JSON Output</div>
+            <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Typed objects, validated keys, clean nulls</div>
+          </div>
+        </div>
+        <div class="rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 p-3.5 flex items-start gap-3">
+          <span class="w-7 h-7 shrink-0 rounded-lg bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300 text-xs font-bold flex items-center justify-center">4</span>
+          <div>
+            <div class="text-xs font-bold">Spreadsheet / DB Row</div>
+            <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Relational table, CSV download, SQL INSERT</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2 & 3. 3-Pane Live Extraction & Schema Contract Workbench -->
+    <section class="grid grid-cols-1 xl:grid-cols-3 gap-5">
+
+      <!-- PANE A: Messy Input & Schema Controls -->
+      <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm flex flex-col gap-4">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <span class="text-[10px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Pane A</span>
+            <h3 class="font-bold text-sm">Messy Input &amp; Controls</h3>
+          </div>
+          <span id="paneAModeTag" class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Invoice Mode</span>
+        </div>
+
+        <!-- Sample Picker -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5">Load Curated Sample:</label>
+          <div id="sampleButtons" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <!-- Editable Raw Text -->
+        <div class="flex-1 flex flex-col">
+          <label for="rawInput" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5">Editable Raw Text / Email:</label>
+          <textarea id="rawInput" rows="9" oninput="updatePromptPreview()" class="mono w-full flex-1 text-xs p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 leading-relaxed scroll-thin"></textarea>
+        </div>
+
+        <!-- Schema Contract Toggles -->
+        <div class="space-y-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+          <label class="flex items-center justify-between gap-2 text-xs cursor-pointer">
+            <span class="font-medium">Strict Nullability ("No-Guess Rule")</span>
+            <input id="toggleNoGuess" type="checkbox" checked onchange="onToggleChange()" class="w-4 h-4 accent-indigo-600 rounded" />
+          </label>
+          <label class="flex items-center justify-between gap-2 text-xs cursor-pointer">
+            <span class="font-medium">Require Evidence Quotes</span>
+            <input id="toggleEvidence" type="checkbox" checked onchange="onToggleChange()" class="w-4 h-4 accent-indigo-600 rounded" />
+          </label>
+        </div>
+
+        <button id="runExtractBtn" onclick="runExtraction()" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold shadow-md transition flex items-center justify-center gap-2">
+          <span>⚡ Run Extraction</span>
+        </button>
+      </div>
+
+      <!-- PANE B: Live Delimited Prompt Preview -->
+      <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm flex flex-col gap-3">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <span class="text-[10px] font-bold uppercase tracking-wider text-violet-600 dark:text-violet-400">Pane B</span>
+            <h3 class="font-bold text-sm">Live Prompt Preview</h3>
+          </div>
+          <button onclick="copyTextById('promptPreview', 'Prompt copied!')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+            Copy Prompt
+          </button>
+        </div>
+        <p class="text-[11px] text-slate-500 dark:text-slate-400">
+          Dynamically wrapped in XML delimiters (<code>&lt;instructions&gt;</code>, <code>&lt;schema_contract&gt;</code>, <code>&lt;raw_document&gt;</code>) to isolate untrusted input.
+        </p>
+        <pre id="promptPreview" class="flex-1 min-h-[290px] max-h-[440px] overflow-auto scroll-thin rounded-xl bg-slate-950 text-slate-100 p-3.5 text-[11px] leading-relaxed border border-slate-800"></pre>
+      </div>
+
+      <!-- PANE C: Clean Structured JSON Output + Validation -->
+      <div id="paneC" class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm flex flex-col gap-3 transition">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Pane C</span>
+            <h3 class="font-bold text-sm">Structured JSON Output</h3>
+          </div>
+          <button onclick="copyTextById('jsonOutput', 'JSON copied!')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-900 hover:opacity-90 transition">
+            Copy JSON
+          </button>
+        </div>
+
+        <!-- Validation Badge -->
+        <div id="validationStatus" class="rounded-xl px-3 py-2 text-xs font-semibold flex items-center justify-between gap-2 bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-900">
+          <span>✓ Schema Valid &bull; All required keys present</span>
+          <span id="nullCountBadge" class="text-[11px] px-2 py-0.5 rounded-full bg-white/70 dark:bg-slate-900/60">0 nulls</span>
+        </div>
+
+        <pre id="jsonOutput" class="flex-1 min-h-[270px] max-h-[400px] overflow-auto scroll-thin rounded-xl bg-slate-950 text-emerald-300 p-3.5 text-[11px] leading-relaxed border border-slate-800"></pre>
+        <div id="fieldSummaryBar" class="text-[11px] text-slate-500 dark:text-slate-400 flex flex-wrap gap-2"></div>
+      </div>
+    </section>
+
+    <!-- 4. Spreadsheet / Database Ready Export View -->
+    <section class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Relational Export</span>
+          <h3 class="font-bold text-base sm:text-lg" id="exportHeading">Spreadsheet / Database Table Preview</h3>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="downloadCSV()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm transition">
+            ⬇ Download CSV
+          </button>
+          <button onclick="copySQL()" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-indigo-600 dark:hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm transition">
+            📋 Copy SQL INSERT
+          </button>
+        </div>
+      </div>
+
+      <!-- Relational HTML Table -->
+      <div class="overflow-x-auto scroll-thin rounded-xl border border-slate-200 dark:border-slate-800">
+        <table id="exportTable" class="w-full text-left text-xs">
+          <thead id="exportTableHead" class="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 uppercase text-[11px]"></thead>
+          <tbody id="exportTableBody" class="divide-y divide-slate-200 dark:divide-slate-800"></tbody>
+        </table>
+      </div>
+
+      <!-- Live SQL Preview -->
+      <div>
+        <div class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1.5">Generated SQL INSERT Preview:</div>
+        <pre id="sqlPreview" class="overflow-x-auto scroll-thin rounded-xl bg-slate-950 text-sky-300 p-3.5 text-[11px] leading-relaxed border border-slate-800"></pre>
+      </div>
+    </section>
+
+    <!-- 5. Guided Hands-On Checklist & Python Pydantic v2 Template -->
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+      <!-- Checklist -->
+      <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <span class="text-[10px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Practice Guide</span>
+            <h3 class="font-bold text-base">Guided Hands-On Checklist</h3>
+          </div>
+          <button onclick="resetChecklist()" class="text-[11px] font-semibold text-rose-600 dark:text-rose-400 hover:underline">Reset</button>
+        </div>
+        <div id="checklistContainer" class="space-y-2.5 text-xs"></div>
+      </div>
+
+      <!-- Python Pydantic v2 Template -->
+      <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm flex flex-col gap-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="text-[10px] font-bold uppercase tracking-wider text-violet-600 dark:text-violet-400">Starter Code</span>
+            <h3 class="font-bold text-base">Python (Pydantic v2) Models</h3>
+          </div>
+          <button onclick="copyTextById('pydanticCode', 'Python Pydantic template copied!')" class="px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+            Copy Python
+          </button>
+        </div>
+        <pre id="pydanticCode" class="flex-1 overflow-auto scroll-thin max-h-[340px] rounded-xl bg-slate-950 text-slate-100 p-4 text-[11px] leading-relaxed border border-slate-800"><code>from pydantic import BaseModel, Field
+from typing import Literal
+
+class InvoiceLineItem(BaseModel):
+    item_name: str = Field(description="Canonical product/service name")
+    quantity: int = Field(ge=1, description="Number of units")
+    unit_price: float | None = Field(default=None, ge=0)
+
+class InvoiceRecord(BaseModel):
+    invoice_id: str | None = Field(default=None, description="Invoice/PO number if present")
+    vendor: str | None = Field(default=None)
+    customer_name: str | None = Field(default=None)
+    order_date: str | None = Field(default=None)
+    currency: Literal["USD", "EUR", "INR", "GBP"] | None = Field(default=None)
+    items: list[InvoiceLineItem] = Field(default_factory=list)
+    shipping_cost: float | None = Field(default=None, ge=0)
+    evidence_quote: str | None = Field(default=None)
+
+class CandidateResume(BaseModel):
+    full_name: str | None = Field(default=None)
+    email: str | None = Field(default=None)
+    location: str | None = Field(default=None)
+    years_experience: float | None = Field(default=None, ge=0)
+    primary_role: str | None = Field(default=None)
+    skills: list[str] = Field(default_factory=list)
+    education: str | None = Field(default=None)
+    evidence_quote: str | None = Field(default=None)</code></pre>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="border-t border-slate-200 dark:border-slate-800 py-5 text-center text-xs text-slate-500 dark:text-slate-400">
+    Automated Invoice &amp; Resume Parser Workbench &bull; Module 2 Hands-On Project &bull; Runs 100% locally in your browser
+  </footer>
+
+  <script>
+    // Curated messy samples for both modes
+    const SAMPLES = {
+      invoice: [
+        {
+          id: 'email',
+          label: 'Messy Email Invoice',
+          text: `From: billing@keycraft.io\nSubject: Re: Order INV-2048 confirmed!\n\nHi Priya Nair, thanks for ordering from KeyCraft!\nDate: 2026-12-12\nItems:\n- 2x Mechanical Keyboard @ $85 each\n- 1x USB-C Coiled Cable @ $25 each\nShipping to Chennai (Express): $10\nCurrency: USD\nCheers, KeyCraft Billing`
+        },
+        {
+          id: 'slack',
+          label: 'Informal Slack Order',
+          text: `[#ops-orders] hey team just bought 3x 27-inch Monitor @ 240 EUR each from DisplayHub for our Berlin office. Need it ASAP—put it under customer: Arjun Rao. forgot the invoice number, will drop later. shipping was 0.`
+        },
+        {
+          id: 'partial',
+          label: 'Partial Receipt (Missing Fields)',
+          text: `Coffee & Co. quick receipt\n1x Espresso Beans 1kg - 18\nNo customer name recorded. Paid cash. Date unclear.`
+        }
+      ],
+      resume: [
+        {
+          id: 'plain',
+          label: 'Plain-Text Resume',
+          text: `MEERA KRISHNAN\nSenior Backend Engineer | Bengaluru, India\nEmail: meera.k@devmail.io\nExperience: 6.5 years building Python APIs, PostgreSQL, Docker, FastAPI, Redis.\nEducation: B.Tech Computer Science, Anna University`
+        },
+        {
+          id: 'forwarded',
+          label: 'Forwarded Recruiter Email',
+          text: `---------- Forwarded message ---------\nFrom: talent@hireloop.com\nSubject: Candidate for Cloud Architect\n\nHi, sharing Rahul Verma (rahul.verma@cloudbox.in) based in Chennai. He has 8 years experience across AWS, Terraform, Kubernetes, Go, and CI/CD. M.S. in Software Systems.`
+        },
+        {
+          id: 'incomplete',
+          label: 'Incomplete CV Snippet',
+          text: `Looking for Frontend Developer roles. Strong with React, TypeScript, Tailwind CSS.\nEmail not listed. 2 years experience.`
+        }
+      ]
+    };
+
+    const SCHEMAS = {
+      invoice: {
+        invoice_id: "string | null",
+        vendor: "string | null",
+        customer_name: "string | null",
+        order_date: "string | null",
+        currency: "USD | EUR | INR | GBP | null",
+        items: "[{ item_name: string, quantity: int, unit_price: float | null }]",
+        shipping_cost: "float | null",
+        computed_total: "float | null (derived in code)"
+      },
+      resume: {
+        full_name: "string | null",
+        email: "string | null",
+        location: "string | null",
+        years_experience: "float | null",
+        primary_role: "string | null",
+        skills: "string[]",
+        education: "string | null"
+      }
+    };
+
+    const CHECKLIST_STEPS = [
+      { id: 'c1', text: 'Switch between "Invoice Parser" and "Resume Parser" modes and inspect how the XML schema contract changes.' },
+      { id: 'c2', text: 'Load the "Partial Receipt" sample to verify missing fields become null (never guessed).' },
+      { id: 'c3', text: 'Toggle "Require Evidence Quotes" off and on to see how grounding updates the prompt and JSON.' },
+      { id: 'c4', text: 'Edit the raw text directly (e.g., add a new quantity or skill) and click Run Extraction.' },
+      { id: 'c5', text: 'Download the flattened CSV and inspect how nested JSON items map into spreadsheet rows.' },
+      { id: 'c6', text: 'Copy the SQL INSERT statement and Pydantic v2 starter models for your own backend.' }
+    ];
+
+    let currentMode = 'invoice';
+    let currentSampleId = 'email';
+    let lastExtracted = null;
+    let checklistState = JSON.parse(localStorage.getItem('parser_lab_checklist') || '{}');
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      setTimeout(() => t.classList.add('hidden'), 2400);
+    }
+
+    function toggleTheme() {
+      document.documentElement.classList.toggle('dark');
+      document.getElementById('themeIcon').textContent = document.documentElement.classList.contains('dark') ? '☀️' : '🌙';
+    }
+
+    function switchMode(mode) {
+      currentMode = mode;
+      document.getElementById('modeBtn-invoice').className = mode === 'invoice'
+        ? 'px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-indigo-600 text-white shadow-sm'
+        : 'px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slate-600 dark:text-slate-300';
+      document.getElementById('modeBtn-resume').className = mode === 'resume'
+        ? 'px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-indigo-600 text-white shadow-sm'
+        : 'px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slate-600 dark:text-slate-300';
+      document.getElementById('paneAModeTag').textContent = mode === 'invoice' ? 'Invoice Mode' : 'Resume Mode';
+      document.getElementById('exportHeading').textContent = mode === 'invoice'
+        ? 'Spreadsheet / DB Preview — Invoice Line Items'
+        : 'Spreadsheet / DB Preview — Candidate Records';
+
+      renderSampleButtons();
+      loadSample(SAMPLES[mode][0].id);
+    }
+
+    function renderSampleButtons() {
+      const container = document.getElementById('sampleButtons');
+      container.innerHTML = SAMPLES[currentMode].map(s => {
+        const active = s.id === currentSampleId;
+        return `<button onclick="loadSample('${s.id}')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border transition ${
+          active
+            ? 'bg-indigo-50 dark:bg-indigo-950/60 border-indigo-400 dark:border-indigo-700 text-indigo-700 dark:text-indigo-300'
+            : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-slate-400'
+        }">${s.label}</button>`;
+      }).join('');
+    }
+
+    function loadSample(sampleId) {
+      currentSampleId = sampleId;
+      const sample = SAMPLES[currentMode].find(s => s.id === sampleId);
+      document.getElementById('rawInput').value = sample ? sample.text : '';
+      renderSampleButtons();
+      updatePromptPreview();
+      runExtraction(true);
+    }
+
+    function onToggleChange() {
+      updatePromptPreview();
+      runExtraction(true);
+    }
+
+    function updatePromptPreview() {
+      const raw = document.getElementById('rawInput').value.trim();
+      const noGuess = document.getElementById('toggleNoGuess').checked;
+      const needEvidence = document.getElementById('toggleEvidence').checked;
+      const schemaObj = { ...SCHEMAS[currentMode] };
+      if (needEvidence) schemaObj.evidence_quote = "string | null (exact quote from source)";
+
+      const prompt = `<instructions>
+Extract a single valid JSON object matching <schema_contract> from <raw_document>.
+${noGuess ? '- STRICT NO-GUESS RULE: Use null for any missing or unclear field. Never invent values.' : '- Best-effort inference allowed when context is strongly implied.'}
+${needEvidence ? '- Include an exact short substring from <raw_document> in evidence_quote.' : '- Do not include extra commentary or evidence quotes.'}
+- Return ONLY raw JSON with no markdown fences.
+</instructions>
+
+<schema_contract>
+${JSON.stringify(schemaObj, null, 2)}
+</schema_contract>
+
+<raw_document>
+${raw || '[Paste messy text here]'}
+</raw_document>`;
+      document.getElementById('promptPreview').textContent = prompt;
+    }
+
+    // Deterministic client-side extraction simulator
+    function parseInvoice(text, noGuess, needEvidence) {
+      const invMatch = text.match(/\b(INV-\d+|PO-\d+)\b/i);
+      const dateMatch = text.match(/\b(\d{4}-\d{2}-\d{2}|(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+\d{1,2})\b/i);
+      const currMatch = text.match(/\b(USD|EUR|INR|GBP)\b/i);
+      const shipMatch = text.match(/shipping[^0-9]*(\d+(?:\.\d{1,2})?)/i);
+      const custMatch = text.match(/(?:Hi|customer:\s*)([A-Z][a-z]+(?:\s+[A-Z][a-z]+)?)/);
+      const vendorMatch = text.match(/from\s+([A-Z][A-Za-z0-9\s&\.]+?)(?:!|\.|for|billing|\n)/i) || text.match(/^([A-Za-z\s&\.]+?)\s+quick receipt/im);
+
+      const items = [];
+      const itemRegex = /(\d+)\s*x\s*([A-Za-z0-9\s\-]+?)(?:@|-)\s*\$?(\d+(?:\.\d{1,2})?)/gi;
+      let m;
+      while ((m = itemRegex.exec(text)) !== null) {
+        items.push({
+          item_name: m[2].trim(),
+          quantity: parseInt(m[1], 10),
+          unit_price: parseFloat(m[3])
+        });
+      }
+
+      const shipping = shipMatch ? parseFloat(shipMatch[1]) : (noGuess ? null : 0);
+      let total = null;
+      if (items.length > 0) {
+        total = items.reduce((acc, it) => acc + (it.quantity * (it.unit_price || 0)), 0) + (shipping || 0);
+        total = Math.round(total * 100) / 100;
+      }
+
+      const firstLine = text.split('\n').map(l => l.trim()).find(l => l.length > 10) || '';
+      const result = {
+        invoice_id: invMatch ? invMatch[1].toUpperCase() : null,
+        vendor: vendorMatch ? vendorMatch[1].trim() : (noGuess ? null : 'Unknown Vendor'),
+        customer_name: custMatch ? custMatch[1].trim() : null,
+        order_date: dateMatch ? dateMatch[1] : null,
+        currency: currMatch ? currMatch[1].toUpperCase() : (text.includes('$') ? 'USD' : null),
+        items,
+        shipping_cost: shipping,
+        computed_total: total
+      };
+      if (needEvidence) result.evidence_quote = firstLine.slice(0, 120) || null;
+      return result;
+    }
+
+    function parseResume(text, noGuess, needEvidence) {
+      const emailMatch = text.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);
+      const yrsMatch = text.match(/(\d+(?:\.\d+)?)\s*\+?\s*years?/i);
+      const nameMatch = text.match(/^([A-Z]{2,}(?:\s+[A-Z]{2,})+)$/m) || text.match(/sharing\s+([A-Z][a-z]+\s+[A-Z][a-z]+)/);
+      const locMatch = text.match(/\b(Bengaluru|Chennai|Hyderabad|Mumbai|Delhi|Berlin|London|New York|San Francisco)(?:,\s*India)?\b/i);
+      const roleMatch = text.match(/\b(Senior Backend Engineer|Backend Engineer|Cloud Architect|Frontend Developer|Full Stack Engineer|Data Engineer)\b/i);
+      const eduMatch = text.match(/(B\.Tech[^.\n]*|M\.S\.[^.\n]*|B\.S\.[^.\n]*)/i);
+
+      const knownSkills = ['Python', 'PostgreSQL', 'Docker', 'FastAPI', 'Redis', 'AWS', 'Terraform', 'Kubernetes', 'Go', 'CI/CD', 'React', 'TypeScript', 'Tailwind CSS', 'SQL', 'Node.js'];
+      const skills = knownSkills.filter(sk => new RegExp(sk.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i').test(text));
+
+      const evLine = text.split('\n').map(l => l.trim()).find(l => l.length > 15 && !l.startsWith('---')) || '';
+      const result = {
+        full_name: nameMatch ? nameMatch[1].replace(/\b\w/g, c => c.toUpperCase()).trim() : null,
+        email: emailMatch ? emailMatch[0] : null,
+        location: locMatch ? locMatch[0] : (noGuess ? null : 'Not Specified'),
+        years_experience: yrsMatch ? parseFloat(yrsMatch[1]) : null,
+        primary_role: roleMatch ? roleMatch[1] : null,
+        skills,
+        education: eduMatch ? eduMatch[1].trim() : null
+      };
+      if (needEvidence) result.evidence_quote = evLine.slice(0, 120) || null;
+      return result;
+    }
+
+    function countNulls(obj) {
+      return Object.values(obj).filter(v => v === null).length;
+    }
+
+    function runExtraction(silent = false) {
+      const text = document.getElementById('rawInput').value;
+      const noGuess = document.getElementById('toggleNoGuess').checked;
+      const needEvidence = document.getElementById('toggleEvidence').checked;
+
+      lastExtracted = currentMode === 'invoice'
+        ? parseInvoice(text, noGuess, needEvidence)
+        : parseResume(text, noGuess, needEvidence);
+
+      const jsonStr = JSON.stringify(lastExtracted, null, 2);
+      document.getElementById('jsonOutput').textContent = jsonStr;
+
+      const nulls = countNulls(lastExtracted);
+      document.getElementById('nullCountBadge').textContent = `${nulls} null${nulls === 1 ? '' : 's'}`;
+
+      const requiredKeys = Object.keys(SCHEMAS[currentMode]);
+      const allPresent = requiredKeys.every(k => k in lastExtracted);
+      const badge = document.getElementById('validationStatus');
+      badge.className = allPresent
+        ? 'rounded-xl px-3 py-2 text-xs font-semibold flex items-center justify-between gap-2 bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-900'
+        : 'rounded-xl px-3 py-2 text-xs font-semibold flex items-center justify-between gap-2 bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-rose-300 border border-rose-200 dark:border-rose-900';
+
+      document.getElementById('fieldSummaryBar').innerHTML = `
+        <span class="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800">${Object.keys(lastExtracted).length} keys</span>
+        <span class="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800">${currentMode === 'invoice' ? lastExtracted.items.length + ' line item(s)' : lastExtracted.skills.length + ' skill(s)'}</span>
+        <span class="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800">${noGuess ? 'No-Guess ON' : 'No-Guess OFF'}</span>
+      `;
+
+      renderExportViews(lastExtracted);
+
+      if (!silent) {
+        const pane = document.getElementById('paneC');
+        pane.classList.remove('pulse-extract');
+        void pane.offsetWidth;
+        pane.classList.add('pulse-extract');
+        showToast('Extraction complete & validated!');
+      }
+    }
+
+    function getFlatRows(data) {
+      if (currentMode === 'invoice') {
+        const headers = ['invoice_id', 'vendor', 'customer_name', 'order_date', 'currency', 'item_name', 'quantity', 'unit_price', 'shipping_cost', 'computed_total'];
+        const items = data.items && data.items.length ? data.items : [{ item_name: null, quantity: null, unit_price: null }];
+        const rows = items.map(it => [
+          data.invoice_id ?? 'NULL', data.vendor ?? 'NULL', data.customer_name ?? 'NULL',
+          data.order_date ?? 'NULL', data.currency ?? 'NULL', it.item_name ?? 'NULL',
+          it.quantity ?? 'NULL', it.unit_price ?? 'NULL', data.shipping_cost ?? 'NULL', data.computed_total ?? 'NULL'
+        ]);
+        return { table: 'invoice_line_items', headers, rows };
+      } else {
+        const headers = ['full_name', 'email', 'location', 'years_experience', 'primary_role', 'skills', 'education'];
+        const rows = [[
+          data.full_name ?? 'NULL', data.email ?? 'NULL', data.location ?? 'NULL',
+          data.years_experience ?? 'NULL', data.primary_role ?? 'NULL',
+          (data.skills && data.skills.length ? data.skills.join('; ') : 'NULL'),
+          data.education ?? 'NULL'
+        ]];
+        return { table: 'candidates', headers, rows };
+      }
+    }
+
+    function renderExportViews(data) {
+      const { table, headers, rows } = getFlatRows(data);
+      document.getElementById('exportTableHead').innerHTML = `<tr>${headers.map(h => `<th class="px-3 py-2.5 whitespace-nowrap">${h}</th>`).join('')}</tr>`;
+      document.getElementById('exportTableBody').innerHTML = rows.map(r => `
+        <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+          ${r.map(val => `<td class="px-3 py-2.5 whitespace-nowrap font-mono text-[11px] ${val === 'NULL' ? 'text-slate-400 italic' : ''}">${val}</td>`).join('')}
+        </tr>
+      `).join('');
+
+      const sqlLines = rows.map(r => {
+        const formatted = r.map(v => v === 'NULL' ? 'NULL' : (typeof v === 'number' ? v : `'${String(v).replace(/'/g, "''")}'`)).join(', ');
+        return `INSERT INTO ${table} (${headers.join(', ')}) VALUES (${formatted});`;
+      }).join('\n');
+      document.getElementById('sqlPreview').textContent = sqlLines;
+    }
+
+    function downloadCSV() {
+      if (!lastExtracted) return;
+      const { table, headers, rows } = getFlatRows(lastExtracted);
+      const csv = [
+        headers.join(','),
+        ...rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(','))
+      ].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${table}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast(`Downloaded ${table}.csv`);
+    }
+
+    function copySQL() {
+      copyTextById('sqlPreview', 'SQL INSERT copied to clipboard!');
+    }
+
+    function copyTextById(id, msg) {
+      const txt = document.getElementById(id).textContent;
+      const temp = document.createElement('textarea');
+      temp.value = txt;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand('copy');
+      document.body.removeChild(temp);
+      showToast(msg);
+    }
+
+    function renderChecklist() {
+      const container = document.getElementById('checklistContainer');
+      let doneCount = 0;
+      container.innerHTML = CHECKLIST_STEPS.map(step => {
+        const checked = !!checklistState[step.id];
+        if (checked) doneCount++;
+        return `<label class="flex items-start gap-2.5 p-3 rounded-xl border cursor-pointer transition ${
+          checked
+            ? 'bg-emerald-50/70 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-900 text-emerald-900 dark:text-emerald-200'
+            : 'bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 hover:border-indigo-400'
+        }">
+          <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleCheck('${step.id}')" class="mt-0.5 w-4 h-4 accent-emerald-600 rounded shrink-0" />
+          <span class="leading-relaxed">${step.text}</span>
+        </label>`;
+      }).join('');
+      document.getElementById('headerBadge').textContent = `${doneCount}/${CHECKLIST_STEPS.length} Steps`;
+    }
+
+    function toggleCheck(id) {
+      checklistState[id] = !checklistState[id];
+      localStorage.setItem('parser_lab_checklist', JSON.stringify(checklistState));
+      renderChecklist();
+    }
+
+    function resetChecklist() {
+      checklistState = {};
+      localStorage.removeItem('parser_lab_checklist');
+      renderChecklist();
+      showToast('Checklist reset.');
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderChecklist();
+      switchMode('invoice');
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,2418 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Module 5: Tool Use (Function Calling) & AI Agents — Hands-On Guide (Ollama + Qwen 3)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    /* =========================================
+       DESIGN TOKENS (Light Default + Dark Mode)
+       ========================================= */
+    :root {
+      --bg: #f8fafc;
+      --bg-elevated: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --border: #e2e8f0;
+      --accent: #4f46e5;
+      --accent-hover: #4338ca;
+      --accent-soft: #eef2ff;
+      --accent-text: #3730a3;
+      --success: #059669;
+      --success-soft: #ecfdf5;
+      --warn: #d97706;
+      --warn-soft: #fffbeb;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --code-bg: #0f172a;
+      --code-header: #1e293b;
+      --code-text: #e2e8f0;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 6px 20px rgba(15, 23, 42, 0.07);
+      --radius: 14px;
+      --radius-sm: 10px;
+      --nav-height: 68px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --bg-elevated: #111827;
+      --bg-subtle: #1e293b;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border: #263244;
+      --accent: #6366f1;
+      --accent-hover: #818cf8;
+      --accent-soft: rgba(99, 102, 241, 0.16);
+      --accent-text: #a5b4fc;
+      --success: #34d399;
+      --success-soft: rgba(16, 185, 129, 0.14);
+      --warn: #fbbf24;
+      --warn-soft: rgba(245, 158, 11, 0.14);
+      --danger: #f87171;
+      --danger-soft: rgba(239, 68, 68, 0.14);
+      --code-bg: #020617;
+      --code-header: #0f172a;
+      --code-text: #e2e8f0;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 90px;
+    }
+
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      transition: background 0.2s ease, color 0.2s ease;
+      overflow-x: hidden;
+    }
+
+    /* =========================================
+       SCROLL PROGRESS BAR & STICKY HEADER
+       ========================================= */
+    .progress-track {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 3px;
+      background: transparent;
+      z-index: 1000;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), #06b6d4);
+      transition: width 0.12s linear;
+    }
+
+    .site-nav {
+      position: sticky;
+      top: 0;
+      z-index: 999;
+      background: color-mix(in srgb, var(--bg-elevated) 90%, transparent);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0.75rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    .brand-badge {
+      background: var(--accent);
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.22rem 0.55rem;
+      border-radius: 999px;
+      letter-spacing: 0.03em;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      flex-wrap: wrap;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      font-weight: 500;
+      padding: 0.4rem 0.68rem;
+      border-radius: 8px;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .nav-links a:hover,
+    .nav-links a.active {
+      background: var(--accent-soft);
+      color: var(--accent-text);
+    }
+
+    .theme-btn {
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text);
+      padding: 0.4rem 0.72rem;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .theme-btn:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    /* =========================================
+       LAYOUT & TYPOGRAPHY
+       ========================================= */
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 2rem 1.25rem 4rem;
+    }
+
+    .hero {
+      padding: 3rem 0 2.5rem;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 2.5rem;
+    }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      background: var(--accent-soft);
+      color: var(--accent-text);
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 0.3rem 0.75rem;
+      border-radius: 999px;
+      margin-bottom: 1rem;
+    }
+
+    .hero h1 {
+      font-size: clamp(1.9rem, 4vw, 2.85rem);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.18;
+      margin-bottom: 0.85rem;
+    }
+
+    .hero p.subtitle {
+      font-size: 1.1rem;
+      color: var(--text-muted);
+      max-width: 760px;
+      margin-bottom: 1.35rem;
+    }
+
+    .hero-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.55rem;
+    }
+
+    .pill {
+      font-size: 0.8rem;
+      font-weight: 500;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      padding: 0.3rem 0.75rem;
+      border-radius: 999px;
+      color: var(--text-muted);
+    }
+
+    section.module-section {
+      margin-bottom: 3.5rem;
+      scroll-margin-top: 84px;
+    }
+
+    .section-header {
+      margin-bottom: 1.4rem;
+    }
+
+    .section-tag {
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin-bottom: 0.35rem;
+      display: block;
+    }
+
+    .section-header h2 {
+      font-size: clamp(1.45rem, 2.6vw, 1.95rem);
+      font-weight: 750;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.4rem;
+    }
+
+    .section-header p {
+      color: var(--text-muted);
+      max-width: 760px;
+    }
+
+    /* =========================================
+       CARDS & GRIDS
+       ========================================= */
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1.1rem;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.1rem;
+    }
+
+    @media (max-width: 860px) {
+      .grid-3, .grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.35rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card h3 {
+      font-size: 1.04rem;
+      font-weight: 700;
+      margin-bottom: 0.45rem;
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .card p {
+      color: var(--text-muted);
+      font-size: 0.94rem;
+    }
+
+    .card.highlight {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .callout {
+      border-left: 4px solid var(--accent);
+      background: var(--accent-soft);
+      padding: 1rem 1.2rem;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      margin: 1.25rem 0;
+      font-size: 0.94rem;
+    }
+
+    .callout.warn {
+      border-left-color: var(--warn);
+      background: var(--warn-soft);
+    }
+
+    .callout strong {
+      color: var(--text);
+    }
+
+    /* =========================================
+       INTERACTIVE TABS & BUTTONS
+       ========================================= */
+    .tab-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.87rem;
+      font-weight: 600;
+      padding: 0.52rem 0.95rem;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      border-color: var(--accent);
+      color: var(--text);
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+      border: none;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 0.56rem 1.1rem;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background: var(--bg-elevated);
+      color: var(--text);
+      border: 1px solid var(--border);
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 600;
+      padding: 0.52rem 0.95rem;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .btn-secondary:disabled,
+    .btn-primary:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* =========================================
+       MENTAL MODEL SWITCHER
+       ========================================= */
+    .mental-panel {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1rem;
+      margin-top: 0.75rem;
+    }
+
+    @media (max-width: 820px) {
+      .mental-panel {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .mental-card {
+      border: 2px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 1.1rem;
+      background: var(--bg-elevated);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .mental-card.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .mental-detail {
+      margin-top: 1rem;
+      padding: 1.15rem 1.25rem;
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      font-size: 0.94rem;
+    }
+
+    /* =========================================
+       COMPARISON TABLE
+       ========================================= */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--bg-elevated);
+      margin-top: 1.25rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 600px;
+      font-size: 0.91rem;
+    }
+
+    th, td {
+      padding: 0.85rem 1rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      background: var(--bg-subtle);
+      font-weight: 700;
+      font-size: 0.83rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* =========================================
+       CODE BLOCKS WITH COPY BUTTON
+       ========================================= */
+    .code-block {
+      background: var(--code-bg);
+      border-radius: var(--radius);
+      overflow: hidden;
+      border: 1px solid #1e293b;
+      margin: 1.1rem 0;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .code-header {
+      background: var(--code-header);
+      padding: 0.6rem 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #334155;
+      color: #cbd5e1;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.8rem;
+    }
+
+    .copy-btn {
+      background: #334155;
+      color: #f8fafc;
+      border: none;
+      border-radius: 6px;
+      padding: 0.28rem 0.65rem;
+      font-family: "Inter", sans-serif;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .copy-btn:hover {
+      background: var(--accent);
+    }
+
+    .copy-btn.copied {
+      background: #059669;
+    }
+
+    pre {
+      margin: 0;
+      padding: 1rem 1.15rem;
+      overflow-x: auto;
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.83rem;
+      line-height: 1.6;
+      color: var(--code-text);
+      tab-size: 4;
+    }
+
+    code.inline {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.84em;
+      background: var(--bg-subtle);
+      color: var(--accent-text);
+      padding: 0.12rem 0.38rem;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+    }
+
+    /* =========================================
+       SIMULATOR & TRACE BOXES
+       ========================================= */
+    .sim-box {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.35rem;
+      margin: 1.25rem 0;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .sim-steps {
+      display: grid;
+      gap: 0.75rem;
+      margin-top: 1rem;
+    }
+
+    .sim-step {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.9rem 1rem;
+      background: var(--bg-subtle);
+      opacity: 0.4;
+      transform: translateY(4px);
+      transition: all 0.25s ease;
+    }
+
+    .sim-step.visible {
+      opacity: 1;
+      transform: translateY(0);
+      background: var(--bg-elevated);
+      border-color: var(--accent);
+    }
+
+    .sim-step-label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      margin-bottom: 0.3rem;
+    }
+
+    .sim-step pre.mini {
+      background: var(--code-bg);
+      color: var(--code-text);
+      padding: 0.65rem 0.8rem;
+      border-radius: 8px;
+      margin-top: 0.45rem;
+      font-size: 0.79rem;
+    }
+
+    /* =========================================
+       REACT PLAYER SPLIT LAYOUT
+       ========================================= */
+    .react-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 1.1rem;
+      margin-top: 1rem;
+    }
+
+    @media (max-width: 900px) {
+      .react-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .scratchpad {
+      background: var(--code-bg);
+      color: #e2e8f0;
+      border-radius: var(--radius-sm);
+      padding: 0.9rem 1rem;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.77rem;
+      max-height: 360px;
+      overflow-y: auto;
+      line-height: 1.55;
+      border: 1px solid #334155;
+    }
+
+    .msg-item {
+      padding: 0.5rem 0.65rem;
+      border-radius: 7px;
+      margin-bottom: 0.55rem;
+      border-left: 3px solid #64748b;
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .msg-item.system { border-left-color: #94a3b8; }
+    .msg-item.user { border-left-color: #38bdf8; }
+    .msg-item.assistant { border-left-color: #818cf8; }
+    .msg-item.tool { border-left-color: #34d399; }
+
+    /* =========================================
+       CHECKLIST & QUIZ
+       ========================================= */
+    .checklist-item {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.75rem 0.9rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--bg-elevated);
+      margin-bottom: 0.55rem;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .checklist-item:hover {
+      border-color: var(--accent);
+    }
+
+    .checklist-item input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .checklist-item.done span {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    .quiz-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+    }
+
+    .quiz-options {
+      display: grid;
+      gap: 0.5rem;
+      margin-top: 0.75rem;
+    }
+
+    .quiz-opt {
+      text-align: left;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text);
+      padding: 0.65rem 0.9rem;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .quiz-opt:hover {
+      border-color: var(--accent);
+    }
+
+    .quiz-opt.correct {
+      background: var(--success-soft);
+      border-color: var(--success);
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .quiz-opt.wrong {
+      background: var(--danger-soft);
+      border-color: var(--danger);
+      color: var(--text);
+    }
+
+    .quiz-feedback {
+      margin-top: 0.65rem;
+      font-size: 0.88rem;
+      padding: 0.65rem 0.85rem;
+      border-radius: 8px;
+      display: none;
+    }
+
+    .quiz-feedback.show {
+      display: block;
+    }
+
+    .quiz-feedback.correct {
+      background: var(--success-soft);
+      color: var(--text);
+      border: 1px solid var(--success);
+    }
+
+    .quiz-feedback.wrong {
+      background: var(--danger-soft);
+      color: var(--text);
+      border: 1px solid var(--danger);
+    }
+
+    .footer {
+      border-top: 1px solid var(--border);
+      padding: 2rem 1.25rem;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+    }
+
+    .badge-inline {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.15rem 0.5rem;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent-text);
+    }
+  </style>
+</head>
+<body>
+  <!-- Scroll Progress Bar -->
+  <div class="progress-track">
+    <div class="progress-fill" id="progressFill"></div>
+  </div>
+
+  <!-- Sticky Navigation Bar -->
+  <header class="site-nav">
+    <div class="nav-inner">
+      <a href="#top" class="brand">
+        <span class="brand-badge">MODULE 5</span>
+        <span>Tool Use &amp; AI Agents</span>
+      </a>
+      <nav class="nav-links" aria-label="Section navigation">
+        <a href="#overview">Overview</a>
+        <a href="#section-1">1. Function Calling</a>
+        <a href="#section-2">2. Live APIs &amp; SQL</a>
+        <a href="#section-3">3. ReAct Loop</a>
+        <a href="#section-4">4. Mini Project</a>
+        <a href="#section-5">5. Quiz &amp; Checklist</a>
+      </nav>
+      <button class="theme-btn" id="themeToggle" aria-label="Toggle dark/light mode">
+        <span id="themeIcon">🌙</span>
+        <span id="themeLabel">Dark</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="container" id="top">
+    <!-- Hero Section -->
+    <div class="hero">
+      <div class="hero-eyebrow">⚡ Hands-On Local AI Guide • Ollama + Qwen 3</div>
+      <h1>Module 5: Tool Use (Function Calling) &amp; AI Agents</h1>
+      <p class="subtitle">
+        Where bots stop just talking and start taking action in the real world — explained in easy English with practical, copy-paste Python steps for Windows, macOS, and Linux Mint.
+      </p>
+      <div class="hero-pills">
+        <span class="pill">💻 Works on Windows, macOS &amp; Linux Mint</span>
+        <span class="pill">🆓 Zero Paid API Keys</span>
+        <span class="pill">🧠 Native Qwen 3 Tool Calling</span>
+        <span class="pill">🛠️ Interactive Simulators Included</span>
+      </div>
+    </div>
+
+    <!-- =========================================
+         SECTION 0: BIG PICTURE
+         ========================================= -->
+    <section class="module-section" id="overview">
+      <div class="section-header">
+        <span class="section-tag">Section 0 • Big Picture</span>
+        <h2>Smart Explanation in Easy English</h2>
+        <p>Before writing code, understand the one simple shift that turns a text generator into an action-taking AI agent.</p>
+      </div>
+
+      <div class="grid-3">
+        <div class="card">
+          <h3>🔒 Standard Chatbot</h3>
+          <p>
+            Like a brilliant advisor <strong>locked in a room</strong> with no phone, no internet, and no hands. It can explain concepts and draft emails, but it cannot check live weather, query a database, or do verified math.
+          </p>
+        </div>
+        <div class="card highlight">
+          <h3>🧰 Tool Use (Function Calling)</h3>
+          <p>
+            <strong>Structured Intent + Execution.</strong> You give the model structured "buttons" (Python functions). The LLM outputs <em>which</em> button to press and <em>what arguments</em> to pass — your code runs it and hands the result back.
+          </p>
+        </div>
+        <div class="card">
+          <h3>🔄 AI Agent (ReAct Loop)</h3>
+          <p>
+            Wraps tool use in a <strong>while loop</strong>: <strong>Reason → Act → Observe</strong>. The model plans, calls a tool, reads the real output, and decides the next step until the goal is finished.
+          </p>
+        </div>
+      </div>
+
+      <div class="callout">
+        <strong>Smart Mental Model:</strong> An LLM <em>never</em> executes your Python code directly. Think of it like a restaurant — click each part below to see who does what!
+      </div>
+
+      <!-- Interactive Mental Model Switcher -->
+      <div class="mental-panel" role="tablist" aria-label="Function Calling Mental Model">
+        <div class="mental-card active" data-mental="menu" role="tab" tabindex="0">
+          <h3>1. 📋 The Menu</h3>
+          <p><strong>Tool Schema</strong></p>
+          <p>Function names, type hints &amp; docstrings.</p>
+        </div>
+        <div class="mental-card" data-mental="order" role="tab" tabindex="0">
+          <h3>2. 🧾 The Order</h3>
+          <p><strong>Model Decision</strong></p>
+          <p>Structured JSON tool call + arguments.</p>
+        </div>
+        <div class="mental-card" data-mental="kitchen" role="tab" tabindex="0">
+          <h3>3. 🍳 The Kitchen</h3>
+          <p><strong>Host Execution</strong></p>
+          <p>Your Python code runs &amp; returns results.</p>
+        </div>
+      </div>
+      <div class="mental-detail" id="mentalDetail">
+        <strong>📋 The Menu (Tool Schema):</strong> You hand Qwen 3 a list of Python functions (like <code class="inline">get_order_status(order_id: str)</code>). Ollama automatically reads the function name, type hints, and docstring so the model knows <em>what</em> each tool does and <em>what inputs</em> it needs.
+      </div>
+
+      <!-- Comparison Table -->
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Dimension</th>
+              <th>Basic Function Calling</th>
+              <th>AI Agents (ReAct Loop)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Control Flow</strong></td>
+              <td>Single turn or hardcoded developer steps</td>
+              <td>Dynamic loop: model decides the next step based on tool outputs</td>
+            </tr>
+            <tr>
+              <td><strong>State &amp; Memory</strong></td>
+              <td>Conversation history + app variables</td>
+              <td>Short-term <code class="inline">messages</code> scratchpad + long-term retrieval/memory</td>
+            </tr>
+            <tr>
+              <td><strong>Error Recovery</strong></td>
+              <td>Usually stops or falls back to plain text</td>
+              <td>Reads the error observation, adjusts arguments, and retries</td>
+            </tr>
+            <tr>
+              <td><strong>Risk &amp; Oversight</strong></td>
+              <td>Low-to-moderate (especially read-only tools)</td>
+              <td>Higher for writes/deletes — needs <code class="inline">MAX_STEPS</code> &amp; human approval</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- =========================================
+         SECTION 1: FUNCTION CALLING BASICS
+         ========================================= -->
+    <section class="module-section" id="section-1">
+      <div class="section-header">
+        <span class="section-tag">Section 1 • Hands-On Basics</span>
+        <h2>Function Calling Basics (Ollama + Qwen 3)</h2>
+        <p>The Python code stays <strong>100% identical</strong> across Windows, macOS, and Linux Mint. Only the virtual environment setup command changes per OS.</p>
+      </div>
+
+      <!-- Interactive OS Setup Switcher -->
+      <div class="tab-row" role="tablist" aria-label="Operating System Setup">
+        <button class="tab-btn active" data-os="win">🪟 Windows (PowerShell)</button>
+        <button class="tab-btn" data-os="unix">🍎 macOS / 🐧 Linux Mint (Terminal)</button>
+      </div>
+
+      <div class="code-block">
+        <div class="code-header">
+          <span id="osHeaderLabel">Windows PowerShell — Pull Qwen 3 &amp; Install Ollama SDK</span>
+          <button class="copy-btn" data-copy="osCode">Copy Code</button>
+        </div>
+        <pre id="osCode"># 1. Pull Qwen 3 (lightweight: qwen3:0.6b | balanced: qwen3:1.7b / qwen3:4b)
+ollama pull qwen3:0.6b
+
+# 2. Create &amp; activate a Python virtual environment
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+
+# 3. Install the official Ollama Python SDK
+pip install ollama</pre>
+      </div>
+
+      <!-- Interactive Function Calling Simulator -->
+      <div class="sim-box">
+        <h3 style="margin-bottom:0.35rem;">🎮 Interactive Function Calling Simulator</h3>
+        <p style="font-size:0.9rem; color:var(--text-muted); margin-bottom:0.9rem;">
+          Pick a user prompt and click <strong>Run Simulation</strong> to watch how Qwen 3 decides whether to call a tool or answer directly.
+        </p>
+
+        <div class="tab-row">
+          <button class="tab-btn active" data-prompt="both">Prompt 1: Order + Shipping</button>
+          <button class="tab-btn" data-prompt="single">Prompt 2: Single Order</button>
+          <button class="tab-btn" data-prompt="none">Prompt 3: No Tool Needed (2 + 2)</button>
+        </div>
+
+        <div style="display:flex; gap:0.6rem; flex-wrap:wrap; align-items:center;">
+          <button class="btn-primary" id="runSimBtn">▶ Run Simulation</button>
+          <button class="btn-secondary" id="resetSimBtn">↺ Reset</button>
+          <span id="simPromptPreview" style="font-size:0.86rem; color:var(--text-muted);"></span>
+        </div>
+
+        <div class="sim-steps" id="simSteps">
+          <!-- Populated dynamically by JS -->
+        </div>
+      </div>
+
+      <!-- Full Copyable tools_demo.py -->
+      <div class="code-block">
+        <div class="code-header">
+          <span>tools_demo.py — Basic Function Calling with Ollama + Qwen 3</span>
+          <button class="copy-btn" data-copy="codeToolsDemo">Copy Code</button>
+        </div>
+        <pre id="codeToolsDemo">import ollama
+
+MODEL = "qwen3:0.6b"  # Change to qwen3:1.7b / qwen3:4b / qwen3:8b as needed
+
+
+# 1. Define Python functions (tools)
+def get_order_status(order_id: str) -> dict:
+    """Look up the shipping status and estimated delivery of an order.
+
+    Args:
+        order_id: The order identifier, such as 'ORD-1042'.
+    """
+    orders = {
+        "ORD-1042": {"status": "Out for delivery", "eta": "Today by 6 PM"},
+        "ORD-1099": {"status": "Packed", "eta": "Tomorrow"},
+    }
+    return orders.get(order_id, {"error": f"Order {order_id} not found"})
+
+
+def calculate_shipping_estimate(weight_kg: float, express: bool = False) -> dict:
+    """Calculate shipping cost in USD based on package weight and speed.
+
+    Args:
+        weight_kg: Package weight in kilograms (must be greater than 0).
+        express: True for 1-2 day express shipping, False for standard shipping.
+    """
+    if weight_kg <= 0:
+        return {"error": "Weight must be greater than 0 kg."}
+    rate = 8.0 if express else 4.0
+    cost = round(5.0 + weight_kg * rate, 2)
+    return {"weight_kg": weight_kg, "express": express, "cost_usd": cost}
+
+
+TOOL_MAP = {
+    "get_order_status": get_order_status,
+    "calculate_shipping_estimate": calculate_shipping_estimate,
+}
+
+# 2. Ask the LLM (pass tools directly)
+messages = [
+    {
+        "role": "user",
+        "content": "Where is order ORD-1042, and how much is express shipping for a 2.5 kg box?",
+    }
+]
+
+response = ollama.chat(
+    model=MODEL,
+    messages=messages,
+    tools=[get_order_status, calculate_shipping_estimate],
+)
+
+# 3. Inspect what Qwen 3 decided
+messages.append(response.message)
+
+if response.message.tool_calls:
+    for tool in response.message.tool_calls:
+        fn_name = tool.function.name
+        fn_args = tool.function.arguments
+        print(f"Model called: {fn_name} | Args: {fn_args}")
+
+        fn = TOOL_MAP.get(fn_name)
+        if fn:
+            try:
+                result = fn(**fn_args)
+            except Exception as e:
+                result = {"error": str(e)}
+        else:
+            result = {"error": f"Unknown tool: {fn_name}"}
+
+        # 4. Feed the tool output back to the model
+        messages.append(
+            {
+                "role": "tool",
+                "name": fn_name,
+                "content": str(result),
+            }
+        )
+
+    # 5. Ask Qwen 3 to write the final answer using the tool results
+    final_response = ollama.chat(model=MODEL, messages=messages)
+    print("\nFinal Answer:\n", final_response.message.content)
+else:
+    print("Direct Answer (no tool needed):\n", response.message.content)</pre>
+      </div>
+
+      <div class="callout warn">
+        <strong>💡 Practical Tips for Qwen 3 + Ollama:</strong><br />
+        • <strong>Thinking tags (<code class="inline">&lt;think&gt;...&lt;/think&gt;</code>):</strong> Qwen 3 sometimes prints reasoning before answering. Pass <code class="inline">think=False</code> in <code class="inline">ollama.chat(...)</code> on supported versions for cleaner, faster demos.<br />
+        • <strong>Small-model tip:</strong> <code class="inline">qwen3:0.6b</code> is great for low-RAM laptops, though it can occasionally miss a second simultaneous tool call. Bump to <code class="inline">qwen3:1.7b</code> or <code class="inline">qwen3:4b</code> — or use the ReAct loop in Section 3.<br />
+        • <strong>Docstring clarity = argument accuracy:</strong> Tight docstrings with explicit examples (like <code class="inline">'ORD-1042'</code>) dramatically reduce wrong arguments.
+      </div>
+    </section>
+
+    <!-- =========================================
+         SECTION 2: LIVE APIS & SQLITE
+         ========================================= -->
+    <section class="module-section" id="section-2">
+      <div class="section-header">
+        <span class="section-tag">Section 2 • Real-Time Data (Zero API Keys)</span>
+        <h2>Connecting Live APIs &amp; SQLite Database</h2>
+        <p>Replace fake dictionaries with real internet weather (<strong>Open-Meteo</strong>) and a real local SQL database (<strong>SQLite</strong>) — zero signup or keys required.</p>
+      </div>
+
+      <div class="card" style="margin-bottom:1rem;">
+        <h3>Step 1: Install <code class="inline">requests</code></h3>
+        <p style="margin-bottom:0.6rem;">SQLite (<code class="inline">sqlite3</code>) is already built into Python, so you only need <code class="inline">requests</code> alongside <code class="inline">ollama</code>.</p>
+        <div class="code-block" style="margin:0;">
+          <div class="code-header">
+            <span>Terminal / PowerShell</span>
+            <button class="copy-btn" data-copy="codePipRequests">Copy Code</button>
+          </div>
+          <pre id="codePipRequests">pip install ollama requests</pre>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:1rem;">
+        <h3>Step 2: Create a Real SQL Database (<code class="inline">setup_db.py</code>)</h3>
+        <p>Run this once to generate <code class="inline">store.db</code> with sample product prices and stock counts.</p>
+        <div class="code-block">
+          <div class="code-header">
+            <span>setup_db.py</span>
+            <button class="copy-btn" data-copy="codeSetupDb">Copy Code</button>
+          </div>
+          <pre id="codeSetupDb">import sqlite3
+
+conn = sqlite3.connect("store.db")
+cur = conn.cursor()
+
+cur.execute("""
+    CREATE TABLE IF NOT EXISTS products (
+        id INTEGER PRIMARY KEY,
+        name TEXT UNIQUE,
+        price_inr REAL,
+        stock INTEGER
+    )
+""")
+
+sample_products = [
+    ("Mechanical Keyboard", 3499.0, 12),
+    ("Wireless Mouse", 1299.0, 0),
+    ("USB-C Hub", 1899.0, 7),
+]
+
+cur.executemany(
+    "INSERT OR IGNORE INTO products (name, price_inr, stock) VALUES (?, ?, ?)",
+    sample_products,
+)
+
+conn.commit()
+conn.close()
+print("store.db created successfully!")</pre>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:1.25rem;">
+        <h3>Step 3: Connect Both Live Tools to Qwen 3 (<code class="inline">live_tools_demo.py</code>)</h3>
+        <p>This gives Qwen 3 real-time HTTP weather access and safe parameterized SQLite queries.</p>
+        <div class="code-block">
+          <div class="code-header">
+            <span>live_tools_demo.py</span>
+            <button class="copy-btn" data-copy="codeLiveTools">Copy Code</button>
+          </div>
+          <pre id="codeLiveTools">import sqlite3
+import requests
+import ollama
+
+MODEL = "qwen3:0.6b"  # Or qwen3:1.7b / qwen3:4b for even better accuracy
+
+
+# Tool 1: Live Weather API (Open-Meteo — no API key needed)
+def get_live_weather(city: str) -> dict:
+    """Get the current live temperature and wind speed for any city.
+
+    Args:
+        city: Name of the city, e.g., 'Chennai', 'London', or 'Tokyo'.
+    """
+    try:
+        geo_url = f"https://geocoding-api.open-meteo.com/v1/search?name={city}&count=1"
+        geo_res = requests.get(geo_url, timeout=10).json()
+
+        if "results" not in geo_res:
+            return {"error": f"City '{city}' not found."}
+
+        lat = geo_res["results"][0]["latitude"]
+        lon = geo_res["results"][0]["longitude"]
+        resolved_name = geo_res["results"][0]["name"]
+
+        weather_url = (
+            f"https://api.open-meteo.com/v1/forecast"
+            f"?latitude={lat}&longitude={lon}&current_weather=true"
+        )
+        w_res = requests.get(weather_url, timeout=10).json()
+        current = w_res["current_weather"]
+
+        return {
+            "city": resolved_name,
+            "temperature_c": current["temperature"],
+            "windspeed_kmh": current["windspeed"],
+        }
+    except Exception as e:
+        return {"error": f"Weather API error: {e}"}
+
+
+# Tool 2: Live SQLite Database Query
+def check_product_inventory(product_name: str) -> dict:
+    """Search the SQLite store database for a product's price and stock count.
+
+    Args:
+        product_name: Full or partial product name, e.g., 'Keyboard' or 'Mouse'.
+    """
+    try:
+        conn = sqlite3.connect("store.db")
+        cur = conn.cursor()
+        # Use parameterized queries (?) to prevent SQL injection
+        cur.execute(
+            "SELECT name, price_inr, stock FROM products WHERE name LIKE ?",
+            (f"%{product_name}%",),
+        )
+        rows = cur.fetchall()
+        conn.close()
+
+        if not rows:
+            return {"error": f"No product found matching '{product_name}'."}
+
+        return {
+            "matches": [
+                {"name": r[0], "price_inr": r[1], "stock": r[2]} for r in rows
+            ]
+        }
+    except Exception as e:
+        return {"error": f"Database error: {e}"}
+
+
+TOOL_MAP = {
+    "get_live_weather": get_live_weather,
+    "check_product_inventory": check_product_inventory,
+}
+
+
+def ask_agent(prompt: str):
+    messages = [{"role": "user", "content": prompt}]
+
+    response = ollama.chat(
+        model=MODEL,
+        messages=messages,
+        tools=[get_live_weather, check_product_inventory],
+    )
+    messages.append(response.message)
+
+    if response.message.tool_calls:
+        for tool in response.message.tool_calls:
+            fn_name = tool.function.name
+            fn_args = tool.function.arguments
+            print(f"[TOOL CALL] {fn_name}({fn_args})")
+
+            fn = TOOL_MAP.get(fn_name)
+            result = fn(**fn_args) if fn else {"error": f"Unknown tool: {fn_name}"}
+            print(f"[TOOL RESULT] {result}\n")
+
+            messages.append(
+                {"role": "tool", "name": fn_name, "content": str(result)}
+            )
+
+        final_response = ollama.chat(model=MODEL, messages=messages)
+        print("Answer:\n", final_response.message.content)
+    else:
+        print("Answer (no tool needed):\n", response.message.content)
+
+
+print("--- Test 1: Live Weather ---")
+ask_agent("What is the current weather in Chennai right now?")
+
+print("\n--- Test 2: Live SQL Database ---")
+ask_agent("Do we have the Wireless Mouse in stock, and what is its price?")</pre>
+        </div>
+      </div>
+
+      <!-- Interactive Live Tool Flow Visualizer -->
+      <div class="sim-box">
+        <h3 style="margin-bottom:0.35rem;">🔍 Interactive Live Tool Flow Visualizer</h3>
+        <p style="font-size:0.9rem; color:var(--text-muted); margin-bottom:0.9rem;">
+          Switch between both live tests to see what your terminal prints under the hood.
+        </p>
+        <div class="tab-row">
+          <button class="tab-btn active" data-live="weather">🌤️ Test 1: Live Weather (Chennai)</button>
+          <button class="tab-btn" data-live="sql">🗄️ Test 2: Live SQL (Wireless Mouse)</button>
+        </div>
+        <div id="liveVisualizerOutput"></div>
+      </div>
+
+      <!-- 3 Safety Rules -->
+      <div class="grid-3" style="margin-top:1.25rem;">
+        <div class="card">
+          <h3>🛡️ 1. Parameterized SQL Only</h3>
+          <p>Never let the LLM write raw SQL directly. Always use <code class="inline">WHERE name LIKE ?</code> so the model only passes safe values — never <code class="inline">DROP TABLE</code>.</p>
+        </div>
+        <div class="card">
+          <h3>⏱️ 2. Always Set <code class="inline">timeout=10</code></h3>
+          <p>Every external <code class="inline">requests.get()</code> call should have a timeout so a slow or offline API never freezes your entire app.</p>
+        </div>
+        <div class="card">
+          <h3>🔌 3. Swap APIs Easily</h3>
+          <p>Want live web search or stock prices? Keep the same function wrapper pattern and swap in DuckDuckGo, Tavily, or <code class="inline">yfinance</code>.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================
+         SECTION 3: REACT AGENT LOOP
+         ========================================= -->
+    <section class="module-section" id="section-3">
+      <div class="section-header">
+        <span class="section-tag">Section 3 • Autonomous Multi-Step Flow</span>
+        <h2>Agentic Loops (ReAct Pattern)</h2>
+        <p><strong>Reason → Act → Observe → Repeat.</strong> Wrap <code class="inline">ollama.chat()</code> inside a bounded <code class="inline">while/for</code> loop so Qwen 3 can chain multiple tools until the goal is met.</p>
+      </div>
+
+      <!-- Interactive ReAct Loop Step-Through Player -->
+      <div class="sim-box">
+        <h3 style="margin-bottom:0.35rem;">🎬 Interactive ReAct Loop Step-Through Player</h3>
+        <p style="font-size:0.9rem; color:var(--text-muted); margin-bottom:0.85rem;">
+          <strong>Goal:</strong> "Check the price and stock of the Mechanical Keyboard and USB-C Hub, calculate their total with a 10% discount, and tell me the current weather in Chennai."
+        </p>
+
+        <div style="display:flex; gap:0.55rem; flex-wrap:wrap; align-items:center; margin-bottom:0.9rem;">
+          <button class="btn-secondary" id="reactPrev">← Previous Step</button>
+          <button class="btn-primary" id="reactNext">Next Step →</button>
+          <button class="btn-secondary" id="reactPlay">▶ Auto-Play</button>
+          <button class="btn-secondary" id="reactReset">↺ Reset</button>
+          <span class="badge-inline" id="reactStepBadge">Step 0 of 4</span>
+        </div>
+
+        <div class="react-grid">
+          <div class="card" style="box-shadow:none; background:var(--bg-subtle);" id="reactStageCard">
+            <!-- Current step explanation -->
+          </div>
+          <div>
+            <div style="font-size:0.78rem; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--text-muted); margin-bottom:0.4rem;">
+              Live <code class="inline">messages</code> Scratchpad
+            </div>
+            <div class="scratchpad" id="reactScratchpad"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Full Copyable react_agent.py -->
+      <div class="code-block">
+        <div class="code-header">
+          <span>react_agent.py — Multi-Step ReAct Agent with MAX_STEPS Guardrail</span>
+          <button class="copy-btn" data-copy="codeReactAgent">Copy Code</button>
+        </div>
+        <pre id="codeReactAgent">import sqlite3
+import requests
+import ollama
+
+MODEL = "qwen3:0.6b"  # Bump to qwen3:1.7b / qwen3:4b for stronger multi-step reasoning
+MAX_STEPS = 5         # Guardrail: prevents infinite loops!
+
+
+# Tool 1: Live Weather API (Open-Meteo)
+def get_live_weather(city: str) -> dict:
+    """Get the current live temperature (Celsius) and wind speed for a city.
+
+    Args:
+        city: Name of the city, e.g., 'Chennai' or 'Bengaluru'.
+    """
+    try:
+        geo_url = f"https://geocoding-api.open-meteo.com/v1/search?name={city}&count=1"
+        geo_res = requests.get(geo_url, timeout=10).json()
+        if "results" not in geo_res:
+            return {"error": f"City '{city}' not found."}
+
+        lat = geo_res["results"][0]["latitude"]
+        lon = geo_res["results"][0]["longitude"]
+        resolved_name = geo_res["results"][0]["name"]
+
+        w_url = (
+            f"https://api.open-meteo.com/v1/forecast"
+            f"?latitude={lat}&longitude={lon}&current_weather=true"
+        )
+        current = requests.get(w_url, timeout=10).json()["current_weather"]
+        return {
+            "city": resolved_name,
+            "temperature_c": current["temperature"],
+            "windspeed_kmh": current["windspeed"],
+        }
+    except Exception as e:
+        return {"error": f"Weather API error: {e}"}
+
+
+# Tool 2: Local SQLite Store Inventory
+def check_product_inventory(product_name: str) -> dict:
+    """Look up a product's price in INR and stock count in the SQLite database.
+
+    Args:
+        product_name: Full or partial product name, e.g., 'Keyboard' or 'Hub'.
+    """
+    try:
+        conn = sqlite3.connect("store.db")
+        cur = conn.cursor()
+        cur.execute(
+            "SELECT name, price_inr, stock FROM products WHERE name LIKE ?",
+            (f"%{product_name}%",),
+        )
+        rows = cur.fetchall()
+        conn.close()
+
+        if not rows:
+            return {"error": f"No product found matching '{product_name}'."}
+
+        return {
+            "matches": [
+                {"name": r[0], "price_inr": r[1], "stock": r[2]} for r in rows
+            ]
+        }
+    except Exception as e:
+        return {"error": f"Database error: {e}"}
+
+
+# Tool 3: Safe Math Helper (prevents LLM arithmetic mistakes)
+def calculate_total(prices: list[float], discount_percent: float = 0.0) -> dict:
+    """Calculate the total cost of items after an optional percentage discount.
+
+    Args:
+        prices: List of item prices, e.g., [3499.0, 1899.0].
+        discount_percent: Discount percentage between 0 and 100.
+    """
+    subtotal = sum(prices)
+    discount_amount = subtotal * (discount_percent / 100.0)
+    final_total = round(subtotal - discount_amount, 2)
+    return {
+        "subtotal": round(subtotal, 2),
+        "discount_percent": discount_percent,
+        "final_total": final_total,
+    }
+
+
+TOOL_MAP = {
+    "get_live_weather": get_live_weather,
+    "check_product_inventory": check_product_inventory,
+    "calculate_total": calculate_total,
+}
+TOOLS = list(TOOL_MAP.values())
+
+
+def run_react_agent(goal: str) -> str:
+    messages = [
+        {
+            "role": "system",
+            "content": (
+                "You are a helpful AI agent. Use the provided tools step by step "
+                "to gather all facts needed to answer the user's goal. "
+                "Only write the final answer once you have observed all required tool results."
+            ),
+        },
+        {"role": "user", "content": goal},
+    ]
+
+    print(f"🎯 GOAL: {goal}\n")
+
+    for step in range(1, MAX_STEPS + 1):
+        print(f"--- Step {step}/{MAX_STEPS} ---")
+
+        # 1. REASON & DECIDE
+        response = ollama.chat(model=MODEL, messages=messages, tools=TOOLS)
+        assistant_msg = response.message
+        messages.append(assistant_msg)
+
+        # 2. CHECK IF DONE
+        if not assistant_msg.tool_calls:
+            print("✅ GOAL MET — Final Answer Ready!\n")
+            return assistant_msg.content
+
+        # 3. ACT & OBSERVE
+        for tool_call in assistant_msg.tool_calls:
+            fn_name = tool_call.function.name
+            fn_args = tool_call.function.arguments
+            print(f"  [ACT]     {fn_name}({fn_args})")
+
+            fn = TOOL_MAP.get(fn_name)
+            if not fn:
+                observation = {"error": f"Unknown tool: {fn_name}"}
+            else:
+                try:
+                    observation = fn(**fn_args)
+                except Exception as e:
+                    observation = {"error": f"Tool failed: {e}"}
+
+            print(f"  [OBSERVE] {observation}")
+
+            messages.append(
+                {
+                    "role": "tool",
+                    "name": fn_name,
+                    "content": str(observation),
+                }
+            )
+
+    return "⚠️ Stopped: Reached MAX_STEPS before completing the goal."
+
+
+goal = (
+    "Check the price and stock of the Mechanical Keyboard and USB-C Hub, "
+    "calculate their total with a 10% discount, and tell me the current weather in Chennai."
+)
+final_answer = run_react_agent(goal)
+print(final_answer)</pre>
+      </div>
+
+      <!-- 3 Production Guardrails -->
+      <div class="grid-3" style="margin-top:1.25rem;">
+        <div class="card">
+          <h3>🛑 1. <code class="inline">MAX_STEPS = 5</code></h3>
+          <p>Hard step limit stops runaway loops if a small model gets stuck retrying a failing tool call.</p>
+        </div>
+        <div class="card">
+          <h3>🔁 2. Errors Become Observations</h3>
+          <p>Returning <code class="inline">{"error": "..."}</code> into <code class="inline">messages</code> lets the agent self-correct instead of crashing your script.</p>
+        </div>
+        <div class="card">
+          <h3>📝 3. Stateless Tools, Stateful <code class="inline">messages</code></h3>
+          <p>Your Python functions stay clean and independent; the <code class="inline">messages</code> list acts as the agent's short-term scratchpad.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================
+         SECTION 4: MINI PROJECT CHALLENGE
+         ========================================= -->
+    <section class="module-section" id="section-4">
+      <div class="section-header">
+        <span class="section-tag">Section 4 • Capstone Hands-On Challenge</span>
+        <h2>Mini Project: Smart Campus / Delivery Dispatch Assistant</h2>
+        <p>
+          Put everything together in one realistic operational assistant that combines <strong>Qwen 3 function calling</strong>, <strong>live Open-Meteo weather</strong>, a local <strong>SQLite <code class="inline">logistics.db</code></strong> database, and a bounded <strong>ReAct loop (<code class="inline">MAX_STEPS = 6</code>)</strong>.
+        </p>
+      </div>
+
+      <div class="grid-3" style="margin-bottom:1.25rem;">
+        <div class="card highlight">
+          <h3>🎯 1. Project Goal</h3>
+          <p>
+            Check live wind speed and temperature via <strong>Open-Meteo</strong>, query available riders and wind limits from <strong>SQLite</strong>, and advise whether delivery dispatch is safe.
+          </p>
+        </div>
+        <div class="card">
+          <h3>🗄️ 2. Real + Local Data</h3>
+          <p>
+            Uses real-time geocoding &amp; current weather alongside a local <code class="inline">routes</code> table in <code class="inline">logistics.db</code> — zero paid API keys required.
+          </p>
+        </div>
+        <div class="card">
+          <h3>🛡️ 3. Resilient ReAct Loop</h3>
+          <p>
+            Runs up to <code class="inline">MAX_STEPS = 6</code> with clean error dictionaries so missing routes or API hiccups become observations instead of crashes.
+          </p>
+        </div>
+      </div>
+
+      <!-- Step 1: setup_logistics.py -->
+      <div class="card" style="margin-bottom:1rem;">
+        <h3>Step 1: Create the Logistics Database (<code class="inline">setup_logistics.py</code>)</h3>
+        <p>Run this script once to create <code class="inline">logistics.db</code> with courier counts and safe wind limits for Chennai, Bengaluru, and Coimbatore.</p>
+        <div class="code-block">
+          <div class="code-header">
+            <span>setup_logistics.py</span>
+            <button class="copy-btn" data-copy="codeSetupLogistics">Copy Code</button>
+          </div>
+          <pre id="codeSetupLogistics">import sqlite3
+
+conn = sqlite3.connect("logistics.db")
+cur = conn.cursor()
+
+cur.execute("""
+    CREATE TABLE IF NOT EXISTS routes (
+        id INTEGER PRIMARY KEY,
+        city TEXT UNIQUE,
+        available_riders INTEGER,
+        max_safe_wind_kmh REAL
+    )
+""")
+
+rows = [
+    ("Chennai", 6, 35.0),
+    ("Bengaluru", 4, 40.0),
+    ("Coimbatore", 3, 35.0),
+]
+
+cur.executemany(
+    "INSERT OR IGNORE INTO routes (city, available_riders, max_safe_wind_kmh) VALUES (?, ?, ?)",
+    rows,
+)
+
+conn.commit()
+conn.close()
+print("logistics.db ready!")</pre>
+        </div>
+      </div>
+
+      <!-- Step 2: dispatch_agent.py -->
+      <div class="card" style="margin-bottom:1.25rem;">
+        <h3>Step 2: Build the ReAct Dispatch Agent (<code class="inline">dispatch_agent.py</code>)</h3>
+        <p>
+          Connects <code class="inline">get_city_weather</code> and <code class="inline">get_route_capacity</code> to <code class="inline">ollama.chat(...)</code> using Qwen 3 (<code class="inline">qwen3:0.6b</code> or <code class="inline">qwen3:1.7b</code>) inside a <code class="inline">MAX_STEPS = 6</code> loop.
+        </p>
+        <div class="code-block">
+          <div class="code-header">
+            <span>dispatch_agent.py — Smart Dispatch ReAct Agent</span>
+            <button class="copy-btn" data-copy="codeDispatchAgent">Copy Code</button>
+          </div>
+          <pre id="codeDispatchAgent">import sqlite3
+import requests
+from ollama import chat
+
+MODEL = "qwen3:0.6b"  # Or qwen3:1.7b / qwen3:4b for stronger multi-step chaining
+MAX_STEPS = 6
+
+
+def get_city_weather(city: str) -> dict:
+    """Fetch current temperature (C) and wind speed (km/h) for a city using Open-Meteo.
+
+    Args:
+        city: City name such as 'Chennai', 'Bengaluru', or 'Coimbatore'.
+    """
+    try:
+        geo = requests.get(
+            f"https://geocoding-api.open-meteo.com/v1/search?name={city}&count=1",
+            timeout=10,
+        ).json()
+        if not geo.get("results"):
+            return {"error": f"City '{city}' not found in geocoding API."}
+
+        place = geo["results"][0]
+        weather = requests.get(
+            "https://api.open-meteo.com/v1/forecast"
+            f"?latitude={place['latitude']}&longitude={place['longitude']}"
+            "&current=temperature_2m,wind_speed_10m",
+            timeout=10,
+        ).json()
+
+        current = weather.get("current", {})
+        return {
+            "city": place["name"],
+            "temperature_c": current.get("temperature_2m"),
+            "wind_speed_kmh": current.get("wind_speed_10m"),
+        }
+    except Exception as exc:
+        return {"error": f"Weather lookup failed: {exc}"}
+
+
+def get_route_capacity(city: str) -> dict:
+    """Check available delivery riders and max safe wind speed for a city in SQLite.
+
+    Args:
+        city: City name matching the routes table, e.g., 'Chennai'.
+    """
+    try:
+        conn = sqlite3.connect("logistics.db")
+        cur = conn.cursor()
+        cur.execute(
+            "SELECT city, available_riders, max_safe_wind_kmh FROM routes WHERE LOWER(city) = LOWER(?)",
+            (city,),
+        )
+        row = cur.fetchone()
+        conn.close()
+
+        if not row:
+            return {"error": f"No route configured in SQLite for '{city}'."}
+
+        return {
+            "city": row[0],
+            "available_riders": row[1],
+            "max_safe_wind_kmh": row[2],
+        }
+    except Exception as exc:
+        return {"error": f"SQLite query failed: {exc}"}
+
+
+TOOLS = {
+    "get_city_weather": get_city_weather,
+    "get_route_capacity": get_route_capacity,
+}
+
+
+def run_agent(goal: str) -> str:
+    messages = [
+        {
+            "role": "system",
+            "content": (
+                "You are a dispatch agent. Use tools to check live weather and SQLite "
+                "route capacity before recommending whether deliveries are safe to run. "
+                "If a tool returns an error, report it clearly and suggest valid alternatives."
+            ),
+        },
+        {"role": "user", "content": goal},
+    ]
+
+    for step in range(1, MAX_STEPS + 1):
+        print(f"\n[Step {step}/{MAX_STEPS}] Thinking...")
+        response = chat(
+            model=MODEL,
+            messages=messages,
+            tools=list(TOOLS.values()),
+            think=False,  # Set True if you want to inspect model reasoning tokens
+        )
+        messages.append(response.message)
+
+        if not response.message.tool_calls:
+            return response.message.content or "Done."
+
+        for call in response.message.tool_calls:
+            name = call.function.name
+            args = call.function.arguments or {}
+            print(f"  -> ACT: {name}({args})")
+
+            fn = TOOLS.get(name)
+            observation = fn(**args) if fn else {"error": f"Unknown tool '{name}'"}
+            print(f"  <- OBSERVE: {observation}")
+
+            messages.append(
+                {
+                    "role": "tool",
+                    "tool_name": name,
+                    "content": str(observation),
+                }
+            )
+
+    return "Stopped: reached MAX_STEPS before completing the task."
+
+
+if __name__ == "__main__":
+    test_goal = (
+        "Check current weather and rider capacity for Chennai, then tell me if "
+        "wind speed is within the safe limit and how many riders are available."
+    )
+    print("\nFINAL ANSWER:\n", run_agent(test_goal))</pre>
+        </div>
+      </div>
+
+      <!-- Interactive Mini-Challenge Simulator -->
+      <div class="sim-box">
+        <h3 style="margin-bottom:0.35rem;">🧪 Interactive 3-Challenge Dispatch Simulator</h3>
+        <p style="font-size:0.9rem; color:var(--text-muted); margin-bottom:0.9rem;">
+          Test the three hands-on challenges to inspect simulated <strong>ACT / OBSERVE</strong> traces, final agent responses, and safety evaluations.
+        </p>
+
+        <div class="tab-row" role="tablist" aria-label="Mini Challenge Scenarios">
+          <button class="tab-btn active" data-challenge="multicity">a) Multi-City Chaining (Chennai + Bengaluru)</button>
+          <button class="tab-btn" data-challenge="missing">b) Error Recovery / Missing Route (Madurai)</button>
+          <button class="tab-btn" data-challenge="extension">c) Extension: log_dispatch_note Tool</button>
+        </div>
+
+        <div id="challengeOutput"></div>
+      </div>
+    </section>
+
+    <!-- =========================================
+         SECTION 5: CHECKLIST & QUIZ
+         ========================================= -->
+    <section class="module-section" id="section-5">
+      <div class="section-header">
+        <span class="section-tag">Section 4 • Practice &amp; Verify</span>
+        <h2>Smart Learning Checklist &amp; Quick Quiz</h2>
+        <p>Track your hands-on progress on your own machine and test the three core concepts.</p>
+      </div>
+
+      <div class="grid-2">
+        <!-- Interactive Checklist -->
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.8rem;">
+            <h3 style="margin:0;">✅ Hands-On Lab Checklist</h3>
+            <span class="badge-inline" id="checklistCount">0 / 6 done</span>
+          </div>
+          <div id="checklistContainer">
+            <label class="checklist-item"><input type="checkbox" data-check="0" /><span>Pulled <code class="inline">qwen3:0.6b</code> (or larger) in Ollama</span></label>
+            <label class="checklist-item"><input type="checkbox" data-check="1" /><span>Ran <code class="inline">tools_demo.py</code> successfully</span></label>
+            <label class="checklist-item"><input type="checkbox" data-check="2" /><span>Tested a non-tool prompt (e.g., <code class="inline">"What is 2 + 2?"</code>)</span></label>
+            <label class="checklist-item"><input type="checkbox" data-check="3" /><span>Created <code class="inline">store.db</code> using <code class="inline">setup_db.py</code></span></label>
+            <label class="checklist-item"><input type="checkbox" data-check="4" /><span>Ran <code class="inline">live_tools_demo.py</code> (weather + SQL)</span></label>
+            <label class="checklist-item"><input type="checkbox" data-check="5" /><span>Ran <code class="inline">react_agent.py</code> and watched multi-step observations</span></label>
+          </div>
+        </div>
+
+        <!-- Quiz -->
+        <div>
+          <div class="quiz-card" data-answer="1">
+            <h3>Q1. Who actually executes your Python function during tool calling?</h3>
+            <div class="quiz-options">
+              <button class="quiz-opt" data-idx="0">The LLM runs the Python code inside its neural network.</button>
+              <button class="quiz-opt" data-idx="1">Your host application (Python script) executes it and returns the result.</button>
+              <button class="quiz-opt" data-idx="2">Ollama automatically pushes the function to a cloud server.</button>
+            </div>
+            <div class="quiz-feedback"></div>
+          </div>
+
+          <div class="quiz-card" data-answer="2">
+            <h3>Q2. Why should you use parameterized SQL (<code class="inline">WHERE name LIKE ?</code>)?</h3>
+            <div class="quiz-options">
+              <button class="quiz-opt" data-idx="0">It makes Qwen 3 output shorter text responses.</button>
+              <button class="quiz-opt" data-idx="1">SQLite refuses to run any query without question marks.</button>
+              <button class="quiz-opt" data-idx="2">It prevents SQL injection so the model can only pass safe values.</button>
+            </div>
+            <div class="quiz-feedback"></div>
+          </div>
+
+          <div class="quiz-card" data-answer="0">
+            <h3>Q3. What guardrail prevents an AI Agent ReAct loop from running forever?</h3>
+            <div class="quiz-options">
+              <button class="quiz-opt" data-idx="0">Setting a <code class="inline">MAX_STEPS</code> iteration limit in the loop.</button>
+              <button class="quiz-opt" data-idx="1">Removing docstrings from all Python functions.</button>
+              <button class="quiz-opt" data-idx="2">Never appending tool results back into <code class="inline">messages</code>.</button>
+            </div>
+            <div class="quiz-feedback"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    Module 5: Tool Use (Function Calling) &amp; AI Agents — Built for hands-on learning with <strong>Ollama + Qwen 3</strong> on Windows, macOS &amp; Linux Mint.
+  </footer>
+
+  <script>
+    /* =========================================
+       1. THEME TOGGLE (Light Default / Dark)
+       ========================================= */
+    const htmlEl = document.documentElement;
+    const themeToggle = document.getElementById("themeToggle");
+    const themeIcon = document.getElementById("themeIcon");
+    const themeLabel = document.getElementById("themeLabel");
+
+    function setTheme(theme) {
+      htmlEl.setAttribute("data-theme", theme);
+      if (theme === "dark") {
+        themeIcon.textContent = "☀️";
+        themeLabel.textContent = "Light";
+      } else {
+        themeIcon.textContent = "🌙";
+        themeLabel.textContent = "Dark";
+      }
+      try { localStorage.setItem("m5_theme", theme); } catch (_) {}
+    }
+
+    const savedTheme = (() => {
+      try { return localStorage.getItem("m5_theme"); } catch (_) { return null; }
+    })();
+    setTheme(savedTheme || "light");
+
+    themeToggle.addEventListener("click", () => {
+      const next = htmlEl.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      setTheme(next);
+    });
+
+    /* =========================================
+       2. SCROLL PROGRESS BAR & ACTIVE NAV
+       ========================================= */
+    const progressFill = document.getElementById("progressFill");
+    const navLinks = document.querySelectorAll(".nav-links a");
+    const sections = document.querySelectorAll("section.module-section");
+
+    function updateScrollUI() {
+      const scrollTop = window.scrollY;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = docHeight > 0 ? Math.min(100, Math.max(0, (scrollTop / docHeight) * 100)) : 0;
+      progressFill.style.width = pct + "%";
+
+      let currentId = "";
+      sections.forEach((sec) => {
+        if (scrollTop >= sec.offsetTop - 130) {
+          currentId = sec.id;
+        }
+      });
+      navLinks.forEach((link) => {
+        link.classList.toggle("active", link.getAttribute("href") === "#" + currentId);
+      });
+    }
+
+    window.addEventListener("scroll", updateScrollUI, { passive: true });
+    updateScrollUI();
+
+    /* =========================================
+       3. COPY CODE BUTTONS (iFrame-safe fallback)
+       ========================================= */
+    document.querySelectorAll(".copy-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const targetId = btn.getAttribute("data-copy");
+        const pre = document.getElementById(targetId);
+        if (!pre) return;
+        const text = pre.textContent;
+
+        const markCopied = () => {
+          const orig = btn.textContent;
+          btn.textContent = "Copied!";
+          btn.classList.add("copied");
+          setTimeout(() => {
+            btn.textContent = orig;
+            btn.classList.remove("copied");
+          }, 1600);
+        };
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(markCopied).catch(() => {
+            fallbackCopy(text, markCopied);
+          });
+        } else {
+          fallbackCopy(text, markCopied);
+        }
+      });
+    });
+
+    function fallbackCopy(text, cb) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); } catch (_) {}
+      document.body.removeChild(ta);
+      cb();
+    }
+
+    /* =========================================
+       4. MENTAL MODEL SWITCHER (Section 0)
+       ========================================= */
+    const mentalCopy = {
+      menu: `<strong>📋 The Menu (Tool Schema):</strong> You hand Qwen 3 a list of Python functions (like <code class="inline">get_order_status(order_id: str)</code>). Ollama automatically reads the function name, type hints, and docstring so the model knows <em>what</em> each tool does and <em>what inputs</em> it needs.`,
+      order: `<strong>🧾 The Order (Model Decision):</strong> Instead of guessing a fake answer, Qwen 3 returns a structured <code class="inline">tool_calls</code> object saying: <em>"Please call <code class="inline">get_order_status</code> with <code class="inline">{'order_id': 'ORD-1042'}</code>."</em>`,
+      kitchen: `<strong>🍳 The Kitchen (Host Execution):</strong> Your Python script executes the real function, catches any errors safely, and appends the output back to <code class="inline">messages</code> as a <code class="inline">tool</code> message so Qwen 3 can write the final human answer.`
+    };
+
+    const mentalCards = document.querySelectorAll(".mental-card");
+    const mentalDetail = document.getElementById("mentalDetail");
+
+    mentalCards.forEach((card) => {
+      const activate = () => {
+        mentalCards.forEach((c) => c.classList.remove("active"));
+        card.classList.add("active");
+        mentalDetail.innerHTML = mentalCopy[card.getAttribute("data-mental")];
+      };
+      card.addEventListener("click", activate);
+      card.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          activate();
+        }
+      });
+    });
+
+    /* =========================================
+       5. OS SETUP SWITCHER (Section 1)
+       ========================================= */
+    const osData = {
+      win: {
+        label: "Windows PowerShell — Pull Qwen 3 & Install Ollama SDK",
+        code: `# 1. Pull Qwen 3 (lightweight: qwen3:0.6b | balanced: qwen3:1.7b / qwen3:4b)
+ollama pull qwen3:0.6b
+
+# 2. Create & activate a Python virtual environment
+python -m venv .venv
+.venv\\Scripts\\Activate.ps1
+
+# 3. Install the official Ollama Python SDK
+pip install ollama`
+      },
+      unix: {
+        label: "macOS / Linux Mint Terminal — Pull Qwen 3 & Install Ollama SDK",
+        code: `# 1. Pull Qwen 3 (lightweight: qwen3:0.6b | balanced: qwen3:1.7b / qwen3:4b)
+ollama pull qwen3:0.6b
+
+# 2. Create & activate a Python virtual environment
+python3 -m venv .venv
+source .venv/bin/activate
+
+# 3. Install the official Ollama Python SDK
+pip install ollama`
+      }
+    };
+
+    const osBtns = document.querySelectorAll("[data-os]");
+    const osHeaderLabel = document.getElementById("osHeaderLabel");
+    const osCode = document.getElementById("osCode");
+
+    osBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        osBtns.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const info = osData[btn.getAttribute("data-os")];
+        osHeaderLabel.textContent = info.label;
+        osCode.textContent = info.code;
+      });
+    });
+
+    /* =========================================
+       6. FUNCTION CALLING SIMULATOR (Section 1)
+       ========================================= */
+    const simData = {
+      both: {
+        prompt: "Where is order ORD-1042, and how much is express shipping for a 2.5 kg box?",
+        steps: [
+          {
+            label: "1. User Prompt sent to Ollama",
+            text: "User asks for both order tracking and an express shipping calculation.",
+            code: `{"role": "user", "content": "Where is order ORD-1042, and how much is express shipping for a 2.5 kg box?"}`
+          },
+          {
+            label: "2. Qwen 3 Decision (tool_calls JSON)",
+            text: "Model recognizes it needs TWO tools and emits structured arguments without running code:",
+            code: `[
+  {"function": {"name": "get_order_status", "arguments": {"order_id": "ORD-1042"}}},
+  {"function": {"name": "calculate_shipping_estimate", "arguments": {"weight_kg": 2.5, "express": true}}}
+]`
+          },
+          {
+            label: "3. Python Host Execution",
+            text: "Your script runs both Python functions locally and sends the results back:",
+            code: `get_order_status("ORD-1042") -> {"status": "Out for delivery", "eta": "Today by 6 PM"}
+calculate_shipping_estimate(2.5, True) -> {"weight_kg": 2.5, "express": true, "cost_usd": 25.0}`
+          },
+          {
+            label: "4. Final Natural Answer",
+            text: "Order ORD-1042 is currently out for delivery and expected today by 6 PM. Express shipping for a 2.5 kg box costs $25.00 USD.",
+            code: null
+          }
+        ]
+      },
+      single: {
+        prompt: "Check order ORD-1099",
+        steps: [
+          {
+            label: "1. User Prompt sent to Ollama",
+            text: "User asks about a single order ID.",
+            code: `{"role": "user", "content": "Check order ORD-1099"}`
+          },
+          {
+            label: "2. Qwen 3 Decision (tool_calls JSON)",
+            text: "Model picks only get_order_status and ignores calculate_shipping_estimate:",
+            code: `[{"function": {"name": "get_order_status", "arguments": {"order_id": "ORD-1099"}}}]`
+          },
+          {
+            label: "3. Python Host Execution",
+            text: "Local function looks up ORD-1099:",
+            code: `get_order_status("ORD-1099") -> {"status": "Packed", "eta": "Tomorrow"}`
+          },
+          {
+            label: "4. Final Natural Answer",
+            text: "Order ORD-1099 is currently packed and has an estimated delivery of tomorrow.",
+            code: null
+          }
+        ]
+      },
+      none: {
+        prompt: "Hi, what is 2 + 2?",
+        steps: [
+          {
+            label: "1. User Prompt sent to Ollama",
+            text: "User asks a basic greeting/math question unrelated to shipping or orders.",
+            code: `{"role": "user", "content": "Hi, what is 2 + 2?"}`
+          },
+          {
+            label: "2. Qwen 3 Decision",
+            text: "response.message.tool_calls is EMPTY — the model knows no tool is needed!",
+            code: `{"tool_calls": []}`
+          },
+          {
+            label: "3. Python Host Execution",
+            text: "Skipped! No Python tools are executed.",
+            code: null
+          },
+          {
+            label: "4. Direct Final Answer",
+            text: "Hi! 2 + 2 is 4.",
+            code: null
+          }
+        ]
+      }
+    };
+
+    let currentPromptKey = "both";
+    let simTimer = null;
+    const promptBtns = document.querySelectorAll("[data-prompt]");
+    const simStepsEl = document.getElementById("simSteps");
+    const simPromptPreview = document.getElementById("simPromptPreview");
+
+    function renderSimSteps(showAll = false) {
+      const scenario = simData[currentPromptKey];
+      simPromptPreview.textContent = `"${scenario.prompt}"`;
+      simStepsEl.innerHTML = scenario.steps
+        .map((s, i) => `
+          <div class="sim-step ${showAll ? "visible" : ""}" data-sim-idx="${i}">
+            <div class="sim-step-label">${s.label}</div>
+            <div style="font-size:0.9rem;">${s.text}</div>
+            ${s.code ? `<pre class="mini">${s.code}</pre>` : ""}
+          </div>
+        `)
+        .join("");
+    }
+
+    promptBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (simTimer) clearInterval(simTimer);
+        promptBtns.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentPromptKey = btn.getAttribute("data-prompt");
+        renderSimSteps(false);
+      });
+    });
+
+    document.getElementById("runSimBtn").addEventListener("click", () => {
+      if (simTimer) clearInterval(simTimer);
+      renderSimSteps(false);
+      const cards = simStepsEl.querySelectorAll(".sim-step");
+      let idx = 0;
+      cards[0]?.classList.add("visible");
+      idx = 1;
+      simTimer = setInterval(() => {
+        if (idx >= cards.length) {
+          clearInterval(simTimer);
+          return;
+        }
+        cards[idx].classList.add("visible");
+        idx++;
+      }, 650);
+    });
+
+    document.getElementById("resetSimBtn").addEventListener("click", () => {
+      if (simTimer) clearInterval(simTimer);
+      renderSimSteps(false);
+    });
+
+    renderSimSteps(true);
+
+    /* =========================================
+       7. LIVE TOOL FLOW VISUALIZER (Section 2)
+       ========================================= */
+    const liveData = {
+      weather: `
+        <div class="sim-step visible">
+          <div class="sim-step-label">[TOOL CALL]</div>
+          <pre class="mini">get_live_weather({'city': 'Chennai'})</pre>
+        </div>
+        <div class="sim-step visible" style="margin-top:0.65rem;">
+          <div class="sim-step-label">[TOOL RESULT] (Open-Meteo HTTP Response)</div>
+          <pre class="mini">{'city': 'Chennai', 'temperature_c': 31.4, 'windspeed_kmh': 14.2}</pre>
+        </div>
+        <div class="sim-step visible" style="margin-top:0.65rem;">
+          <div class="sim-step-label">FINAL ANSWER</div>
+          <p style="font-size:0.92rem; margin:0;">The current live weather in Chennai is <strong>31.4°C</strong> with a wind speed of <strong>14.2 km/h</strong>.</p>
+        </div>`,
+      sql: `
+        <div class="sim-step visible">
+          <div class="sim-step-label">[TOOL CALL]</div>
+          <pre class="mini">check_product_inventory({'product_name': 'Wireless Mouse'})</pre>
+        </div>
+        <div class="sim-step visible" style="margin-top:0.65rem;">
+          <div class="sim-step-label">[TOOL RESULT] (Local store.db SQLite Row)</div>
+          <pre class="mini">{'matches': [{'name': 'Wireless Mouse', 'price_inr': 1299.0, 'stock': 0}]}</pre>
+        </div>
+        <div class="sim-step visible" style="margin-top:0.65rem;">
+          <div class="sim-step-label">FINAL ANSWER</div>
+          <p style="font-size:0.92rem; margin:0;">The <strong>Wireless Mouse</strong> is priced at <strong>₹1,299.00</strong>, but it is currently <strong>out of stock</strong> (0 units available).</p>
+        </div>`
+    };
+
+    const liveBtns = document.querySelectorAll("[data-live]");
+    const liveOut = document.getElementById("liveVisualizerOutput");
+
+    function setLiveView(key) {
+      liveOut.innerHTML = liveData[key];
+    }
+
+    liveBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        liveBtns.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        setLiveView(btn.getAttribute("data-live"));
+      });
+    });
+    setLiveView("weather");
+
+    /* =========================================
+       8. INTERACTIVE REACT LOOP PLAYER (Section 3)
+       ========================================= */
+    const reactSteps = [
+      {
+        badge: "Step 0 of 4 • Initial State",
+        title: "🚀 Ready to Start the Loop",
+        desc: "We load the <code>system</code> instruction and the user's multi-part <code>goal</code> into <code>messages</code>. No tools have been called yet.",
+        messages: [
+          { role: "system", text: "You are a helpful AI agent. Use tools step by step..." },
+          { role: "user", text: "Check price & stock of Mechanical Keyboard and USB-C Hub, calculate total with 10% discount, and get Chennai weather." }
+        ]
+      },
+      {
+        badge: "Step 1 of 4 • Reason → Act → Observe",
+        title: "🗄️ Step 1: Query SQLite Inventory",
+        desc: "<strong>ACT:</strong> Calls <code>check_product_inventory</code> for both products.<br><strong>OBSERVE:</strong> Keyboard is ₹3499.0 (12 in stock), USB-C Hub is ₹1899.0 (7 in stock).",
+        messages: [
+          { role: "system", text: "You are a helpful AI agent..." },
+          { role: "user", text: "Check price & stock of Mechanical Keyboard and USB-C Hub..." },
+          { role: "assistant", text: "tool_calls: check_product_inventory('Mechanical Keyboard'), check_product_inventory('USB-C Hub')" },
+          { role: "tool", text: "Keyboard: {'price_inr': 3499.0, 'stock': 12} | Hub: {'price_inr': 1899.0, 'stock': 7}" }
+        ]
+      },
+      {
+        badge: "Step 2 of 4 • Reason → Act → Observe",
+        title: "🧮 Step 2: Calculate 10% Discount Total",
+        desc: "Now that Qwen 3 has <em>observed</em> the exact prices, it calls the safe math helper.<br><strong>ACT:</strong> <code>calculate_total([3499.0, 1899.0], 10)</code><br><strong>OBSERVE:</strong> <code>final_total: 4858.2</code>",
+        messages: [
+          { role: "user", text: "Check price & stock of Mechanical Keyboard and USB-C Hub..." },
+          { role: "tool", text: "Keyboard: 3499.0 (12) | Hub: 1899.0 (7)" },
+          { role: "assistant", text: "tool_calls: calculate_total(prices=[3499.0, 1899.0], discount_percent=10)" },
+          { role: "tool", text: "{'subtotal': 5398.0, 'discount_percent': 10, 'final_total': 4858.2}" }
+        ]
+      },
+      {
+        badge: "Step 3 of 4 • Reason → Act → Observe",
+        title: "🌤️ Step 3: Fetch Live Weather",
+        desc: "Next, Qwen 3 checks what's still missing from the goal: live weather.<br><strong>ACT:</strong> <code>get_live_weather('Chennai')</code><br><strong>OBSERVE:</strong> Live temperature &amp; wind speed.",
+        messages: [
+          { role: "tool", text: "Keyboard: 3499.0 (12) | Hub: 1899.0 (7)" },
+          { role: "tool", text: "{'subtotal': 5398.0, 'discount_percent': 10, 'final_total': 4858.2}" },
+          { role: "assistant", text: "tool_calls: get_live_weather(city='Chennai')" },
+          { role: "tool", text: "{'city': 'Chennai', 'temperature_c': 31.4, 'windspeed_kmh': 14.2}" }
+        ]
+      },
+      {
+        badge: "Step 4 of 4 • GOAL MET ✅",
+        title: "✅ Step 4: No Tool Calls Needed — Loop Finishes!",
+        desc: "Qwen 3 sees it has every required fact in <code>messages</code>. <code>assistant_msg.tool_calls</code> is empty, so the loop exits and returns the final answer:<br><br><em>\"The Mechanical Keyboard (₹3,499, 12 in stock) and USB-C Hub (₹1,899, 7 in stock) subtotal ₹5,398. With a 10% discount, your total is <strong>₹4,858.20</strong>. Current weather in Chennai is 31.4°C with 14.2 km/h wind.\"</em>",
+        messages: [
+          { role: "tool", text: "Prices: 3499.0, 1899.0 | Discounted total: 4858.2 | Chennai: 31.4°C" },
+          { role: "assistant", text: "FINAL ANSWER (no tool_calls): Mechanical Keyboard + USB-C Hub = ₹4,858.20 after 10% off. Chennai is 31.4°C." }
+        ]
+      }
+    ];
+
+    let reactIdx = 0;
+    let reactTimer = null;
+    const reactStageCard = document.getElementById("reactStageCard");
+    const reactScratchpad = document.getElementById("reactScratchpad");
+    const reactStepBadge = document.getElementById("reactStepBadge");
+    const reactPrev = document.getElementById("reactPrev");
+    const reactNext = document.getElementById("reactNext");
+    const reactPlay = document.getElementById("reactPlay");
+    const reactReset = document.getElementById("reactReset");
+
+    function renderReactStep() {
+      const s = reactSteps[reactIdx];
+      reactStepBadge.textContent = s.badge;
+      reactStageCard.innerHTML = `<h3 style="margin-bottom:0.55rem;">${s.title}</h3><p style="font-size:0.93rem; color:var(--text);">${s.desc}</p>`;
+      reactScratchpad.innerHTML = s.messages
+        .map((m) => `<div class="msg-item ${m.role}"><strong>[${m.role.toUpperCase()}]</strong> ${m.text}</div>`)
+        .join("");
+      reactPrev.disabled = reactIdx === 0;
+      reactNext.disabled = reactIdx === reactSteps.length - 1;
+    }
+
+    reactPrev.addEventListener("click", () => {
+      if (reactIdx > 0) { reactIdx--; renderReactStep(); }
+    });
+    reactNext.addEventListener("click", () => {
+      if (reactIdx < reactSteps.length - 1) { reactIdx++; renderReactStep(); }
+    });
+    reactReset.addEventListener("click", () => {
+      if (reactTimer) { clearInterval(reactTimer); reactTimer = null; reactPlay.textContent = "▶ Auto-Play"; }
+      reactIdx = 0;
+      renderReactStep();
+    });
+    reactPlay.addEventListener("click", () => {
+      if (reactTimer) {
+        clearInterval(reactTimer);
+        reactTimer = null;
+        reactPlay.textContent = "▶ Auto-Play";
+        return;
+      }
+      if (reactIdx >= reactSteps.length - 1) reactIdx = 0;
+      renderReactStep();
+      reactPlay.textContent = "⏸ Pause";
+      reactTimer = setInterval(() => {
+        if (reactIdx >= reactSteps.length - 1) {
+          clearInterval(reactTimer);
+          reactTimer = null;
+          reactPlay.textContent = "▶ Auto-Play";
+          return;
+        }
+        reactIdx++;
+        renderReactStep();
+      }, 1500);
+    });
+
+    renderReactStep();
+
+    /* =========================================
+       8B. MINI-CHALLENGE SIMULATOR (Section 4)
+       ========================================= */
+    const challengeData = {
+      multicity: {
+        goal: "Compare current wind speed, safe wind limits, and available riders for Chennai and Bengaluru.",
+        traces: [
+          {
+            label: "Step 1/6 — ACT & OBSERVE (Chennai)",
+            code: `ACT:     get_city_weather({'city': 'Chennai'})\nOBSERVE: {'city': 'Chennai', 'temperature_c': 31.2, 'wind_speed_kmh': 16.5}\n\nACT:     get_route_capacity({'city': 'Chennai'})\nOBSERVE: {'city': 'Chennai', 'available_riders': 6, 'max_safe_wind_kmh': 35.0}`
+          },
+          {
+            label: "Step 2/6 — ACT & OBSERVE (Bengaluru)",
+            code: `ACT:     get_city_weather({'city': 'Bengaluru'})\nOBSERVE: {'city': 'Bengaluru', 'temperature_c': 24.8, 'wind_speed_kmh': 12.0}\n\nACT:     get_route_capacity({'city': 'Bengaluru'})\nOBSERVE: {'city': 'Bengaluru', 'available_riders': 4, 'max_safe_wind_kmh': 40.0}`
+          },
+          {
+            label: "Step 3/6 — Final Synthesis (No more tool calls)",
+            code: `Both Chennai (16.5 km/h vs 35.0 km/h limit; 6 riders) and Bengaluru (12.0 km/h vs 40.0 km/h limit; 4 riders) are well within safe wind limits for dispatch.`
+          }
+        ],
+        safety: "<strong>Safety &amp; Loop Check:</strong> Completed in 3 of 6 steps (<code class='inline'>MAX_STEPS = 6</code>). The agent gathered both live weather and SQLite capacity for both cities before comparing wind thresholds."
+      },
+      missing: {
+        goal: "Check live weather and rider capacity for Madurai so we can dispatch a parcel.",
+        traces: [
+          {
+            label: "Step 1/6 — ACT & OBSERVE (Weather succeeds, SQLite returns error)",
+            code: `ACT:     get_city_weather({'city': 'Madurai'})\nOBSERVE: {'city': 'Madurai', 'temperature_c': 32.6, 'wind_speed_kmh': 14.0}\n\nACT:     get_route_capacity({'city': 'Madurai'})\nOBSERVE: {'error': "No route configured in SQLite for 'Madurai'."}`
+          },
+          {
+            label: "Step 2/6 — Self-Correction & Honest Reporting",
+            code: `Madurai is currently 32.6°C with 14.0 km/h wind, but no route is configured in logistics.db yet. I will not guess rider counts — configured routes are Chennai, Bengaluru, and Coimbatore.`
+          }
+        ],
+        safety: "<strong>Error Recovery Check:</strong> Because <code class='inline'>get_route_capacity</code> returned a structured <code class='inline'>{'error': ...}</code> dictionary instead of raising an unhandled exception, Qwen 3 reported the missing route accurately without hallucinating riders."
+      },
+      extension: {
+        goal: "Check Chennai dispatch safety, and if wind is within limit, log a dispatch note for Chennai.",
+        traces: [
+          {
+            label: "Step 1/6 — ACT & OBSERVE (Verify Weather & Capacity First)",
+            code: `ACT:     get_city_weather({'city': 'Chennai'})\nOBSERVE: {'city': 'Chennai', 'temperature_c': 31.2, 'wind_speed_kmh': 16.5}\n\nACT:     get_route_capacity({'city': 'Chennai'})\nOBSERVE: {'city': 'Chennai', 'available_riders': 6, 'max_safe_wind_kmh': 35.0}`
+          },
+          {
+            label: "Step 2/6 — ACT & OBSERVE (Write Tool Called After Check)",
+            code: `ACT:     log_dispatch_note({'city': 'Chennai', 'note': 'Safe to dispatch (16.5 <= 35.0 km/h); 6 riders available.'})\nOBSERVE: {'logged': True, 'file': 'dispatch_log.txt'}`
+          },
+          {
+            label: "Step 3/6 — Final Answer",
+            code: `Chennai wind (16.5 km/h) is within the 35.0 km/h limit with 6 riders available. I recorded the dispatch note in dispatch_log.txt.`
+          }
+        ],
+        safety: "<strong>Extension Tool Rule:</strong> Define <code class='inline'>log_dispatch_note(city: str, note: str) -&gt; dict</code> with a clear docstring stating it writes to <code class='inline">dispatch_log.txt</code> only when asked to log/record a note — preventing unwanted file writes on read-only questions."
+      }
+    };
+
+    const challengeBtns = document.querySelectorAll("[data-challenge]");
+    const challengeOutput = document.getElementById("challengeOutput");
+
+    function renderChallenge(key) {
+      const item = challengeData[key];
+      challengeOutput.innerHTML = `
+        <div class="callout" style="margin-top:0; margin-bottom:0.85rem;">
+          <strong>Challenge Goal:</strong> "${item.goal}"
+        </div>
+        ${item.traces.map((t) => `
+          <div class="sim-step visible" style="margin-bottom:0.65rem;">
+            <div class="sim-step-label">${t.label}</div>
+            <pre class="mini">${t.code}</pre>
+          </div>
+        `).join("")}
+        <div class="callout warn" style="margin-bottom:0;">${item.safety}</div>
+      `;
+    }
+
+    challengeBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        challengeBtns.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        renderChallenge(btn.getAttribute("data-challenge"));
+      });
+    });
+    renderChallenge("multicity");
+
+    /* =========================================
+       9. CHECKLIST (Saved in localStorage)
+       ========================================= */
+    const checkInputs = document.querySelectorAll('#checklistContainer input[type="checkbox"]');
+    const checklistCount = document.getElementById("checklistCount");
+
+    function updateChecklistUI() {
+      let done = 0;
+      const state = {};
+      checkInputs.forEach((inp) => {
+        const key = inp.getAttribute("data-check");
+        state[key] = inp.checked;
+        inp.closest(".checklist-item").classList.toggle("done", inp.checked);
+        if (inp.checked) done++;
+      });
+      checklistCount.textContent = `${done} / ${checkInputs.length} done`;
+      try { localStorage.setItem("m5_checklist", JSON.stringify(state)); } catch (_) {}
+    }
+
+    try {
+      const saved = JSON.parse(localStorage.getItem("m5_checklist") || "{}");
+      checkInputs.forEach((inp) => {
+        const key = inp.getAttribute("data-check");
+        if (saved[key]) inp.checked = true;
+      });
+    } catch (_) {}
+
+    checkInputs.forEach((inp) => inp.addEventListener("change", updateChecklistUI));
+    updateChecklistUI();
+
+    /* =========================================
+       10. INTERACTIVE QUIZ
+       ========================================= */
+    const quizExplanations = [
+      "The LLM only decides which tool to call and outputs structured arguments. Your Python code executes the function and returns the result.",
+      "Parameterized queries (?) separate SQL commands from data values, blocking SQL injection even if user text or LLM output is unexpected.",
+      "A hard MAX_STEPS cap ensures your agent stops cleanly instead of spinning in an infinite loop if a tool fails repeatedly."
+    ];
+
+    document.querySelectorAll(".quiz-card").forEach((card, qIdx) => {
+      const correctIdx = Number(card.getAttribute("data-answer"));
+      const opts = card.querySelectorAll(".quiz-opt");
+      const fb = card.querySelector(".quiz-feedback");
+
+      opts.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const picked = Number(btn.getAttribute("data-idx"));
+          opts.forEach((o) => o.classList.remove("correct", "wrong"));
+          if (picked === correctIdx) {
+            btn.classList.add("correct");
+            fb.className = "quiz-feedback show correct";
+            fb.textContent = "✅ Correct! " + quizExplanations[qIdx];
+          } else {
+            btn.classList.add("wrong");
+            opts[correctIdx].classList.add("correct");
+            fb.className = "quiz-feedback show wrong";
+            fb.textContent = "❌ Not quite. " + quizExplanations[qIdx];
+          }
+        });
+      });
+    });
+  </script>
+</body>
+</html>
