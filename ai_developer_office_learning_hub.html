@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Developer Office — Interactive Learning Hub</title>
+<style>
+:root{--bg:#0b1020;--panel:#121a2d;--panel2:#18233b;--text:#edf2ff;--muted:#9eacc8;--line:#293653;--a:#8b9cff;--b:#58dfc1;--gold:#f6c76b}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 85% 0%,#202d55 0,transparent 34%),var(--bg);color:var(--text);font:15px/1.6 Inter,ui-sans-serif,system-ui,Segoe UI,sans-serif}
+a{color:#aebcff}button,input,select{font:inherit}button{cursor:pointer}.wrap{max-width:1200px;margin:auto;padding:28px 22px 70px}
+nav{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:42px}.brand{font-weight:800;letter-spacing:.3px}.brand span{color:var(--b)}.navtag{font-size:12px;color:var(--muted);border:1px solid var(--line);padding:6px 11px;border-radius:30px}
+.hero{padding:26px 0 34px;max-width:850px}.eyebrow{color:var(--b);font-size:12px;font-weight:800;letter-spacing:2px;text-transform:uppercase}
+h1{font-size:clamp(38px,6vw,68px);line-height:1.04;letter-spacing:-2px;margin:12px 0 18px}.hero p{font-size:18px;color:var(--muted);max-width:720px}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}.btn{border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:10px 15px;border-radius:12px}.btn.primary{background:var(--b);color:#07151b;border-color:var(--b);font-weight:800}.btn:hover{transform:translateY(-1px)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:22px 0 42px}.stat,.card,.tool,.lesson,.workflow{background:linear-gradient(145deg,var(--panel),#10182a);border:1px solid var(--line);border-radius:18px;padding:18px}.stat strong{display:block;font-size:26px}.stat small{color:var(--muted)}
+section{margin:42px 0}.sectionhead{display:flex;justify-content:space-between;align-items:end;gap:18px;margin-bottom:18px}h2{font-size:28px;line-height:1.2;margin:0}h3{margin:0 0 8px;font-size:18px}.sub{color:var(--muted);margin:6px 0 0}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.grid.two{grid-template-columns:repeat(2,1fr)}
+.toolsbar{display:flex;gap:10px;flex-wrap:wrap;margin:15px 0}.toolsbar input,.toolsbar select{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px 12px}.toolsbar input{flex:1;min-width:210px}
+.tool{position:relative;display:flex;flex-direction:column;gap:9px}.tooltop{display:flex;align-items:center;justify-content:space-between;gap:10px}.rank{font-size:12px;color:#08151a;background:var(--b);font-weight:900;border-radius:8px;padding:3px 8px}.category{font-size:11px;color:var(--gold);text-transform:uppercase;letter-spacing:1px}.tool p{color:var(--muted);margin:0}.best{font-size:13px;color:#dbe5ff}.tags{display:flex;gap:6px;flex-wrap:wrap}.tag{font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:20px;padding:3px 8px}.tool a{font-size:13px;text-decoration:none;margin-top:auto}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}.tab{background:var(--panel);border:1px solid var(--line);color:var(--muted);border-radius:10px;padding:9px 13px}.tab.active{color:#06161a;background:var(--b);border-color:var(--b);font-weight:800}
+.workflow{display:grid;grid-template-columns:54px 1fr;gap:14px;margin-bottom:12px}.num{height:44px;width:44px;display:grid;place-items:center;border-radius:14px;background:var(--panel2);color:var(--b);font-weight:900;font-size:20px}.workflow p{margin:5px 0;color:var(--muted)}code{background:#080e1c;color:#b9c8ff;padding:2px 6px;border-radius:6px}
+.prompt{white-space:pre-wrap;background:#080e1c;border:1px solid var(--line);border-radius:12px;padding:14px;color:#cbd7f6;font:13px/1.6 ui-monospace,monospace}.copy{margin-top:9px}
+.lesson{display:flex;flex-direction:column;gap:10px}.lesson p{margin:0;color:var(--muted)}.lesson .btn{align-self:flex-start}
+.checklist label{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);color:#dbe5ff}.checklist input{accent-color:var(--b);width:17px}
+.quizbox{background:var(--panel);border:1px solid var(--line);padding:20px;border-radius:18px}.option{display:block;text-align:left;width:100%;margin:8px 0;padding:11px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--text)}.option:hover{border-color:var(--b)}#feedback{color:var(--b);min-height:28px;margin-top:10px}
+.note{border-left:3px solid var(--gold);padding:12px 16px;background:#171d2a;color:var(--muted);border-radius:0 12px 12px 0}
+footer{border-top:1px solid var(--line);padding-top:22px;color:var(--muted);font-size:12px}footer a{margin-right:14px}
+@media(max-width:850px){.grid{grid-template-columns:repeat(2,1fr)}.stats{grid-template-columns:repeat(2,1fr)}}@media(max-width:560px){.grid,.grid.two{grid-template-columns:1fr}.wrap{padding:18px 14px 50px}.sectionhead{display:block}.stats{gap:8px}.stat{padding:13px}}
+</style>
+</head>
+<body><div class="wrap">
+<nav><div class="brand">AI<span>/</span>DEV OFFICE</div><div class="navtag">LEARN • BUILD • MANAGE • DEBUG</div></nav>
+<header class="hero">
+<div class="eyebrow">Developer productivity playbook · 2026</div>
+<h1>Make AI your<br><span style="color:var(--b)">engineering toolkit.</span></h1>
+<p>An interactive field guide to the AI tools that help developers create software, understand unfamiliar systems, test and debug code, manage projects, document work, and ship more safely.</p>
+<div class="actions"><a class="btn primary" href="#rankings" style="text-decoration:none">Explore ranked tools ↓</a><a class="btn" href="#workflows" style="text-decoration:none">Start the workflow guide</a><a class="btn" href="#learning-guides" style="text-decoration:none">Open student guides ↓</a></div>
+</header>
+<div class="stats">
+<div class="stat"><strong>30+</strong><small>Tools and platforms covered</small></div><div class="stat"><strong>6</strong><small>Developer work categories</small></div><div class="stat"><strong>5</strong><small>Practical office workflows</small></div><div class="stat"><strong>1</strong><small>Human accountable for shipping</small></div>
+</div>
+
+<section id="learning-guides" aria-labelledby="guides-heading">
+<div class="sectionhead"><div><div class="eyebrow">00 / Guided lessons</div><h2 id="guides-heading">One-page guides for Claude and GitHub Copilot</h2><p class="sub">Choose a practical guide for your role, then continue with the tools and workflows below.</p></div></div>
+<div class="grid">
+<article class="lesson"><h3>Claude for tech students</h3><p>Explore Claude for coding, debugging, learning codebases, and supervised agent workflows.</p><a class="btn" href="Claude%20for%20tech%20students.html">Open the tech guide ↗</a></article>
+<article class="lesson"><h3>Claude for non-tech students and employees</h3><p>Learn practical Claude workflows for writing, research, documents, and everyday office tasks.</p><a class="btn" href="Claude%20for%20non-tech%20students%20and%20employees.html">Open the non-tech guide ↗</a></article>
+<article class="lesson"><h3>GitHub Copilot for tech students and developers</h3><p>Practice codebase exploration, feature work, debugging, and responsible code review with Copilot.</p><a class="btn" href="github_copilot_for_tech_students.html">Open the Copilot guide ↗</a></article>
+</div>
+</section>
+
+<section id="rankings">
+<div class="sectionhead"><div><div class="eyebrow">01 / The shortlist</div><h2>Ranked AI tools for developers</h2><p class="sub">Editorial rankings by practical developer usefulness, not a universal benchmark. Pick by task, stack, security policy and budget.</p></div></div>
+<div class="toolsbar"><input id="search" placeholder="Search tools, tasks, or keywords…"><select id="category"><option value="all">All categories</option><option>Coding</option><option>Debugging & QA</option><option>Design & app building</option><option>API & data</option><option>DevOps & security</option><option>Project & knowledge</option><option>General AI</option></select><select id="sort"><option value="rank">Recommended rank</option><option value="az">Name A–Z</option></select></div>
+<div class="grid" id="toolGrid"></div>
+</section>
+
+<section id="workflows">
+<div class="eyebrow">02 / How to use them at work</div><h2>Developer workflows</h2><p class="sub">Use AI as a supervised teammate. Ask it to plan, inspect, propose, test and explain—then review every change.</p>
+<div class="tabs" id="workflowTabs"><button class="tab active" data-flow="create">Create a feature</button><button class="tab" data-flow="debug">Debug a defect</button><button class="tab" data-flow="manage">Manage a project</button><button class="tab" data-flow="ship">Test & ship</button><button class="tab" data-flow="learn">Learn a codebase</button></div>
+<div id="workflowContent"></div>
+</section>
+
+<section id="prompts">
+<div class="eyebrow">03 / Prompt library</div><h2>Copy-ready prompts</h2><p class="sub">Replace the bracketed details. Give the assistant context, constraints and a definition of done.</p>
+<div class="grid two" id="promptGrid"></div>
+</section>
+
+<section id="learning">
+<div class="eyebrow">04 / Learn by doing</div><h2>Your 5-day office practice plan</h2><div class="grid">
+<div class="lesson"><h3>Day 1 · AI coding assistant</h3><p>Open a small repo. Ask for an architecture summary, then implement one small feature with a plan-first prompt.</p><span class="tag">Deliverable: reviewed diff</span></div>
+<div class="lesson"><h3>Day 2 · Debugging</h3><p>Give the tool a reproducible bug and failing test. Ask for root cause before asking for a fix.</p><span class="tag">Deliverable: regression test</span></div>
+<div class="lesson"><h3>Day 3 · APIs & databases</h3><p>Use Postman and an AI assistant to document an endpoint, generate test cases and explain a SQL query.</p><span class="tag">Deliverable: API test collection</span></div>
+<div class="lesson"><h3>Day 4 · Project management</h3><p>Turn a feature brief into tasks, acceptance criteria, risks and a release checklist using Jira/Linear.</p><span class="tag">Deliverable: sprint-ready tickets</span></div>
+<div class="lesson"><h3>Day 5 · Quality & security</h3><p>Run tests, inspect dependency/security findings, review the AI-generated diff and prepare release notes.</p><span class="tag">Deliverable: release-ready PR</span></div>
+<div class="lesson"><h3>Daily habit</h3><p>Record time saved, defects found, tests added and how much of the AI output needed correction.</p><span class="tag">Deliverable: evidence, not hype</span></div>
+</div></section>
+
+<section id="safety">
+<div class="eyebrow">05 / Team operating standard</div><h2>Before AI-generated code reaches production</h2>
+<div class="grid two">
+<div class="card checklist"><h3>Developer review checklist</h3><div id="checks">
+<label><input type="checkbox"> I understand the change and can explain it.</label><label><input type="checkbox"> I reviewed every changed file and dependency.</label><label><input type="checkbox"> Tests cover normal, edge and failure cases.</label><label><input type="checkbox"> Secrets, tokens and customer data were not shared.</label><label><input type="checkbox"> Security, permissions and data handling were checked.</label><label><input type="checkbox"> I ran the project’s formatter, linter and test suite.</label><label><input type="checkbox"> A human reviewer approved the final change.</label></div><p class="sub" id="progress">0 of 7 checks complete</p></div>
+<div class="card"><h3>Office data rules</h3><p class="sub">Use only tools approved by your organisation. Do not paste credentials, production secrets, private customer data, proprietary source code or internal documents into a public AI service unless your company has explicitly approved that use and its data terms.</p><div class="note">AI output can be wrong, insecure, outdated or incompatible with your codebase. Treat it as a proposal—not authority. Keep tests, code review, access controls and backups in place.</div></div>
+</div></section>
+
+<section id="quiz">
+<div class="eyebrow">06 / Quick knowledge check</div><h2>Test your developer AI judgement</h2>
+<div class="quizbox"><div id="question" style="font-weight:750;font-size:18px"></div><div id="answers"></div><div id="feedback"></div><button class="btn primary" id="next" style="display:none">Next question →</button></div>
+</section>
+<footer><b>AI/DEV OFFICE</b> · Learning guide, not an endorsement or procurement recommendation.<br><br>
+Rankings and features change frequently. Check vendor documentation, current pricing, data-processing terms and your organisation’s approved-tool list before adopting a tool.<br><br>
+Sources to verify current features: <a href="https://openai.com/codex/" target="_blank">OpenAI Codex</a><a href="https://docs.github.com/en/copilot" target="_blank">GitHub Copilot</a><a href="https://docs.anthropic.com/en/docs/claude-code/overview" target="_blank">Claude Code</a><a href="https://www.cursor.com/" target="_blank">Cursor</a><a href="https://docs.sentry.io/" target="_blank">Sentry</a><a href="https://learning.postman.com/" target="_blank">Postman</a>
+</footer>
+</div>
+<script>
+const tools=[
+["Cursor","Coding",1,"AI-first editor for day-to-day development, codebase questions and coordinated multi-file edits.","Best all-round AI-native coding workspace","AI IDE · Agent · Rules","https://cursor.com/"],
+["Claude Code","Coding",2,"Terminal-based coding agent for repository-wide changes, refactors, tests and difficult debugging.","Complex repo work and terminal-led engineering","CLI · Agent · Refactor","https://docs.anthropic.com/en/docs/claude-code/overview"],
+["OpenAI Codex","Coding",3,"Delegated coding agent for implementing tasks, investigating bugs, running checks and parallel work.","Background tasks and supervised coding agents","Cloud · CLI · IDE","https://openai.com/codex/"],
+["GitHub Copilot","Coding",4,"IDE and GitHub-integrated assistant for completions, chat, agent workflows and pull-request support.","Teams already using GitHub and mainstream IDEs","IDE · GitHub · PR","https://github.com/features/copilot"],
+["Windsurf / Devin","Coding",5,"AI-assisted development environment and agent workflows; check the current product packaging and availability.","Alternative agentic IDE workflow","IDE · Agent","https://windsurf.com/"],
+["JetBrains AI / Junie","Coding",6,"AI assistance and agent workflows inside JetBrains IDEs, useful for Java and IntelliJ-centred teams.","IntelliJ and JetBrains-heavy teams","IDE · Java","https://www.jetbrains.com/ai/"],
+["Gemini Code Assist","Coding",7,"AI coding assistance with Google Cloud and IDE integrations.","Google Cloud / Android / Google ecosystem","IDE · Cloud","https://cloud.google.com/products/gemini/code-assist"],
+["Amazon Q Developer","Coding",8,"Coding assistance and AWS-aware development, including cloud troubleshooting workflows.","AWS development and operations","AWS · IDE","https://aws.amazon.com/q/developer/"],
+["Cline","Coding",9,"Open-source VS Code agent extension that can use configurable model providers and tools.","Customisable agent workflows","Open source · VS Code","https://cline.bot/"],
+["Aider","Coding",10,"Terminal pair-programming tool that works with Git and model providers to make repository changes.","Git-centric terminal workflows","CLI · Git","https://aider.chat/"],
+["Sentry","Debugging & QA",1,"Error monitoring and issue investigation for production applications; AI features can help explain root causes.","Production error tracking and triage","Monitoring · Errors","https://sentry.io/"],
+["Qodo","Debugging & QA",2,"AI code review and test-generation workflows focused on code quality.","PR review and test quality","Review · Tests","https://www.qodo.ai/"],
+["CodeRabbit","Debugging & QA",3,"Automated AI code reviews that comment on pull requests and surface potential issues.","Pull-request review","PR · Review","https://www.coderabbit.ai/"],
+["Mabl","Debugging & QA",4,"AI-assisted end-to-end test automation for web applications.","Browser-based end-to-end QA","E2E · QA","https://www.mabl.com/"],
+["Katalon","Debugging & QA",5,"Test automation across web, mobile, desktop and APIs.","Cross-platform test automation","Automation · QA","https://katalon.com/"],
+["ACCELQ","Debugging & QA",6,"Low-code test automation and test lifecycle tooling.","Low-code enterprise testing","QA · Automation","https://www.accelq.com/"],
+["Lovable","Design & app building",1,"Prompt-driven app builder for quickly prototyping web apps and interfaces.","Fast web-app prototypes","No/low code · Web","https://lovable.dev/"],
+["Bolt.new","Design & app building",2,"Browser-based prompt-to-app builder with an interactive development environment.","Rapid full-stack prototypes","Browser · Prototype","https://bolt.new/"],
+["Replit Agent","Design & app building",3,"Build, run and iterate on applications in a hosted coding environment.","Learning and fast prototypes","IDE · Hosting","https://replit.com/"],
+["v0","Design & app building",4,"Generates UI and frontend code from prompts and visual references.","React UI and frontend starting points","UI · React","https://v0.dev/"],
+["Figma AI","Design & app building",5,"AI-assisted design exploration and workflows in a collaborative design platform.","Design-to-developer collaboration","Design · Handoff","https://www.figma.com/"],
+["Postman","API & data",1,"Design, send, test and document APIs; AI features can assist with scripts and API workflows.","API development and debugging","API · Tests","https://www.postman.com/"],
+["DBeaver","API & data",2,"Database client for SQL development and data inspection; pair it with an approved AI assistant for query explanations.","SQL and database workbench","SQL · Database","https://dbeaver.io/"],
+["DbVisualizer","API & data",3,"Database management and SQL tooling for exploring schemas and troubleshooting queries.","Database query analysis","SQL · Schema","https://www.dbvis.com/"],
+["Jupyter AI","API & data",4,"AI assistance inside notebook workflows for data exploration and coding.","Python data exploration","Python · Notebook","https://jupyter-ai.readthedocs.io/"],
+["Datadog Bits AI","DevOps & security",1,"AI assistance for observability, incident investigation and operational insights in Datadog environments.","Observability and incident response","SRE · Logs","https://www.datadoghq.com/"],
+["Snyk","DevOps & security",2,"Find vulnerabilities in code, open-source dependencies, containers and infrastructure configuration.","Developer security and dependency scanning","SAST · Dependencies","https://snyk.io/"],
+["GitHub Actions","DevOps & security",3,"Automate build, test and deployment pipelines; AI can help draft and troubleshoot workflow files.","CI/CD automation","CI · CD","https://github.com/features/actions"],
+["Terraform","DevOps & security",4,"Infrastructure as code; use an AI assistant to explain plans and draft modules, then inspect every change.","Repeatable infrastructure","IaC · Cloud","https://www.terraform.io/"],
+["Jira","Project & knowledge",1,"Plan work, manage backlogs and track delivery; AI capabilities depend on your Atlassian plan.","Enterprise project tracking","Tickets · Sprint","https://www.atlassian.com/software/jira"],
+["Linear","Project & knowledge",2,"Issue tracking and product development workflows with AI-assisted organisation.","Fast product/engineering issue tracking","Issues · Roadmap","https://linear.app/"],
+["Notion AI","Project & knowledge",3,"Search, summarise and organise team knowledge and project documentation.","Team knowledge base","Docs · Search","https://www.notion.com/product/ai"],
+["Confluence AI","Project & knowledge",4,"Team documentation and knowledge workflows in the Atlassian ecosystem.","Engineering documentation","Wiki · Team","https://www.atlassian.com/software/confluence"],
+["ChatGPT","General AI",1,"Reasoning, architecture discussions, code explanations, planning, documentation and debugging with pasted or connected context.","Flexible general-purpose engineering partner","Reasoning · Files · Tools","https://chatgpt.com/"],
+["Claude","General AI",2,"Long-form analysis, code explanation, design discussion and technical writing.","Deep analysis and technical writing","Analysis · Docs","https://claude.ai/"],
+["Gemini","General AI",3,"Multimodal assistance and workflows connected to Google services and developer ecosystem.","Google ecosystem and multimodal tasks","Multimodal · Google","https://gemini.google.com/"],
+["Perplexity","General AI",4,"Research assistant for finding and comparing technical documentation and current solutions with citations.","Technical research and source discovery","Search · Citations","https://www.perplexity.ai/"],
+["AI Fiesta","General AI",5,"A subscription platform advertising access to 100+ AI models through one account, with chat, model comparison, image and video generation, presentations, websites, and deep research.","Choose a model or tool for a task, submit a prompt, then compare and refine the results in one interface. Check current model availability, usage limits, and subscription terms before relying on it.","Multi-model · Compare · Create","https://subscriptionplans.aifiesta.ai/all-in-one-ga"]
+];
+const grid=document.getElementById('toolGrid');
+function renderTools(){let q=document.getElementById('search').value.toLowerCase(),c=document.getElementById('category').value,s=document.getElementById('sort').value;
+let arr=tools.filter(t=>(c==='all'||t[1]===c)&&t.slice(0,5).join(' ').toLowerCase().includes(q));if(s==='az')arr.sort((a,b)=>a[0].localeCompare(b[0]));else arr.sort((a,b)=>a[2]-b[2]);
+grid.innerHTML=arr.map(t=>`<article class="tool"><div class="tooltop"><span class="category">${t[1]}</span><span class="rank">#${t[2]} in category</span></div><h3>${t[0]}</h3><p>${t[3]}</p><div class="best">★ ${t[4]}</div><div class="tags">${t[5].split(' · ').map(x=>`<span class="tag">${x}</span>`).join('')}</div><a href="${t[6]}" target="_blank" rel="noopener">Official website ↗</a></article>`).join('')||'<p>No matching tools. Try another search.</p>'}
+['search','category','sort'].forEach(id=>document.getElementById(id).addEventListener('input',renderTools));renderTools();
+const flows={
+create:[["1","Understand the requirement","Use ChatGPT or Claude to turn the business request into user stories, acceptance criteria, edge cases and open questions."],["2","Plan before editing","Ask Cursor, Copilot, Claude Code or Codex to inspect the repository and propose a file-by-file plan. Do not allow edits yet."],["3","Implement in small steps","Approve one logical change at a time. Ask for minimal changes that match existing architecture, naming and coding standards."],["4","Verify the result","Ask the agent to run relevant tests and explain failures. Run the tests yourself and inspect the diff before merging."]],
+debug:[["1","Reproduce","Capture exact error text, steps, expected vs actual behaviour, environment and relevant logs. Remove secrets and personal data."],["2","Find root cause","Ask the assistant to trace the failure path and list likely causes with evidence. Request a diagnosis before a patch."],["3","Write a failing test","Create a regression test that reproduces the bug. Confirm it fails before applying the fix."],["4","Fix and validate","Apply the smallest safe fix, rerun regression and full relevant tests, inspect side effects and document the root cause."]],
+manage:[["1","Shape the work","Convert the request into a goal, scope, non-goals, dependencies, risks and measurable acceptance criteria."],["2","Create tickets","Use Jira or Linear to split work into small tasks with owner, priority, estimate and definition of done."],["3","Track delivery","Use AI to summarise updates, identify blockers and draft status reports—but verify facts against tickets and commits."],["4","Capture knowledge","Update Confluence or Notion with decisions, setup steps, API contracts and troubleshooting notes."]],
+ship:[["1","Test early","Generate unit, integration, API and edge-case tests. Ask for missing cases, not just more lines of tests."],["2","Review changes","Use CodeRabbit or Qodo as an additional reviewer. Treat comments as leads; validate each finding."],["3","Check security","Run approved Snyk or equivalent scans, dependency checks, secret scanning and permission reviews."],["4","Release safely","Use CI/CD, staging verification, rollback plans, monitoring and concise release notes. Keep human approval gates."]],
+learn:[["1","Map the repository","Ask an agent to explain entry points, modules, data flow, build commands, tests and external services—with file references."],["2","Trace one feature","Follow one user action from UI through API, business logic, database and response. Ask for a sequence diagram or explanation."],["3","Ask targeted questions","Ask why a pattern exists, where validation happens and which tests protect it. Verify against source code."],["4","Record what you learn","Create a short architecture note and setup guide. Ask a teammate to review it for correctness."]]
+};
+function showFlow(k){document.getElementById('workflowContent').innerHTML=flows[k].map(x=>`<div class="workflow"><div class="num">${x[0]}</div><div><h3>${x[1]}</h3><p>${x[2]}</p></div></div>`).join('')}
+document.querySelectorAll('[data-flow]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-flow]').forEach(x=>x.classList.remove('active'));b.classList.add('active');showFlow(b.dataset.flow)});showFlow('create');
+const prompts=[
+["Feature implementation","You are a senior engineer working in my existing codebase. First inspect the relevant files and explain the current design. Do not edit yet. Requirement: [FEATURE]. Constraints: [STACK, STYLE, SECURITY]. Give a minimal implementation plan, files to change, risks and tests. Wait for approval before coding."],
+["Root-cause debugging","Investigate this defect: [ERROR + REPRO STEPS]. Expected: [EXPECTED]. Actual: [ACTUAL]. Environment: [ENV]. First trace the execution path and rank likely causes with evidence. Do not change code yet. Then propose a regression test and the smallest safe fix."],
+["Code review","Review this diff as a careful senior reviewer. Focus on correctness, security, data loss, concurrency, performance and maintainability. Report only actionable findings with severity, file/line, impact and a concrete test. Do not rewrite code or invent issues."],
+["API test design","For this API [METHOD + ENDPOINT + CONTRACT], create a test matrix covering success, validation, auth, permissions, boundary values, malformed input, rate limits and server failures. Include example requests, expected status and response assertions."],
+["Sprint planning","Convert this requirement into implementation tickets: [REQUIREMENT]. Include user story, acceptance criteria, dependencies, risks, test tasks, priority and definition of done. Keep each ticket small enough to complete independently."],
+["Documentation","Read the implementation and draft developer documentation for [MODULE]. Include purpose, architecture, setup, configuration names (never values/secrets), API or function contracts, examples, error handling and troubleshooting. Mark anything you cannot verify."]
+];
+document.getElementById('promptGrid').innerHTML=prompts.map((p,i)=>`<div class="card"><h3>${p[0]}</h3><div class="prompt" id="p${i}">${p[1]}</div><button class="btn copy" data-copy="${i}">Copy prompt</button></div>`).join('');
+document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=async()=>{let s=document.getElementById('p'+b.dataset.copy).innerText;try{await navigator.clipboard.writeText(s);b.textContent='Copied ✓'}catch(e){b.textContent='Select and copy text'}});
+const checks=[...document.querySelectorAll('#checks input')];checks.forEach(x=>x.onchange=()=>document.getElementById('progress').textContent=checks.filter(y=>y.checked).length+' of 7 checks complete');
+const quiz=[["A coding agent proposes a fix but no test. What should you do?",["Merge if the code looks clean","Create or run a regression test and inspect the diff","Assume the agent verified it"],1,"Correct. A plausible patch is not proof; verify behaviour with tests and review."],["What should you paste into a public AI chat?",["Production API key","Customer database export","Sanitised error message and minimal relevant code, if policy permits"],2,"Correct. Minimise data and follow company-approved tool and data policies."],["What is the best first step when debugging?",["Ask AI to rewrite the whole module","Capture reproduction steps and expected vs actual behaviour","Disable the failing test"],1,"Correct. A precise reproduction gives the investigation evidence."],["Who is accountable for code shipped to production?",["The AI tool","The developer and organisation","The model provider"],1,"Correct. Human engineering review and organisational controls remain essential."]];
+let qi=0;function loadQuiz(){let q=quiz[qi];document.getElementById('question').textContent=`${qi+1}/${quiz.length} · ${q[0]}`;document.getElementById('answers').innerHTML=q[1].map((a,i)=>`<button class="option" data-i="${i}">${a}</button>`).join('');document.getElementById('feedback').textContent='';document.getElementById('next').style.display='none';document.querySelectorAll('.option').forEach(b=>b.onclick=()=>{document.querySelectorAll('.option').forEach(x=>x.disabled=true);document.getElementById('feedback').textContent=Number(b.dataset.i)===q[2]?q[3]:'Not quite. '+q[3];document.getElementById('next').style.display='inline-block'})}
+document.getElementById('next').onclick=()=>{qi=(qi+1)%quiz.length;loadQuiz()};loadQuiz();
+</script></body></html>

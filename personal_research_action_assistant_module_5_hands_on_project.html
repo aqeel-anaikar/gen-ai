@@ -1,0 +1,1867 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Personal Research &amp; Action Assistant — Module 5 Hands-On Project (Ollama + Qwen 3)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    /* =========================================
+       DESIGN TOKENS (Crisp Light Default + Dark)
+       ========================================= */
+    :root {
+      --bg: #f8fafc;
+      --bg-elevated: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --border: #e2e8f0;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --accent-soft: #eff6ff;
+      --accent-text: #1e40af;
+      --success: #059669;
+      --success-soft: #ecfdf5;
+      --warn: #d97706;
+      --warn-soft: #fffbeb;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --code-bg: #0f172a;
+      --code-header: #1e293b;
+      --code-text: #e2e8f0;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.07);
+      --radius: 14px;
+      --radius-sm: 10px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --bg-elevated: #111827;
+      --bg-subtle: #1e293b;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border: #263244;
+      --accent: #3b82f6;
+      --accent-hover: #60a5fa;
+      --accent-soft: rgba(59, 130, 246, 0.16);
+      --accent-text: #93c5fd;
+      --success: #34d399;
+      --success-soft: rgba(16, 185, 129, 0.14);
+      --warn: #fbbf24;
+      --warn-soft: rgba(245, 158, 11, 0.14);
+      --danger: #f87171;
+      --danger-soft: rgba(239, 68, 68, 0.14);
+      --code-bg: #020617;
+      --code-header: #0f172a;
+      --code-text: #e2e8f0;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 86px;
+    }
+
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      transition: background 0.2s ease, color 0.2s ease;
+      overflow-x: hidden;
+    }
+
+    /* =========================================
+       SCROLL PROGRESS BAR & STICKY NAV
+       ========================================= */
+    .progress-track {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 3px;
+      z-index: 1000;
+      background: transparent;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), #06b6d4);
+      transition: width 0.1s linear;
+    }
+
+    .site-nav {
+      position: sticky;
+      top: 0;
+      z-index: 999;
+      background: color-mix(in srgb, var(--bg-elevated) 90%, transparent);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0.72rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.85rem;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 700;
+      font-size: 0.94rem;
+    }
+
+    .brand-badge {
+      background: var(--accent);
+      color: #fff;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 0.22rem 0.55rem;
+      border-radius: 999px;
+      letter-spacing: 0.04em;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+      flex-wrap: wrap;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: var(--text-muted);
+      font-size: 0.83rem;
+      font-weight: 500;
+      padding: 0.38rem 0.62rem;
+      border-radius: 8px;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .nav-links a:hover,
+    .nav-links a.active {
+      background: var(--accent-soft);
+      color: var(--accent-text);
+    }
+
+    .theme-btn {
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text);
+      padding: 0.38rem 0.72rem;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.38rem;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .theme-btn:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    /* =========================================
+       LAYOUT & TYPOGRAPHY
+       ========================================= */
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 2rem 1.25rem 4rem;
+    }
+
+    .hero {
+      padding: 2.8rem 0 2.2rem;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 2.6rem;
+    }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      background: var(--accent-soft);
+      color: var(--accent-text);
+      font-size: 0.79rem;
+      font-weight: 600;
+      padding: 0.3rem 0.75rem;
+      border-radius: 999px;
+      margin-bottom: 0.95rem;
+    }
+
+    .hero h1 {
+      font-size: clamp(1.9rem, 4vw, 2.85rem);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.18;
+      margin-bottom: 0.8rem;
+    }
+
+    .hero p.subtitle {
+      font-size: 1.07rem;
+      color: var(--text-muted);
+      max-width: 790px;
+      margin-bottom: 1.3rem;
+    }
+
+    .hero-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .pill {
+      font-size: 0.79rem;
+      font-weight: 500;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      padding: 0.3rem 0.75rem;
+      border-radius: 999px;
+      color: var(--text-muted);
+    }
+
+    section.project-section {
+      margin-bottom: 3.4rem;
+      scroll-margin-top: 84px;
+    }
+
+    .section-header {
+      margin-bottom: 1.25rem;
+    }
+
+    .section-tag {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin-bottom: 0.3rem;
+    }
+
+    .section-header h2 {
+      font-size: clamp(1.4rem, 2.5vw, 1.9rem);
+      font-weight: 750;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.35rem;
+    }
+
+    .section-header p {
+      color: var(--text-muted);
+      max-width: 780px;
+    }
+
+    /* =========================================
+       CARDS, GRIDS & ARCHITECTURE FLOW
+       ========================================= */
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1.05rem;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.05rem;
+    }
+
+    @media (max-width: 880px) {
+      .grid-3, .grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.3rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card h3 {
+      font-size: 1.02rem;
+      font-weight: 700;
+      margin-bottom: 0.45rem;
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .card p {
+      color: var(--text-muted);
+      font-size: 0.93rem;
+    }
+
+    .card.highlight {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .arch-flow {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.35rem 1.2rem;
+      margin-top: 1.35rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .arch-node {
+      flex: 1 1 140px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.85rem 0.75rem;
+      text-align: center;
+      min-width: 135px;
+    }
+
+    .arch-node.accent {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    .arch-node.warn {
+      background: var(--warn-soft);
+      border-color: var(--warn);
+    }
+
+    .arch-node strong {
+      display: block;
+      font-size: 0.84rem;
+      color: var(--text);
+      margin-bottom: 0.2rem;
+    }
+
+    .arch-node span {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .arch-arrow {
+      font-weight: 800;
+      color: var(--accent);
+      font-size: 1.15rem;
+      user-select: none;
+    }
+
+    @media (max-width: 760px) {
+      .arch-flow {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .arch-arrow {
+        text-align: center;
+        transform: rotate(90deg);
+      }
+    }
+
+    .callout {
+      border-left: 4px solid var(--accent);
+      background: var(--accent-soft);
+      padding: 0.95rem 1.15rem;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      margin: 1.15rem 0;
+      font-size: 0.93rem;
+    }
+
+    .callout.warn {
+      border-left-color: var(--warn);
+      background: var(--warn-soft);
+    }
+
+    .callout.success {
+      border-left-color: var(--success);
+      background: var(--success-soft);
+    }
+
+    /* =========================================
+       TABS & BUTTONS
+       ========================================= */
+    .tab-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 600;
+      padding: 0.5rem 0.92rem;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      border-color: var(--accent);
+      color: var(--text);
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+      border: none;
+      font-family: inherit;
+      font-size: 0.87rem;
+      font-weight: 600;
+      padding: 0.54rem 1.05rem;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .btn-primary:hover { background: var(--accent-hover); }
+
+    .btn-success {
+      background: var(--success);
+      color: #ffffff;
+      border: none;
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 600;
+      padding: 0.5rem 0.95rem;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #ffffff;
+      border: none;
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 600;
+      padding: 0.5rem 0.95rem;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .btn-secondary {
+      background: var(--bg-elevated);
+      color: var(--text);
+      border: 1px solid var(--border);
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 0.5rem 0.92rem;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .btn-primary:disabled,
+    .btn-secondary:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* =========================================
+       CODE BLOCKS WITH COPY BUTTON
+       ========================================= */
+    .code-block {
+      background: var(--code-bg);
+      border-radius: var(--radius);
+      overflow: hidden;
+      border: 1px solid #1e293b;
+      margin: 1rem 0;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .code-header {
+      background: var(--code-header);
+      padding: 0.58rem 0.95rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #334155;
+      color: #cbd5e1;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.79rem;
+    }
+
+    .copy-btn {
+      background: #334155;
+      color: #f8fafc;
+      border: none;
+      border-radius: 6px;
+      padding: 0.28rem 0.65rem;
+      font-family: "Inter", sans-serif;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .copy-btn:hover { background: var(--accent); }
+    .copy-btn.copied { background: #059669; }
+
+    pre {
+      margin: 0;
+      padding: 1rem 1.15rem;
+      overflow-x: auto;
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.82rem;
+      line-height: 1.6;
+      color: var(--code-text);
+      tab-size: 4;
+    }
+
+    code.inline {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.84em;
+      background: var(--bg-subtle);
+      color: var(--accent-text);
+      padding: 0.12rem 0.36rem;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+    }
+
+    /* =========================================
+       INTERACTIVE SIMULATOR (Section 4)
+       ========================================= */
+    .sim-box {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.35rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .sim-layout {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 1.1rem;
+      margin-top: 1rem;
+    }
+
+    @media (max-width: 900px) {
+      .sim-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .trace-list {
+      display: grid;
+      gap: 0.7rem;
+    }
+
+    .trace-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.85rem 0.95rem;
+      background: var(--bg-subtle);
+      transition: all 0.2s ease;
+    }
+
+    .trace-card.reason { border-left: 4px solid var(--accent); }
+    .trace-card.act { border-left: 4px solid #0891b2; }
+    .trace-card.observe { border-left: 4px solid var(--success); }
+    .trace-card.hitl { border-left: 4px solid var(--warn); background: var(--warn-soft); }
+    .trace-card.final { border-left: 4px solid var(--accent); background: var(--accent-soft); }
+    .trace-card.error { border-left: 4px solid var(--danger); background: var(--danger-soft); }
+
+    .trace-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 0.25rem;
+      color: var(--text);
+    }
+
+    .trace-card pre.mini {
+      background: var(--code-bg);
+      color: var(--code-text);
+      padding: 0.58rem 0.75rem;
+      border-radius: 7px;
+      margin-top: 0.4rem;
+      font-size: 0.77rem;
+    }
+
+    .scratchpad {
+      background: var(--code-bg);
+      color: #e2e8f0;
+      border-radius: var(--radius-sm);
+      padding: 0.9rem;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.76rem;
+      max-height: 410px;
+      overflow-y: auto;
+      line-height: 1.5;
+      border: 1px solid #334155;
+    }
+
+    .msg-item {
+      padding: 0.48rem 0.62rem;
+      border-radius: 6px;
+      margin-bottom: 0.5rem;
+      border-left: 3px solid #64748b;
+      background: rgba(255, 255, 255, 0.04);
+      word-break: break-word;
+    }
+
+    .msg-item.system { border-left-color: #94a3b8; }
+    .msg-item.user { border-left-color: #38bdf8; }
+    .msg-item.assistant { border-left-color: #818cf8; }
+    .msg-item.tool { border-left-color: #34d399; }
+
+    /* =========================================
+       CHECKLIST & QUIZ
+       ========================================= */
+    .badge-inline {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.16rem 0.52rem;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent-text);
+    }
+
+    .checklist-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.72rem;
+      padding: 0.74rem 0.9rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--bg-elevated);
+      margin-bottom: 0.55rem;
+      cursor: pointer;
+      transition: border-color 0.15s;
+      font-size: 0.92rem;
+    }
+
+    .checklist-item:hover { border-color: var(--accent); }
+
+    .checklist-item input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin-top: 0.18rem;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .checklist-item.done span {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    .quiz-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.2rem;
+      margin-bottom: 1rem;
+    }
+
+    .quiz-options {
+      display: grid;
+      gap: 0.48rem;
+      margin-top: 0.7rem;
+    }
+
+    .quiz-opt {
+      text-align: left;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text);
+      padding: 0.62rem 0.88rem;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.89rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .quiz-opt:hover { border-color: var(--accent); }
+
+    .quiz-opt.correct {
+      background: var(--success-soft);
+      border-color: var(--success);
+      font-weight: 600;
+    }
+
+    .quiz-opt.wrong {
+      background: var(--danger-soft);
+      border-color: var(--danger);
+    }
+
+    .quiz-feedback {
+      margin-top: 0.6rem;
+      font-size: 0.87rem;
+      padding: 0.62rem 0.82rem;
+      border-radius: 8px;
+      display: none;
+    }
+
+    .quiz-feedback.show { display: block; }
+    .quiz-feedback.correct {
+      background: var(--success-soft);
+      border: 1px solid var(--success);
+    }
+    .quiz-feedback.wrong {
+      background: var(--danger-soft);
+      border: 1px solid var(--danger);
+    }
+
+    .footer {
+      border-top: 1px solid var(--border);
+      padding: 2rem 1.25rem;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.87rem;
+    }
+  </style>
+</head>
+<body>
+  <!-- Scroll Progress Bar -->
+  <div class="progress-track">
+    <div class="progress-fill" id="progressFill"></div>
+  </div>
+
+  <!-- Sticky Navigation Bar -->
+  <header class="site-nav">
+    <div class="nav-inner">
+      <a href="#top" class="brand">
+        <span class="brand-badge">MODULE 5 PROJECT</span>
+        <span>Personal Research &amp; Action Assistant</span>
+      </a>
+      <nav class="nav-links" aria-label="Section navigation">
+        <a href="#overview">Overview</a>
+        <a href="#step-1">1. Setup</a>
+        <a href="#step-2">2. Tools</a>
+        <a href="#step-3">3. ReAct Agent</a>
+        <a href="#step-4">4. Live Demo</a>
+        <a href="#step-5">5. Checklist &amp; Quiz</a>
+      </nav>
+      <button class="theme-btn" id="themeToggle" aria-label="Toggle Light/Dark mode">
+        <span id="themeIcon">🌙</span>
+        <span id="themeLabel">Dark</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="container" id="top">
+    <!-- Hero Section -->
+    <div class="hero">
+      <div class="hero-eyebrow">🚀 Hands-On Capstone • Ollama + Qwen 3 • Cross-Platform</div>
+      <h1>Personal Research &amp; Action Assistant</h1>
+      <p class="subtitle">
+        Build a real AI agent that searches the live web for current news (<strong>zero API key</strong> with <code class="inline">ddgs</code>), summarizes findings with <strong>Qwen 3</strong>, and either saves a clean Markdown report locally or sends an email via Gmail SMTP behind a <strong>Human-in-the-Loop (HITL)</strong> safety gate.
+      </p>
+      <div class="hero-pills">
+        <span class="pill">💻 Windows, macOS &amp; Linux Mint</span>
+        <span class="pill">🔍 Free Live Web Search (<code class="inline">ddgs</code>)</span>
+        <span class="pill">📄 Safe Local Markdown Reports</span>
+        <span class="pill">🛡️ HITL Approval Gate for Emails</span>
+      </div>
+
+      <!-- Visual Architecture Flow Diagram -->
+      <div class="arch-flow" aria-label="Agent architecture flow diagram">
+        <div class="arch-node">
+          <strong>1. User Goal</strong>
+          <span>"Research AI news &amp; save or email"</span>
+        </div>
+        <div class="arch-arrow">→</div>
+        <div class="arch-node accent">
+          <strong>2. Qwen 3 ReAct Agent</strong>
+          <span>Reason → Act → Observe loop</span>
+        </div>
+        <div class="arch-arrow">→</div>
+        <div class="arch-node">
+          <strong>3. Tool 1: Web Search</strong>
+          <span><code class="inline">ddgs</code> live news results</span>
+        </div>
+        <div class="arch-arrow">→</div>
+        <div class="arch-node">
+          <strong>4. Tool 2: Save File</strong>
+          <span><code class="inline">reports/*.md</code> (UTF-8)</span>
+        </div>
+        <div class="arch-arrow">→</div>
+        <div class="arch-node warn">
+          <strong>5. Tool 3: Send Email</strong>
+          <span>Gmail SMTP + HITL approval</span>
+        </div>
+        <div class="arch-arrow">→</div>
+        <div class="arch-node accent">
+          <strong>6. Final Summary</strong>
+          <span>Clear action report to user</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- =========================================
+         SECTION 0: OVERVIEW
+         ========================================= -->
+    <section class="project-section" id="overview">
+      <div class="section-header">
+        <span class="section-tag">Overview • What You Are Building</span>
+        <h2>How This Assistant Works in Plain English</h2>
+        <p>Instead of copying and pasting links into a chatbox, your local Qwen 3 agent coordinates three focused Python tools automatically.</p>
+      </div>
+
+      <div class="grid-3">
+        <div class="card">
+          <h3>🔎 1. Search Live News</h3>
+          <p>
+            Calls DuckDuckGo Search via <code class="inline">ddgs</code> to fetch fresh titles, URLs, and short snippets — free, local, and requires zero API keys.
+          </p>
+        </div>
+        <div class="card highlight">
+          <h3>📝 2. Summarize &amp; Save</h3>
+          <p>
+            Reads the search results, writes a structured Markdown briefing with bullet points and sources, and safely writes it inside a <code class="inline">reports/</code> folder.
+          </p>
+        </div>
+        <div class="card">
+          <h3>✉️ 3. Send Email Safely</h3>
+          <p>
+            Uses Python's built-in <code class="inline">smtplib</code> for Gmail SMTP, pausing at a <strong>Human-in-the-Loop</strong> prompt so nothing is ever emailed without your explicit <code class="inline">y</code> approval.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================
+         STEP 1: ENVIRONMENT SETUP (OS SWITCHER)
+         ========================================= -->
+    <section class="project-section" id="step-1">
+      <div class="section-header">
+        <span class="section-tag">Step 1 • Environment Setup</span>
+        <h2>Set Up Ollama, Qwen 3 &amp; <code class="inline">ddgs</code></h2>
+        <p>Pick your operating system below. Once installed, the Python code in Steps 2 and 3 runs <strong>identically</strong> on Windows, macOS, and Linux Mint.</p>
+      </div>
+
+      <div class="tab-row" role="tablist" aria-label="Operating System Setup">
+        <button class="tab-btn active" data-os="win">🪟 Windows (PowerShell)</button>
+        <button class="tab-btn" data-os="mac">🍎 macOS (Terminal)</button>
+        <button class="tab-btn" data-os="linux">🐧 Linux Mint (Terminal)</button>
+      </div>
+
+      <div class="code-block">
+        <div class="code-header">
+          <span id="osHeader">Windows PowerShell — Create venv, install ollama + ddgs &amp; pull Qwen 3</span>
+          <button class="copy-btn" data-copy="osCode">Copy Code</button>
+        </div>
+        <pre id="osCode"># 1. Create a project folder and Python virtual environment
+mkdir research_agent
+cd research_agent
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+
+# 2. Install the Ollama SDK and DuckDuckGo Search (ddgs)
+pip install ollama ddgs
+
+# 3. Pull a Qwen 3 model (pick one based on your RAM)
+ollama pull qwen3:1.7b   # Recommended balance (fast + reliable tool calls)
+# ollama pull qwen3:0.6b # Ultra-lightweight (4-8 GB RAM)
+# ollama pull qwen3:4b   # Stronger summarization (8-16 GB RAM)</pre>
+      </div>
+
+      <div class="callout">
+        <strong>Why use the <code class="inline">ddgs</code> package?</strong> Most web search APIs require credit cards, API keys, or strict monthly quotas. The open-source <code class="inline">ddgs</code> library queries DuckDuckGo directly from Python with <strong>zero API keys</strong>, making it ideal for hands-on learning and local AI agents.
+      </div>
+    </section>
+
+    <!-- =========================================
+         STEP 2: BUILD THE 3 PRACTICAL TOOLS
+         ========================================= -->
+    <section class="project-section" id="step-2">
+      <div class="section-header">
+        <span class="section-tag">Step 2 • The 3 Practical Tools</span>
+        <h2>Build Focused, Safe Python Tools</h2>
+        <p>Every tool uses clear <strong>type hints</strong>, crisp <strong>docstrings</strong>, and returns a dictionary (including clean <code class="inline">{"error": "..."}</code> dicts on failure instead of crashing).</p>
+      </div>
+
+      <!-- Tool 1 -->
+      <div class="card" style="margin-bottom:1.1rem;">
+        <h3>Tool 1: Live Web Search (<code class="inline">search_web_news</code>)</h3>
+        <p>Searches current news headlines and returns structured titles, URLs, and snippets for Qwen 3 to read.</p>
+        <div class="code-block">
+          <div class="code-header">
+            <span>Tool 1 — search_web_news (from ddgs import DDGS)</span>
+            <button class="copy-btn" data-copy="codeTool1">Copy Code</button>
+          </div>
+          <pre id="codeTool1">from ddgs import DDGS
+
+
+def search_web_news(query: str, max_results: int = 5) -> dict:
+    """Search the web for recent news articles and return titles, URLs, and snippets.
+
+    Args:
+        query: Specific search phrase, e.g., 'open source AI models news'.
+        max_results: Number of articles to fetch (between 1 and 10).
+    """
+    clean_query = query.strip()
+    if not clean_query:
+        return {"error": "Search query cannot be empty."}
+
+    limit = max(1, min(int(max_results), 10))
+    try:
+        results = list(DDGS().news(clean_query, max_results=limit))
+        if not results:
+            return {"error": f"No news articles found for '{clean_query}'."}
+
+        formatted = [
+            {
+                "title": item.get("title", ""),
+                "url": item.get("url", ""),
+                "source": item.get("source", ""),
+                "date": item.get("date", ""),
+                "snippet": item.get("body", ""),
+            }
+            for item in results
+        ]
+        return {"query": clean_query, "count": len(formatted), "articles": formatted}
+    except Exception as exc:
+        return {"error": f"Web search failed: {exc}"}</pre>
+        </div>
+      </div>
+
+      <!-- Tool 2 -->
+      <div class="card" style="margin-bottom:1.1rem;">
+        <h3>Tool 2: Save Markdown Report (<code class="inline">save_report_to_file</code>)</h3>
+        <p>Sanitizes the filename so the LLM can never write outside the <code class="inline">reports/</code> folder (prevents path-traversal bugs like <code class="inline">../../file</code>).</p>
+        <div class="code-block">
+          <div class="code-header">
+            <span>Tool 2 — save_report_to_file (Safe UTF-8 Markdown Writer)</span>
+            <button class="copy-btn" data-copy="codeTool2">Copy Code</button>
+          </div>
+          <pre id="codeTool2">from pathlib import Path
+import re
+
+
+def save_report_to_file(filename: str, content: str) -> dict:
+    """Save a Markdown research report safely inside the local 'reports/' folder.
+
+    Args:
+        filename: Short file name, e.g., 'ai_news_report.md'.
+        content: Complete Markdown report text to save.
+    """
+    if not content or not content.strip():
+        return {"error": "Report content is empty; nothing was saved."}
+
+    # Strip folders and unsafe characters to prevent path traversal
+    base_name = Path(filename.strip()).name
+    safe_name = re.sub(r"[^a-zA-Z0-9._-]", "_", base_name)
+    if not safe_name.endswith(".md"):
+        safe_name = f"{safe_name}.md"
+
+    reports_dir = Path("reports")
+    reports_dir.mkdir(parents=True, exist_ok=True)
+    file_path = reports_dir / safe_name
+
+    try:
+        file_path.write_text(content, encoding="utf-8")
+        return {
+            "status": "saved",
+            "path": str(file_path.resolve()),
+            "bytes_written": len(content.encode("utf-8")),
+        }
+    except Exception as exc:
+        return {"error": f"Failed to save report: {exc}"}</pre>
+        </div>
+      </div>
+
+      <!-- Tool 3 -->
+      <div class="card">
+        <h3>Tool 3: Send Email with HITL Safety Gate (<code class="inline">send_email_report</code>)</h3>
+        <p>
+          Reads <code class="inline">GMAIL_USER</code> and <code class="inline">GMAIL_APP_PASSWORD</code> from environment variables, pauses for human approval via <code class="inline">input()</code>, and automatically falls back to a safe <strong>dry-run preview</strong> if credentials aren't configured yet.
+        </p>
+        <div class="code-block">
+          <div class="code-header">
+            <span>Tool 3 — send_email_report (Gmail SMTP + Human-in-the-Loop Gate)</span>
+            <button class="copy-btn" data-copy="codeTool3">Copy Code</button>
+          </div>
+          <pre id="codeTool3">import os
+import smtplib
+from email.message import EmailMessage
+
+
+def send_email_report(recipient_email: str, subject: str, body: str) -> dict:
+    """Send a research summary email via Gmail SMTP after human approval.
+
+    Args:
+        recipient_email: Destination email address, e.g., 'you@example.com'.
+        subject: Concise subject line for the report email.
+        body: Plain-text or Markdown email body containing the summary.
+    """
+    if "@" not in recipient_email or not recipient_email.strip():
+        return {"error": f"Invalid recipient email: '{recipient_email}'."}
+
+    # Human-in-the-Loop (HITL) safety gate — NEVER send silently!
+    print("\n" + "=" * 54)
+    print("APPROVAL REQUIRED BEFORE SENDING EMAIL")
+    print(f"To:      {recipient_email}")
+    print(f"Subject: {subject}")
+    print(f"Preview: {body[:220]}{'...' if len(body) > 220 else ''}")
+    print("=" * 54)
+    choice = input("Send this email? (y/n): ").strip().lower()
+    if choice not in {"y", "yes"}:
+        return {"status": "cancelled_by_user", "reason": "User denied email approval."}
+
+    gmail_user = os.getenv("GMAIL_USER")
+    gmail_pass = os.getenv("GMAIL_APP_PASSWORD")
+
+    # Safe dry-run mode if Gmail credentials are not configured yet
+    if not gmail_user or not gmail_pass:
+        return {
+            "status": "dry_run_preview",
+            "message": (
+                "GMAIL_USER or GMAIL_APP_PASSWORD is not set. "
+                "Email was approved but NOT sent over SMTP."
+            ),
+            "recipient": recipient_email,
+            "subject": subject,
+        }
+
+    msg = EmailMessage()
+    msg["From"] = gmail_user
+    msg["To"] = recipient_email
+    msg["Subject"] = subject
+    msg.set_content(body)
+
+    try:
+        with smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=15) as smtp:
+            smtp.login(gmail_user, gmail_pass)
+            smtp.send_message(msg)
+        return {"status": "sent", "recipient": recipient_email, "subject": subject}
+    except Exception as exc:
+        return {"error": f"SMTP send failed: {exc}"}</pre>
+        </div>
+
+        <div class="callout warn" style="margin-top:0.85rem; margin-bottom:0;">
+          <strong>How to set Gmail credentials later (optional):</strong> Never hardcode passwords in Python! Use a Google <strong>App Password</strong> and set <code class="inline">GMAIL_USER</code> and <code class="inline">GMAIL_APP_PASSWORD</code> as environment variables in your terminal.
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================
+         STEP 3: COMPLETE REACT AGENT SCRIPT
+         ========================================= -->
+    <section class="project-section" id="step-3">
+      <div class="section-header">
+        <span class="section-tag">Step 3 • Complete Runnable Agent</span>
+        <h2>Full ReAct Script (<code class="inline">research_assistant.py</code>)</h2>
+        <p>Save this single file and run <code class="inline">python research_assistant.py</code>. It combines all three tools with a bounded <code class="inline">MAX_STEPS = 6</code> ReAct loop and a friendly CLI prompt.</p>
+      </div>
+
+      <div class="code-block">
+        <div class="code-header">
+          <span>research_assistant.py — Complete Personal Research &amp; Action Assistant</span>
+          <button class="copy-btn" data-copy="codeFullAgent">Copy Code</button>
+        </div>
+        <pre id="codeFullAgent">import os
+import re
+import smtplib
+from email.message import EmailMessage
+from pathlib import Path
+
+from ddgs import DDGS
+from ollama import chat
+
+MODEL = "qwen3:1.7b"  # Or "qwen3:0.6b" / "qwen3:4b" depending on RAM
+MAX_STEPS = 6         # Safety cap to prevent infinite tool loops
+
+
+# =========================================================
+# 1. DEFINE PRACTICAL TOOLS
+# =========================================================
+def search_web_news(query: str, max_results: int = 5) -> dict:
+    """Search the web for recent news articles and return titles, URLs, and snippets.
+
+    Args:
+        query: Specific search phrase, e.g., 'open source AI models news'.
+        max_results: Number of articles to fetch (between 1 and 10).
+    """
+    clean_query = query.strip()
+    if not clean_query:
+        return {"error": "Search query cannot be empty."}
+
+    limit = max(1, min(int(max_results), 10))
+    try:
+        results = list(DDGS().news(clean_query, max_results=limit))
+        if not results:
+            return {"error": f"No news articles found for '{clean_query}'."}
+
+        formatted = [
+            {
+                "title": item.get("title", ""),
+                "url": item.get("url", ""),
+                "source": item.get("source", ""),
+                "date": item.get("date", ""),
+                "snippet": item.get("body", ""),
+            }
+            for item in results
+        ]
+        return {"query": clean_query, "count": len(formatted), "articles": formatted}
+    except Exception as exc:
+        return {"error": f"Web search failed: {exc}"}
+
+
+def save_report_to_file(filename: str, content: str) -> dict:
+    """Save a Markdown research report safely inside the local 'reports/' folder.
+
+    Args:
+        filename: Short file name, e.g., 'ai_news_report.md'.
+        content: Complete Markdown report text to save.
+    """
+    if not content or not content.strip():
+        return {"error": "Report content is empty; nothing was saved."}
+
+    base_name = Path(filename.strip()).name
+    safe_name = re.sub(r"[^a-zA-Z0-9._-]", "_", base_name)
+    if not safe_name.endswith(".md"):
+        safe_name = f"{safe_name}.md"
+
+    reports_dir = Path("reports")
+    reports_dir.mkdir(parents=True, exist_ok=True)
+    file_path = reports_dir / safe_name
+
+    try:
+        file_path.write_text(content, encoding="utf-8")
+        return {
+            "status": "saved",
+            "path": str(file_path.resolve()),
+            "bytes_written": len(content.encode("utf-8")),
+        }
+    except Exception as exc:
+        return {"error": f"Failed to save report: {exc}"}
+
+
+def send_email_report(recipient_email: str, subject: str, body: str) -> dict:
+    """Send a research summary email via Gmail SMTP after human approval.
+
+    Args:
+        recipient_email: Destination email address, e.g., 'you@example.com'.
+        subject: Concise subject line for the report email.
+        body: Plain-text or Markdown email body containing the summary.
+    """
+    if "@" not in recipient_email or not recipient_email.strip():
+        return {"error": f"Invalid recipient email: '{recipient_email}'."}
+
+    print("\n" + "=" * 54)
+    print("APPROVAL REQUIRED BEFORE SENDING EMAIL")
+    print(f"To:      {recipient_email}")
+    print(f"Subject: {subject}")
+    print(f"Preview: {body[:220]}{'...' if len(body) > 220 else ''}")
+    print("=" * 54)
+    choice = input("Send this email? (y/n): ").strip().lower()
+    if choice not in {"y", "yes"}:
+        return {"status": "cancelled_by_user", "reason": "User denied email approval."}
+
+    gmail_user = os.getenv("GMAIL_USER")
+    gmail_pass = os.getenv("GMAIL_APP_PASSWORD")
+    if not gmail_user or not gmail_pass:
+        return {
+            "status": "dry_run_preview",
+            "message": "GMAIL_USER/GMAIL_APP_PASSWORD not set; email approved but not sent.",
+            "recipient": recipient_email,
+            "subject": subject,
+        }
+
+    msg = EmailMessage()
+    msg["From"] = gmail_user
+    msg["To"] = recipient_email
+    msg["Subject"] = subject
+    msg.set_content(body)
+
+    try:
+        with smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=15) as smtp:
+            smtp.login(gmail_user, gmail_pass)
+            smtp.send_message(msg)
+        return {"status": "sent", "recipient": recipient_email, "subject": subject}
+    except Exception as exc:
+        return {"error": f"SMTP send failed: {exc}"}
+
+
+TOOL_MAP = {
+    "search_web_news": search_web_news,
+    "save_report_to_file": save_report_to_file,
+    "send_email_report": send_email_report,
+}
+TOOLS = list(TOOL_MAP.values())
+
+
+# =========================================================
+# 2. REACT AGENT LOOP (Reason -> Act -> Observe)
+# =========================================================
+def run_research_assistant(goal: str) -> str:
+    messages = [
+        {
+            "role": "system",
+            "content": (
+                "You are a Personal Research & Action Assistant. "
+                "When asked about recent news, call search_web_news first. "
+                "Read the observed results carefully, summarize key findings with source links, "
+                "and ONLY call save_report_to_file or send_email_report when requested. "
+                "If a tool returns an error or cancellation, report it honestly."
+            ),
+        },
+        {"role": "user", "content": goal},
+    ]
+
+    for step in range(1, MAX_STEPS + 1):
+        print(f"\n[Step {step}/{MAX_STEPS}] Reasoning with {MODEL}...")
+        response = chat(
+            model=MODEL,
+            messages=messages,
+            tools=TOOLS,
+            think=False,
+        )
+        assistant_msg = response.message
+        messages.append(assistant_msg)
+
+        # No more tool calls -> goal is complete!
+        if not assistant_msg.tool_calls:
+            return assistant_msg.content or "Done."
+
+        # Execute each requested tool and append observation
+        for call in assistant_msg.tool_calls:
+            fn_name = call.function.name
+            fn_args = call.function.arguments or {}
+            print(f"  [ACT]     {fn_name}({fn_args})")
+
+            fn = TOOL_MAP.get(fn_name)
+            if not fn:
+                observation = {"error": f"Unknown tool: {fn_name}"}
+            else:
+                try:
+                    observation = fn(**fn_args)
+                except Exception as exc:
+                    observation = {"error": f"Tool execution error: {exc}"}
+
+            print(f"  [OBSERVE] {str(observation)[:240]}")
+
+            messages.append(
+                {
+                    "role": "tool",
+                    "tool_name": fn_name,
+                    "content": str(observation),
+                }
+            )
+
+    return "Stopped: reached MAX_STEPS before completing the goal."
+
+
+# =========================================================
+# 3. INTERACTIVE CLI LOOP
+# =========================================================
+if __name__ == "__main__":
+    print("Personal Research & Action Assistant ready! Type 'exit' to quit.")
+    while True:
+        user_goal = input("\nYou: ").strip()
+        if user_goal.lower() in {"exit", "quit"}:
+            break
+        if not user_goal:
+            continue
+        answer = run_research_assistant(user_goal)
+        print(f"\nAssistant:\n{answer}")</pre>
+      </div>
+
+      <div class="callout success">
+        <strong>How Qwen 3 decides the sequence automatically:</strong><br />
+        1. It sees <em>"recent AI news"</em> in your prompt → calls <code class="inline">search_web_news</code> first.<br />
+        2. After observing the headlines &amp; snippets, it drafts a clean Markdown summary in its context.<br />
+        3. Then it calls <code class="inline">save_report_to_file</code> (if you asked to save) or <code class="inline">send_email_report</code> (if you asked to email, triggering your HITL confirmation gate).
+      </div>
+    </section>
+
+    <!-- =========================================
+         STEP 4: INTERACTIVE LIVE DEMO SANDBOX
+         ========================================= -->
+    <section class="project-section" id="step-4">
+      <div class="section-header">
+        <span class="section-tag">Step 4 • Interactive Live Demo Sandbox</span>
+        <h2>Test All 3 Scenarios Before Running Locally</h2>
+        <p>Click a scenario below to animate the <strong>[REASON] → [ACT] → [OBSERVE]</strong> trace and inspect the live <code class="inline">messages</code> scratchpad — including an interactive <strong>Approve / Deny</strong> Human-in-the-Loop gate.</p>
+      </div>
+
+      <div class="sim-box">
+        <div class="tab-row" role="tablist" aria-label="Simulator Scenarios">
+          <button class="tab-btn active" data-scenario="save">📄 a) Research &amp; Save Report</button>
+          <button class="tab-btn" data-scenario="email">✉️ b) Research &amp; Send Email (HITL Gate)</button>
+          <button class="tab-btn" data-scenario="error">⚠️ c) Missing Info / Error Recovery</button>
+        </div>
+
+        <div style="display:flex; gap:0.55rem; flex-wrap:wrap; align-items:center;">
+          <button class="btn-primary" id="simRunBtn">▶ Run Scenario</button>
+          <button class="btn-secondary" id="simResetBtn">↺ Reset</button>
+          <span id="simGoalLabel" style="font-size:0.86rem; color:var(--text-muted);"></span>
+        </div>
+
+        <div class="sim-layout">
+          <div class="trace-list" id="simTraceList"></div>
+          <div>
+            <div style="font-size:0.76rem; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--text-muted); margin-bottom:0.4rem;">
+              Live <code class="inline">messages</code> Scratchpad
+            </div>
+            <div class="scratchpad" id="simScratchpad"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================
+         STEP 5: CHECKLIST & MINI QUIZ
+         ========================================= -->
+    <section class="project-section" id="step-5">
+      <div class="section-header">
+        <span class="section-tag">Step 5 • Practice &amp; Verify</span>
+        <h2>Hands-On Checklist &amp; Mini Quiz</h2>
+        <p>Your checklist progress saves automatically in your browser so you can pick up where you left off.</p>
+      </div>
+
+      <div class="grid-2">
+        <!-- Persistent Checklist -->
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.85rem;">
+            <h3 style="margin:0;">✅ Hands-On Project Checklist</h3>
+            <span class="badge-inline" id="checklistBadge">0 / 6 done</span>
+          </div>
+          <div id="checklistBox">
+            <label class="checklist-item"><input type="checkbox" data-check="setup" /><span>Created venv, installed <code class="inline">ollama ddgs</code>, and pulled <code class="inline">qwen3:1.7b</code> (or <code class="inline">0.6b</code>)</span></label>
+            <label class="checklist-item"><input type="checkbox" data-check="search" /><span>Tested <code class="inline">search_web_news</code> and verified live DuckDuckGo results</span></label>
+            <label class="checklist-item"><input type="checkbox" data-check="file" /><span>Saved a real Markdown briefing into <code class="inline">reports/ai_news_report.md</code></span></label>
+            <label class="checklist-item"><input type="checkbox" data-check="hitl" /><span>Triggered the HITL email prompt and tested both <strong>y</strong> (dry-run) and <strong>n</strong> (cancel)</span></label>
+            <label class="checklist-item"><input type="checkbox" data-check="error" /><span>Tested an empty search or invalid email to verify clean error recovery</span></label>
+            <label class="checklist-item"><input type="checkbox" data-check="loop" /><span>Watched multi-step ReAct chaining stop cleanly before <code class="inline">MAX_STEPS</code></span></label>
+          </div>
+        </div>
+
+        <!-- 3-Question Interactive Quiz -->
+        <div>
+          <div class="quiz-card" data-answer="1">
+            <h3>Q1. Why add a Human-in-the-Loop (HITL) prompt before sending emails?</h3>
+            <div class="quiz-options">
+              <button class="quiz-opt" data-idx="0">Because Gmail SMTP refuses to work without <code class="inline">input()</code>.</button>
+              <button class="quiz-opt" data-idx="1">To prevent accidental, inaccurate, or unauthorized external actions.</button>
+              <button class="quiz-opt" data-idx="2">To make DuckDuckGo search return more articles.</button>
+            </div>
+            <div class="quiz-feedback"></div>
+          </div>
+
+          <div class="quiz-card" data-answer="0">
+            <h3>Q2. Why do we set <code class="inline">MAX_STEPS = 6</code> in the ReAct loop?</h3>
+            <div class="quiz-options">
+              <button class="quiz-opt" data-idx="0">To stop runaway or infinite loops if a model repeatedly calls failing tools.</button>
+              <button class="quiz-opt" data-idx="1">To limit saved Markdown files to 6 lines.</button>
+              <button class="quiz-opt" data-idx="2">To force Qwen 3 to call every tool at least 6 times.</button>
+            </div>
+            <div class="quiz-feedback"></div>
+          </div>
+
+          <div class="quiz-card" data-answer="2">
+            <h3>Q3. Why return <code class="inline">{"error": "..."}</code> dicts instead of crashing on failure?</h3>
+            <div class="quiz-options">
+              <button class="quiz-opt" data-idx="0">Python dictionaries bypass <code class="inline">try/except</code> blocks automatically.</button>
+              <button class="quiz-opt" data-idx="1">It hides bugs so nobody ever sees them.</button>
+              <button class="quiz-opt" data-idx="2">It lets the agent observe the failure and recover or report it honestly.</button>
+            </div>
+            <div class="quiz-feedback"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    Module 5 Hands-On Project: <strong>Personal Research &amp; Action Assistant</strong> — Local AI with Ollama, Qwen 3 &amp; <code class="inline">ddgs</code> on Windows, macOS &amp; Linux Mint.
+  </footer>
+
+  <script>
+    /* =========================================
+       1. LIGHT / DARK THEME TOGGLE
+       ========================================= */
+    const htmlEl = document.documentElement;
+    const themeToggle = document.getElementById("themeToggle");
+    const themeIcon = document.getElementById("themeIcon");
+    const themeLabel = document.getElementById("themeLabel");
+
+    function applyTheme(theme) {
+      htmlEl.setAttribute("data-theme", theme);
+      themeIcon.textContent = theme === "dark" ? "☀️" : "🌙";
+      themeLabel.textContent = theme === "dark" ? "Light" : "Dark";
+      try { localStorage.setItem("pra_theme", theme); } catch (_) {}
+    }
+
+    const storedTheme = (() => {
+      try { return localStorage.getItem("pra_theme"); } catch (_) { return null; }
+    })();
+    applyTheme(storedTheme || "light");
+
+    themeToggle.addEventListener("click", () => {
+      const next = htmlEl.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      applyTheme(next);
+    });
+
+    /* =========================================
+       2. SCROLL PROGRESS & ACTIVE NAV HIGHLIGHT
+       ========================================= */
+    const progressFill = document.getElementById("progressFill");
+    const navLinks = document.querySelectorAll(".nav-links a");
+    const sections = document.querySelectorAll("section.project-section");
+
+    function onScroll() {
+      const scrollTop = window.scrollY;
+      const docH = document.documentElement.scrollHeight - window.innerHeight;
+      progressFill.style.width = (docH > 0 ? Math.min(100, (scrollTop / docH) * 100) : 0) + "%";
+
+      let activeId = "";
+      sections.forEach((sec) => {
+        if (scrollTop >= sec.offsetTop - 130) activeId = sec.id;
+      });
+      navLinks.forEach((link) => {
+        link.classList.toggle("active", link.getAttribute("href") === "#" + activeId);
+      });
+    }
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+
+    /* =========================================
+       3. COPY-TO-CLIPBOARD BUTTONS
+       ========================================= */
+    document.querySelectorAll(".copy-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const pre = document.getElementById(btn.getAttribute("data-copy"));
+        if (!pre) return;
+        const text = pre.textContent;
+
+        const done = () => {
+          const prev = btn.textContent;
+          btn.textContent = "Copied!";
+          btn.classList.add("copied");
+          setTimeout(() => {
+            btn.textContent = prev;
+            btn.classList.remove("copied");
+          }, 1500);
+        };
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+        } else {
+          fallbackCopy(text, done);
+        }
+      });
+    });
+
+    function fallbackCopy(text, cb) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); } catch (_) {}
+      document.body.removeChild(ta);
+      cb();
+    }
+
+    /* =========================================
+       4. OS SETUP TABS (Step 1)
+       ========================================= */
+    const osConfigs = {
+      win: {
+        header: "Windows PowerShell — Create venv, install ollama + ddgs & pull Qwen 3",
+        code: `# 1. Create a project folder and Python virtual environment
+mkdir research_agent
+cd research_agent
+python -m venv .venv
+.venv\\Scripts\\Activate.ps1
+
+# 2. Install the Ollama SDK and DuckDuckGo Search (ddgs)
+pip install ollama ddgs
+
+# 3. Pull a Qwen 3 model (pick one based on your RAM)
+ollama pull qwen3:1.7b   # Recommended balance (fast + reliable tool calls)
+# ollama pull qwen3:0.6b # Ultra-lightweight (4-8 GB RAM)
+# ollama pull qwen3:4b   # Stronger summarization (8-16 GB RAM)`
+      },
+      mac: {
+        header: "macOS Terminal — Create venv, install ollama + ddgs & pull Qwen 3",
+        code: `# 1. Create a project folder and Python virtual environment
+mkdir research_agent && cd research_agent
+python3 -m venv .venv
+source .venv/bin/activate
+
+# 2. Install the Ollama SDK and DuckDuckGo Search (ddgs)
+pip install ollama ddgs
+
+# 3. Pull a Qwen 3 model (pick one based on your RAM)
+ollama pull qwen3:1.7b   # Recommended balance (fast + reliable tool calls)
+# ollama pull qwen3:0.6b # Ultra-lightweight (4-8 GB RAM)
+# ollama pull qwen3:4b   # Stronger summarization (8-16 GB RAM)`
+      },
+      linux: {
+        header: "Linux Mint Terminal — Create venv, install ollama + ddgs & pull Qwen 3",
+        code: `# 1. Create a project folder and Python virtual environment
+mkdir research_agent && cd research_agent
+python3 -m venv .venv
+source .venv/bin/activate
+
+# 2. Install the Ollama SDK and DuckDuckGo Search (ddgs)
+pip install ollama ddgs
+
+# 3. Pull a Qwen 3 model (pick one based on your RAM)
+ollama pull qwen3:1.7b   # Recommended balance (fast + reliable tool calls)
+# ollama pull qwen3:0.6b # Ultra-lightweight (4-8 GB RAM)
+# ollama pull qwen3:4b   # Stronger summarization (8-16 GB RAM)`
+      }
+    };
+
+    const osBtns = document.querySelectorAll("[data-os]");
+    const osHeader = document.getElementById("osHeader");
+    const osCode = document.getElementById("osCode");
+
+    osBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        osBtns.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const cfg = osConfigs[btn.getAttribute("data-os")];
+        osHeader.textContent = cfg.header;
+        osCode.textContent = cfg.code;
+      });
+    });
+
+    /* =========================================
+       5. INTERACTIVE LIVE DEMO SANDBOX (Step 4)
+       ========================================= */
+    const scenarios = {
+      save: {
+        goal: "Search recent AI news and save a summary report as ai_news_report.md",
+        steps: [
+          {
+            kind: "reason",
+            label: "[REASON] Step 1/6",
+            text: "User wants recent AI news saved locally. I should call <code>search_web_news</code> first.",
+            msg: { role: "assistant", text: "Planning: call search_web_news('recent AI news', max_results=3)" }
+          },
+          {
+            kind: "act",
+            label: "[ACT] Tool Call",
+            code: `search_web_news(query="recent AI news", max_results=3)`,
+            msg: { role: "assistant", text: "tool_calls: search_web_news(query='recent AI news', max_results=3)" }
+          },
+          {
+            kind: "observe",
+            label: "[OBSERVE] DuckDuckGo News Results",
+            code: `{"count": 3, "articles": [\n  {"title": "Open-Weight Models Hit New Local Benchmarks", "source": "TechDaily"},\n  {"title": "Tool-Use Standards Simplify AI Agent Workflows", "source": "DevWire"},\n  {"title": "On-Device Inference Speeds Double on Laptops", "source": "AIWeekly"}\n]}`,
+            msg: { role: "tool", text: "search_web_news -> 3 articles returned" }
+          },
+          {
+            kind: "act",
+            label: "[ACT] Step 2/6 — Save Markdown Report",
+            code: `save_report_to_file(\n  filename="ai_news_report.md",\n  content="# Recent AI News Summary\\n- Open-weight models improved...\\n- Tool-use standards..."\n)`,
+            msg: { role: "assistant", text: "tool_calls: save_report_to_file(filename='ai_news_report.md', ...)" }
+          },
+          {
+            kind: "observe",
+            label: "[OBSERVE] File Saved Safely",
+            code: `{"status": "saved", "path": ".../reports/ai_news_report.md", "bytes_written": 642}`,
+            msg: { role: "tool", text: "save_report_to_file -> saved reports/ai_news_report.md" }
+          },
+          {
+            kind: "final",
+            label: "[FINAL ANSWER] Goal Complete ✅",
+            text: "I researched 3 recent AI news stories and saved a concise Markdown summary to <strong>reports/ai_news_report.md</strong> (642 bytes).",
+            msg: { role: "assistant", text: "Final Answer: Saved AI news summary to reports/ai_news_report.md." }
+          }
+        ]
+      },
+      email: {
+        goal: "Research local AI news and email a quick brief to team@example.com",
+        steps: [
+          {
+            kind: "reason",
+            label: "[REASON] Step 1/6",
+            text: "I need current local AI news first, then draft an email and request human approval.",
+            msg: { role: "assistant", text: "Planning: call search_web_news('local AI news')" }
+          },
+          {
+            kind: "act",
+            label: "[ACT] Tool Call",
+            code: `search_web_news(query="local AI news", max_results=3)`,
+            msg: { role: "assistant", text: "tool_calls: search_web_news(query='local AI news', max_results=3)" }
+          },
+          {
+            kind: "observe",
+            label: "[OBSERVE] News Retrieved",
+            code: `{"count": 3, "articles": [{"title": "Ollama Qwen 3 Adoption Grows Among Devs", "source": "OpenAIHub"}, ...]}`,
+            msg: { role: "tool", text: "search_web_news -> 3 local AI news articles" }
+          },
+          {
+            kind: "hitl",
+            label: "[HITL GATE] Step 2/6 — Human Approval Required",
+            text: "Before <code>send_email_report</code> touches Gmail SMTP, the agent pauses and asks you to <strong>Approve</strong> or <strong>Deny</strong>:",
+            isHitl: true,
+            msg: { role: "assistant", text: "Awaiting human approval for send_email_report(to='team@example.com')" }
+          }
+        ]
+      },
+      error: {
+        goal: "Search news for '' and email the report to invalid-email",
+        steps: [
+          {
+            kind: "act",
+            label: "[ACT] Step 1/6 — Empty Query",
+            code: `search_web_news(query="")`,
+            msg: { role: "assistant", text: "tool_calls: search_web_news(query='')" }
+          },
+          {
+            kind: "error",
+            label: "[OBSERVE] Clean Error Dict (No Crash!)",
+            code: `{"error": "Search query cannot be empty."}`,
+            msg: { role: "tool", text: "error: Search query cannot be empty." }
+          },
+          {
+            kind: "act",
+            label: "[ACT] Step 2/6 — Invalid Email",
+            code: `send_email_report(recipient_email="invalid-email", subject="Report", body="...")`,
+            msg: { role: "assistant", text: "tool_calls: send_email_report(recipient_email='invalid-email')" }
+          },
+          {
+            kind: "error",
+            label: "[OBSERVE] Validation Error Caught",
+            code: `{"error": "Invalid recipient email: 'invalid-email'."}`,
+            msg: { role: "tool", text: "error: Invalid recipient email: 'invalid-email'." }
+          },
+          {
+            kind: "final",
+            label: "[FINAL ANSWER] Honest Recovery ✅",
+            text: "I couldn't complete the request because the search query was empty and <strong>invalid-email</strong> is missing an <code>@</code> symbol. Please provide a topic to search and a valid email address.",
+            msg: { role: "assistant", text: "Final Answer: Asked user for a valid topic and email address." }
+          }
+        ]
+      }
+    };
+
+    let activeScenarioKey = "save";
+    let simTimer = null;
+    const scenarioBtns = document.querySelectorAll("[data-scenario]");
+    const simTraceList = document.getElementById("simTraceList");
+    const simScratchpad = document.getElementById("simScratchpad");
+    const simGoalLabel = document.getElementById("simGoalLabel");
+
+    function initScratchpad(goal) {
+      simScratchpad.innerHTML =
+        `<div class="msg-item system"><strong>[SYSTEM]</strong> Personal Research &amp; Action Assistant</div>` +
+        `<div class="msg-item user"><strong>[USER]</strong> ${goal}</div>`;
+    }
+
+    function appendScratchpad(msg) {
+      const div = document.createElement("div");
+      div.className = `msg-item ${msg.role}`;
+      div.innerHTML = `<strong>[${msg.role.toUpperCase()}]</strong> ${msg.text}`;
+      simScratchpad.appendChild(div);
+      simScratchpad.scrollTop = simScratchpad.scrollHeight;
+    }
+
+    function appendTraceStep(step) {
+      const card = document.createElement("div");
+      card.className = `trace-card ${step.kind}`;
+      let html = `<div class="trace-label">${step.label}</div>`;
+      if (step.text) html += `<div style="font-size:0.89rem;">${step.text}</div>`;
+      if (step.code) html += `<pre class="mini">${step.code}</pre>`;
+      if (step.isHitl) {
+        html += `
+          <div style="margin-top:0.65rem; display:flex; gap:0.5rem; flex-wrap:wrap;" id="hitlButtons">
+            <button class="btn-success" id="hitlApprove">✅ Approve &amp; Send</button>
+            <button class="btn-danger" id="hitlDeny">❌ Deny &amp; Cancel</button>
+          </div>`;
+      }
+      card.innerHTML = html;
+      simTraceList.appendChild(card);
+
+      if (step.isHitl) {
+        const btnWrap = card.querySelector("#hitlButtons");
+        card.querySelector("#hitlApprove").addEventListener("click", () => {
+          btnWrap.remove();
+          appendTraceStep({
+            kind: "observe",
+            label: "[OBSERVE] Approved by Human",
+            code: `{"status": "dry_run_preview", "recipient": "team@example.com", "subject": "Local AI News Brief"}`,
+            msg: { role: "tool", text: "send_email_report -> approved (dry-run preview)" }
+          });
+          appendScratchpad({ role: "tool", text: "send_email_report -> approved (dry-run preview)" });
+          appendTraceStep({
+            kind: "final",
+            label: "[FINAL ANSWER] Complete ✅",
+            text: "You approved the email to <strong>team@example.com</strong>. (Since Gmail credentials aren't set in this demo, it completed safely in dry-run mode.)",
+            msg: { role: "assistant", text: "Final Answer: Email approved in dry-run mode." }
+          });
+          appendScratchpad({ role: "assistant", text: "Final Answer: Email approved in dry-run mode." });
+        });
+
+        card.querySelector("#hitlDeny").addEventListener("click", () => {
+          btnWrap.remove();
+          appendTraceStep({
+            kind: "error",
+            label: "[OBSERVE] Cancelled by Human",
+            code: `{"status": "cancelled_by_user", "reason": "User denied email approval."}`,
+            msg: { role: "tool", text: "send_email_report -> cancelled_by_user" }
+          });
+          appendScratchpad({ role: "tool", text: "send_email_report -> cancelled_by_user" });
+          appendTraceStep({
+            kind: "final",
+            label: "[FINAL ANSWER] Safe Stop ✅",
+            text: "No email was sent because you denied approval. You can still save the summary locally instead.",
+            msg: { role: "assistant", text: "Final Answer: Email cancelled per user instruction." }
+          });
+          appendScratchpad({ role: "assistant", text: "Final Answer: Email cancelled per user instruction." });
+        });
+      }
+    }
+
+    function runScenario(key) {
+      if (simTimer) clearInterval(simTimer);
+      const sc = scenarios[key];
+      simGoalLabel.textContent = `"${sc.goal}"`;
+      simTraceList.innerHTML = "";
+      initScratchpad(sc.goal);
+
+      let i = 0;
+      const pushNext = () => {
+        if (i >= sc.steps.length) {
+          clearInterval(simTimer);
+          return;
+        }
+        const st = sc.steps[i++];
+        appendTraceStep(st);
+        appendScratchpad(st.msg);
+      };
+      pushNext();
+      simTimer = setInterval(pushNext, 650);
+    }
+
+    scenarioBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        scenarioBtns.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeScenarioKey = btn.getAttribute("data-scenario");
+        runScenario(activeScenarioKey);
+      });
+    });
+
+    document.getElementById("simRunBtn").addEventListener("click", () => runScenario(activeScenarioKey));
+    document.getElementById("simResetBtn").addEventListener("click", () => {
+      if (simTimer) clearInterval(simTimer);
+      simTraceList.innerHTML = `<div class="trace-card"><div class="trace-label">Ready</div><div style="font-size:0.89rem; color:var(--text-muted);">Click <strong>Run Scenario</strong> to watch the ReAct loop execute step by step.</div></div>`;
+      initScratchpad(scenarios[activeScenarioKey].goal);
+    });
+
+    // Show first scenario immediately on load
+    runScenario("save");
+
+    /* =========================================
+       6. PERSISTENT CHECKLIST (localStorage)
+       ========================================= */
+    const checkInputs = document.querySelectorAll('#checklistBox input[type="checkbox"]');
+    const checklistBadge = document.getElementById("checklistBadge");
+
+    function saveChecklist() {
+      let done = 0;
+      const data = {};
+      checkInputs.forEach((inp) => {
+        data[inp.getAttribute("data-check")] = inp.checked;
+        inp.closest(".checklist-item").classList.toggle("done", inp.checked);
+        if (inp.checked) done++;
+      });
+      checklistBadge.textContent = `${done} / ${checkInputs.length} done`;
+      try { localStorage.setItem("pra_checklist", JSON.stringify(data)); } catch (_) {}
+    }
+
+    try {
+      const saved = JSON.parse(localStorage.getItem("pra_checklist") || "{}");
+      checkInputs.forEach((inp) => {
+        if (saved[inp.getAttribute("data-check")]) inp.checked = true;
+      });
+    } catch (_) {}
+
+    checkInputs.forEach((inp) => inp.addEventListener("change", saveChecklist));
+    saveChecklist();
+
+    /* =========================================
+       7. INTERACTIVE MINI QUIZ
+       ========================================= */
+    const quizNotes = [
+      "Sending emails is a real-world side effect. A Human-in-the-Loop confirmation prompt keeps you in full control before anything leaves your computer.",
+      "Small local models can occasionally retry a failing tool endlessly. MAX_STEPS guarantees the loop exits cleanly.",
+      "Returning {'error': '...'} feeds the failure back as an observation so Qwen 3 can recover or explain what went wrong instead of crashing."
+    ];
+
+    document.querySelectorAll(".quiz-card").forEach((card, qIdx) => {
+      const correctIdx = Number(card.getAttribute("data-answer"));
+      const opts = card.querySelectorAll(".quiz-opt");
+      const fb = card.querySelector(".quiz-feedback");
+
+      opts.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const picked = Number(btn.getAttribute("data-idx"));
+          opts.forEach((o) => o.classList.remove("correct", "wrong"));
+          if (picked === correctIdx) {
+            btn.classList.add("correct");
+            fb.className = "quiz-feedback show correct";
+            fb.textContent = "✅ Correct! " + quizNotes[qIdx];
+          } else {
+            btn.classList.add("wrong");
+            opts[correctIdx].classList.add("correct");
+            fb.className = "quiz-feedback show wrong";
+            fb.textContent = "❌ Not quite. " + quizNotes[qIdx];
+          }
+        });
+      });
+    });
+  </script>
+</body>
+</html>

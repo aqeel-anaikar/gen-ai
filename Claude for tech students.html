@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Claude for tech students</title>
+<meta name="claude:search" content="A classroom explainer page that teaches tech and IT students what Claude (Anthropic's AI assistant) is, which Claude products exist, how it helps different IT roles, how to write good prompts, where Claude plugs in beyond chat (plugins, connectors, Claude Code, Chrome, Office), the Claude Code toolkit (CLAUDE.md, skills, MCP, subagents, hooks, plugins), agents and the Agent SDK, software-lifecycle use cases, how to make and install an Android home-screen widget, hands-on exercises and responsible-use rules. Includes an interactive role picker. Similar to a course handout or AI literacy lesson.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500&family=IBM+Plex+Mono:wght@400&display=swap">
+<style>
+:root{
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  --bg:#f6f7f9; --surface:#ffffff; --ink:#15181f; --muted:#5a6272; --line:#d9dde5;
+  --accent:#2c56e0; --accent-ink:#ffffff; --good:#0f7a5a; --bad:#b3362d; --code:#eef1f6;
+  --head:"Bricolage Grotesque","Trebuchet MS",system-ui,sans-serif;
+  --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#10131a; --surface:#181c26; --ink:#e8ebf2; --muted:#9aa3b5; --line:#2a3040;
+    --accent:#7d9bff; --accent-ink:#0c1020; --good:#4cc79f; --bad:#ff8a80; --code:#0d1017;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#10131a; --surface:#181c26; --ink:#e8ebf2; --muted:#9aa3b5; --line:#2a3040;
+  --accent:#7d9bff; --accent-ink:#0c1020; --good:#4cc79f; --bad:#ff8a80; --code:#0d1017;
+}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 1.0625rem/1.6 var(--body)}
+main{max-width:46rem;margin:0 auto;padding:2.5rem 1.25rem 4rem}
+h1,h2,h3{font-family:var(--head);line-height:1.15;margin:0}
+h1{font-size:clamp(2.2rem,7vw,3.4rem);font-weight:700;letter-spacing:-.02em}
+h2{font-size:1.6rem;font-weight:700;letter-spacing:-.01em;margin-top:3.5rem}
+h3{font-size:1.1rem;font-weight:500}
+p{margin:.8rem 0;max-width:42rem}
+.lede{font-size:1.2rem;color:var(--muted);margin-top:1rem}
+code,.mono{font-family:var(--mono);font-size:.9em}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+/* hero demo */
+.demo{margin-top:2rem;border:1px solid var(--line);border-radius:10px;background:var(--surface);overflow:hidden}
+.demo .bar{padding:.55rem .9rem;border-bottom:1px solid var(--line);color:var(--muted);font-size:.85rem}
+.demo pre{margin:0;padding:1rem;background:var(--code);font:400 .85rem/1.55 var(--mono);overflow-x:auto}
+.demo .ask,.demo .reply{padding:.9rem 1rem}
+.demo .reply{border-top:1px solid var(--line)}
+.demo .who{font-weight:500;font-size:.85rem;color:var(--muted);margin-bottom:.2rem}
+.del{color:var(--bad)} .add{color:var(--good)}
+
+/* definition list of products */
+dl{margin:1rem 0;border-top:1px solid var(--line)}
+dl div{display:grid;grid-template-columns:11rem 1fr;gap:1rem;padding:.9rem 0;border-bottom:1px solid var(--line)}
+dt{font-family:var(--head);font-weight:500}
+dd{margin:0;color:var(--muted)}
+@media(max-width:34rem){dl div{grid-template-columns:1fr;gap:.2rem}}
+
+/* role picker */
+.roles{margin-top:1.2rem}
+.tabs{display:flex;flex-wrap:wrap;gap:.4rem}
+.tabs button{font:500 .95rem var(--body);padding:.5rem .9rem;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.panel{margin-top:1rem;padding:1.2rem;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.panel ul{margin:.6rem 0 1rem;padding-left:1.2rem}
+.panel li{margin:.25rem 0}
+.try{background:var(--code);border-radius:6px;padding:.8rem 1rem;font:400 .88rem/1.5 var(--mono)}
+
+/* before / after prompts */
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:1rem 0}
+.pair>div{border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:1rem}
+.pair h3{margin-bottom:.4rem}
+.pair .weak h3{color:var(--bad)} .pair .strong h3{color:var(--good)}
+.pair p{font-size:.95rem;margin:.3rem 0}
+@media(max-width:34rem){.pair{grid-template-columns:1fr}}
+
+/* exercises */
+.ex{list-style:none;padding:0;margin:1rem 0}
+.ex li{border-bottom:1px solid var(--line)}
+.ex label{display:flex;gap:.8rem;padding:.8rem 0;cursor:pointer;align-items:flex-start}
+.ex input{margin-top:.4rem;width:1.1rem;height:1.1rem;accent-color:var(--accent)}
+.ex input:checked+span{color:var(--muted);text-decoration:line-through}
+
+.steps{margin:1rem 0;padding-left:1.4rem}
+.steps li{margin:.5rem 0;padding-left:.3rem}
+.steps li::marker{font-family:var(--head);font-weight:700;color:var(--accent)}
+.note{border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:.9rem 1.1rem;margin:1rem 0}
+.note p{margin:.4rem 0;font-size:.97rem}
+.rules{border-left:4px solid var(--accent);padding:.2rem 0 .2rem 1.1rem;margin:1rem 0}
+.rules p{margin:.5rem 0}
+.close{margin-top:3rem;font-family:var(--head);font-size:1.5rem;line-height:1.25;font-weight:500}
+footer{margin-top:3rem;color:var(--muted);font-size:.9rem}
+</style>
+</head>
+<body>
+<main>
+  <h1>Claude, for people who build things</h1>
+  <p class="lede">Claude is an AI assistant made by Anthropic. It reads code, logs, documents and images, reasons about them, and writes back code, tests and explanations. This page shows what it can do in an IT career and how to use it well.</p>
+
+  <div class="demo" aria-label="Example conversation">
+    <div class="bar">Example: debugging in chat</div>
+    <div class="ask"><div class="who">You</div>This function should return the average but crashes on an empty list. Fix it and explain why.</div>
+    <pre><span class="del">- return sum(nums) / len(nums)</span>
+<span class="add">+ if not nums:
++     return 0.0
++ return sum(nums) / len(nums)</span></pre>
+    <div class="reply"><div class="who">Claude</div>Dividing by <code>len(nums)</code> is a ZeroDivisionError when the list is empty. The guard returns a default first. If 0.0 would hide real problems in your app, raise an error instead.</div>
+  </div>
+
+  <h2>What it is, and what it is not</h2>
+  <p>Claude is a large language model (LLM). It predicts and generates text and code from the context you give it. That makes it fast and flexible, and it also means it can be confidently wrong. Treat every answer as a draft from a capable colleague: useful, and still yours to check.</p>
+  <p>It comes in model sizes. Smaller ones (Haiku) are quick and cheap, larger ones (Sonnet, Opus) handle harder reasoning.</p>
+
+  <h2>Where you can use it</h2>
+  <dl>
+    <div><dt>Chat (claude.ai, app)</dt><dd>Learn concepts, debug, brainstorm, review a file you upload.</dd></div>
+    <div><dt>Claude Code</dt><dd>An agentic coding tool in your terminal. It reads your repository, edits files, runs tests and fixes failures.</dd></div>
+    <div><dt>API / Claude Platform</dt><dd>Add Claude to your own software: summarizers, classifiers, support bots, internal tools.</dd></div>
+    <div><dt>MCP</dt><dd>Model Context Protocol. A standard way to connect Claude to tools and data such as GitHub, databases and Slack.</dd></div>
+    <div><dt>Claude in Chrome and Excel</dt><dd>Agents that work inside the browser and spreadsheets.</dd></div>
+  </dl>
+
+  <h2>How it helps in your role</h2>
+  <p>Pick a role to see what Claude does for it, and a prompt you can try today.</p>
+  <div class="roles">
+    <div class="tabs" role="tablist" id="tabs"></div>
+    <div class="panel" id="panel" role="tabpanel" tabindex="0"></div>
+  </div>
+
+  <h2>Going deeper: Claude Code for working engineers</h2>
+  <p>In a job you rarely use Claude as a single chat. You set it up once for your project, then reuse that setup every day. Claude Code gives you these building blocks.</p>
+  <dl>
+    <div><dt>CLAUDE.md</dt><dd>A file of project rules and conventions (build commands, code style, folder layout) that Claude reads at the start of every session. Start here.</dd></div>
+    <div><dt>Skills</dt><dd>Markdown files holding a reusable workflow or know-how, such as your deploy steps or API style guide. Run one with a command like <code>/deploy</code>, or Claude loads it when it is relevant.</dd></div>
+    <div><dt>MCP servers</dt><dd>Connections to outside systems: databases, issue trackers, monitoring, internal APIs.</dd></div>
+    <div><dt>Subagents</dt><dd>Helpers that run in their own separate context and send back only a summary. Good for reading dozens of files without flooding your main conversation.</dd></div>
+    <div><dt>Hooks</dt><dd>Your own scripts that run automatically at set moments, for example a linter after every edit.</dd></div>
+    <div><dt>Plugins</dt><dd>One installable bundle of skills, hooks, subagents and MCP servers. Share it through a marketplace so every repo and teammate gets the same setup. Code-intelligence plugins also give Claude symbol-level navigation and live type errors from a language server.</dd></div>
+  </dl>
+
+  <h3>Which one do I need?</h3>
+  <dl>
+    <div><dt>Claude keeps forgetting our rules</dt><dd>Put them in CLAUDE.md.</dd></div>
+    <div><dt>I repeat the same workflow often</dt><dd>Turn it into a skill.</dd></div>
+    <div><dt>I keep pasting data from a tool Claude can’t see</dt><dd>Connect that tool as an MCP server.</dd></div>
+    <div><dt>Something must happen every time</dt><dd>Write a hook.</dd></div>
+    <div><dt>A second repo needs the same setup</dt><dd>Package it as a plugin.</dd></div>
+    <div><dt>Big research would clutter the chat</dt><dd>Hand it to a subagent.</dd></div>
+  </dl>
+
+  <h2>Agents: from helper to teammate</h2>
+  <p>An agent does not just answer. It plans, uses tools, checks the result and keeps going until the task is done.</p>
+  <dl>
+    <div><dt>Claude Code</dt><dd>Already an agent. Give it a goal and it reads your repo, edits files, runs tests and fixes failures, asking before risky actions.</dd></div>
+    <div><dt>Automation and CI</dt><dd>Run it without a person watching: in scripts, in GitHub Actions on every pull request, or by delegating tasks from Slack.</dd></div>
+    <div><dt>Agent SDK</dt><dd>Build your own agents on the same engine as Claude Code. You write the system prompt, limit which tools it may use, add MCP connections and subagents. It can run through the Claude API, Amazon Bedrock or Google Vertex AI.</dd></div>
+    <div><dt>Many at once</dt><dd>Newer features let several subagents or sessions work in parallel and report back, which suits big refactors and wide investigations.</dd></div>
+  </dl>
+  <p>Agents people build with the SDK include security review bots, on-call assistants that triage incidents, code review agents that enforce style, and CI agents that run tests and fix what breaks.</p>
+  <div class="note">
+    <p><strong>Keep agents on a leash</strong></p>
+    <p>Give each agent only the permissions it needs. Run fully autonomous jobs in an isolated sandbox or container, never against production. Keep a human review step on every pull request an agent opens, and watch usage, because long agent runs consume a lot.</p>
+  </div>
+
+  <h2>Use cases across the software lifecycle</h2>
+  <dl>
+    <div><dt>Plan and design</dt><dd>Compare architecture options, draft design docs, turn requirements into tickets and acceptance criteria.</dd></div>
+    <div><dt>Build</dt><dd>Implement features, refactor, migrate frameworks or old code, write boilerplate and scripts.</dd></div>
+    <div><dt>Test</dt><dd>Generate unit and integration tests, find edge cases, reproduce bugs from a report.</dd></div>
+    <div><dt>Review</dt><dd>First-pass pull request review for bugs, security and style before a human looks.</dd></div>
+    <div><dt>Ship</dt><dd>Write CI/CD pipelines, Dockerfiles and infrastructure code, and draft release notes.</dd></div>
+    <div><dt>Operate</dt><dd>Read logs and alerts, find likely root causes, draft runbooks and incident summaries.</dd></div>
+    <div><dt>Maintain</dt><dd>Onboard to a new codebase, keep docs current, clear dependency updates and tech debt.</dd></div>
+  </dl>
+
+  <h3>Mini-project for the class</h3>
+  <ol class="steps">
+    <li>Pick a small repo and have Claude write its CLAUDE.md.</li>
+    <li>Create one skill for a task you repeat, such as writing a changelog entry.</li>
+    <li>Connect one MCP server, for example GitHub.</li>
+    <li>Add one hook that runs the linter after each edit.</li>
+    <li>Ask Claude to add a small feature, then review its diff line by line.</li>
+  </ol>
+
+  <h2>Prompting well</h2>
+  <p>Most weak answers come from missing context. Say who you are, what you are building, and what a good result looks like.</p>
+  <div class="pair">
+    <div class="weak"><h3>Weak</h3><p class="mono">fix my code</p><p>Claude has to guess the language, the error and the goal.</p></div>
+    <div class="strong"><h3>Strong</h3><p class="mono">Python 3.12 Flask app. POST /login returns 500. Traceback below. Find the cause, fix it, and add a pytest for it.</p><p>Stack, symptom, evidence and the output you want.</p></div>
+  </div>
+  <p>Other habits that pay off: ask for a plan before code, give an example of the format you want, iterate in small steps, and ask Claude to explain code you do not understand so you learn from it.</p>
+
+  <h2>Try it in class</h2>
+  <ul class="ex">
+    <li><label><input type="checkbox"><span>Paste a buggy function. Ask Claude to find the bug, fix it and explain why.</span></label></li>
+    <li><label><input type="checkbox"><span>Write a short spec. Ask for the code and unit tests, then run both.</span></label></li>
+    <li><label><input type="checkbox"><span>Give it a messy log file. Ask for a root-cause summary and the evidence lines.</span></label></li>
+    <li><label><input type="checkbox"><span>Use the API to build a 20-line text summarizer in Python.</span></label></li>
+    <li><label><input type="checkbox"><span>Advanced: point Claude Code at a small repo and ask for one feature plus passing tests.</span></label></li>
+  </ul>
+
+  <h2>Beyond chat: where Claude plugs in</h2>
+  <p>Chat is only one door. Claude can also work inside the tools you already use.</p>
+  <dl>
+    <div><dt>Plugins page</dt><dd>claude.ai/plugins is one place to find and manage skills, connectors and plugins. Search for a service, open it, connect and sign in.</dd></div>
+    <div><dt>Connectors and MCP</dt><dd>Link Claude to GitHub, Slack, email, calendars and databases so it can read and act on real data.</dd></div>
+    <div><dt>Skills</dt><dd>Reusable instructions for one kind of work, such as a code-review checklist or a house writing style. Type <code>/</code> in chat to pick one.</dd></div>
+    <div><dt>Claude Code</dt><dd>The coding agent for your terminal and desktop, with its own plugins.</dd></div>
+    <div><dt>Claude Cowork</dt><dd>A desktop app that handles file and knowledge work for people who don’t code.</dd></div>
+    <div><dt>Claude in Chrome</dt><dd>A browsing agent that works on websites for you.</dd></div>
+    <div><dt>Office add-ins</dt><dd>Claude in Excel, PowerPoint, and the Google Docs, Sheets and Slides sidebar.</dd></div>
+    <div><dt>Claude Tag</dt><dd>Tag @Claude in Slack to hand a task to it.</dd></div>
+    <div><dt>API and Claude Platform</dt><dd>Developers build Claude into their own apps, sites and internal tools.</dd></div>
+    <div><dt>Phone widgets</dt><dd>Claude builds Home Screen widgets for you. Steps are below.</dd></div>
+  </dl>
+  <p>A sensible learning path: chat first, then connectors and skills, then Claude Code and the API.</p>
+
+  <h2>Make an Android widget with Claude</h2>
+  <p>You don’t write any code. You describe the widget in a chat and Claude builds it. The feature is in beta, so details may change.</p>
+  <div class="note">
+    <p><strong>Before you start</strong></p>
+    <p>You need a Pro, Max or Ultra plan, the latest Claude app, Android 12 or later, and Android System WebView 140 or later (update both apps in the Play Store).</p>
+    <p>Widgets can’t be made in an incognito chat.</p>
+  </div>
+  <ol class="steps">
+    <li>Open the Claude app and start a normal chat.</li>
+    <li>Describe the widget. For example: <code>Make me a Home Screen widget that counts down to my exam date.</code> You can also start from a template in Settings, then Widgets.</li>
+    <li>On the widget card in the chat, tap Allow if it asks.</li>
+    <li>Pick a size.</li>
+    <li>Tap Add to home screen, then confirm when your phone asks.</li>
+  </ol>
+  <p>Prefer to add it from the home screen? Touch and hold an empty spot, tap Widgets, find Claude, add one in the size you want, then choose your widget from the list.</p>
+  <div class="note">
+    <p><strong>Good to know</strong></p>
+    <p>Widgets refresh every 15 to 60 minutes, and building one or asking Claude through it counts toward your usage limit. Without usage credits, a widget that asks Claude shows “Usage limit reached”.</p>
+    <p>To change a widget, go back to the chat and tell Claude what to adjust. Widgets work in your default home app but not on the lock screen.</p>
+    <p>Separate from this, the plain Claude shortcut widget (new chat, camera, voice) works on Android 8.0 and above. Add it from Widgets, then Claude.</p>
+  </div>
+  <p>Want a real app instead? Build it in Android Studio and call the Claude API, but keep the API key on a small server, never inside the app.</p>
+
+  <h2>Ground rules</h2>
+  <div class="rules">
+    <p><strong>Verify.</strong> Run the code, read the diff, check the facts.</p>
+    <p><strong>Protect secrets.</strong> Never paste API keys, passwords or confidential company data.</p>
+    <p><strong>Learn the fundamentals.</strong> You can only judge Claude’s output if you understand algorithms, debugging and your stack.</p>
+    <p><strong>Follow the policy.</strong> Respect your college’s and employer’s rules on AI use, and the licenses of any code you ship.</p>
+  </div>
+
+  <p class="close">Claude won’t replace developers who understand the fundamentals. Developers who use it well will outpace those who don’t.</p>
+  <footer>Lesson handout. Features and model names change, so check Anthropic’s documentation for the latest.</footer>
+</main>
+
+<script>
+(function(){
+  var roles=[
+    {n:"Developer",t:["Write, refactor and explain code","Generate unit tests","Read an unfamiliar codebase","Review pull requests and write commit messages"],p:"Explain what this module does, list its public functions, and point out any risky code."},
+    {n:"QA / Tester",t:["Generate test cases and edge cases","Write Selenium or Playwright scripts","Turn vague bug reports into clear reproduction steps"],p:"Here is the login feature spec. List 15 test cases including edge cases and negative tests."},
+    {n:"DevOps / Cloud",t:["Write Dockerfiles, CI/CD pipelines and Terraform","Analyze logs and spot failure patterns","Draft runbooks and incident summaries"],p:"Write a GitHub Actions workflow that runs tests on every pull request and builds a Docker image on merge to main."},
+    {n:"Data / ML",t:["Write SQL and pandas code","Clean messy datasets","Explain model results and metrics"],p:"Here are two table schemas. Write a SQL query for monthly revenue per customer segment, and explain each join."},
+    {n:"Security",t:["Explain vulnerabilities in plain language","Review code for common flaws (defensive use)","Summarize threat reports"],p:"Review this Express route for injection and auth problems. Rank issues by severity and suggest fixes."},
+    {n:"BA / PM",t:["Turn requirements into user stories","Draft PRDs and acceptance criteria","Summarize meetings into actions"],p:"Convert these meeting notes into user stories with acceptance criteria and open questions."}
+  ];
+  var tabs=document.getElementById("tabs"),panel=document.getElementById("panel");
+  function show(i){
+    var r=roles[i];
+    Array.prototype.forEach.call(tabs.children,function(b,j){b.setAttribute("aria-selected",j===i?"true":"false");b.tabIndex=j===i?0:-1});
+    panel.innerHTML="<h3></h3><ul></ul><div class=\"try\"></div>";
+    panel.querySelector("h3").textContent=r.n;
+    var ul=panel.querySelector("ul");
+    r.t.forEach(function(x){var li=document.createElement("li");li.textContent=x;ul.appendChild(li)});
+    panel.querySelector(".try").textContent=r.p;
+  }
+  roles.forEach(function(r,i){
+    var b=document.createElement("button");
+    b.type="button";b.setAttribute("role","tab");b.textContent=r.n;
+    b.addEventListener("click",function(){show(i)});
+    b.addEventListener("keydown",function(e){
+      var k=e.key,n=i;
+      if(k==="ArrowRight")n=(i+1)%roles.length;else if(k==="ArrowLeft")n=(i-1+roles.length)%roles.length;else return;
+      show(n);tabs.children[n].focus();e.preventDefault();
+    });
+    tabs.appendChild(b);
+  });
+  show(0);
+})();
+</script>
+</body>
+</html>

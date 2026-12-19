@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A practical, student-friendly guide to using GitHub Copilot for coding, learning, debugging and reviewing software safely.">
+  <title>GitHub Copilot for Tech Students &amp; Developers</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f4f6fb;
+      --surface: #fff;
+      --surface-soft: #eef2ff;
+      --ink: #172033;
+      --muted: #59677d;
+      --line: #dce3ef;
+      --accent: #315efb;
+      --accent-dark: #2447d2;
+      --good: #087c55;
+      --warn: #9a5c00;
+      --shadow: 0 12px 32px #1a2b4b12;
+      --head: "Bricolage Grotesque", "Trebuchet MS", system-ui, sans-serif;
+      --body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+      --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        color-scheme: dark;
+        --bg: #0c1220;
+        --surface: #141d2e;
+        --surface-soft: #202c45;
+        --ink: #edf2ff;
+        --muted: #a4b0c5;
+        --line: #2b3850;
+        --accent: #91a6ff;
+        --accent-dark: #b0beff;
+        --good: #68d6ad;
+        --warn: #ffcd73;
+        --shadow: 0 14px 36px #0005;
+      }
+    }
+
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0c1220;
+      --surface: #141d2e;
+      --surface-soft: #202c45;
+      --ink: #edf2ff;
+      --muted: #a4b0c5;
+      --line: #2b3850;
+      --accent: #91a6ff;
+      --accent-dark: #b0beff;
+      --good: #68d6ad;
+      --warn: #ffcd73;
+      --shadow: 0 14px 36px #0005;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 82px; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 16px/1.65 var(--body);
+    }
+    a { color: var(--accent); }
+    :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+    .shell { max-width: 1080px; margin: auto; padding: 18px 22px 56px; }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding: 12px max(22px, calc((100% - 1036px) / 2));
+      margin: 0 -22px 22px;
+      border-bottom: 1px solid var(--line);
+      background: color-mix(in srgb, var(--bg) 90%, transparent);
+      backdrop-filter: blur(14px);
+    }
+    .brand { color: var(--ink); font-weight: 800; text-decoration: none; }
+    .brand span { color: var(--accent); }
+    .top-links { display: flex; gap: 6px; overflow-x: auto; }
+    .top-links a {
+      flex: 0 0 auto;
+      padding: 6px 9px;
+      border-radius: 8px;
+      color: var(--muted);
+      font-size: .82rem;
+      text-decoration: none;
+    }
+    .top-links a:hover { background: var(--surface-soft); color: var(--accent); }
+    .hero {
+      position: relative;
+      overflow: hidden;
+      padding: clamp(26px, 6vw, 58px);
+      border-radius: 24px;
+      background: linear-gradient(125deg, #101c3d, #254cc3 65%, #087f86);
+      box-shadow: var(--shadow);
+      color: #fff;
+    }
+    .eyebrow {
+      color: #bce7ff;
+      font-size: .76rem;
+      font-weight: 800;
+      letter-spacing: .13em;
+      text-transform: uppercase;
+    }
+    h1, h2, h3 { font-family: var(--head); line-height: 1.15; }
+    h1 {
+      max-width: 800px;
+      margin: 12px 0;
+      font-size: clamp(2.4rem, 7vw, 4.5rem);
+      letter-spacing: -.035em;
+    }
+    .hero p { max-width: 760px; color: #e2eaff; font-size: 1.1rem; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 15px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--surface);
+      color: var(--ink);
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      transition: transform .16s ease, box-shadow .16s ease, background .16s ease;
+    }
+    .button:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+    .button.primary { border-color: #fff; background: #fff; color: #183580; }
+    .button.ghost { border-color: #ffffff66; background: #ffffff15; color: #fff; }
+    .note {
+      margin: 18px 0 28px;
+      padding: 12px 15px;
+      border-left: 4px solid var(--accent);
+      border-radius: 0 10px 10px 0;
+      background: var(--surface-soft);
+      color: var(--muted);
+    }
+    section { margin: 38px 0; scroll-margin-top: 88px; }
+    .section-label {
+      color: var(--accent);
+      font-size: .76rem;
+      font-weight: 800;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+    h2 { margin: 5px 0 10px; font-size: clamp(1.7rem, 4vw, 2.25rem); }
+    h3 { margin: 0 0 7px; font-size: 1.15rem; }
+    .lead, .muted { color: var(--muted); }
+    .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .grid.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .card, .role-panel, .example, .checklist {
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+    .card { padding: 18px; }
+    .card p { margin: 7px 0 0; color: var(--muted); }
+    .badge {
+      display: inline-block;
+      margin-bottom: 11px;
+      padding: 4px 9px;
+      border-radius: 99px;
+      background: var(--surface-soft);
+      color: var(--accent);
+      font-size: .73rem;
+      font-weight: 800;
+    }
+    .callout {
+      margin: 18px 0;
+      padding: 17px 19px;
+      border-left: 4px solid #21b895;
+      border-radius: 0 13px 13px 0;
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+    .callout p { margin: 4px 0; color: var(--muted); }
+    .flow { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+    .flow-step {
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      background: var(--surface);
+    }
+    .flow-step b { display: block; margin-bottom: 5px; color: var(--accent); }
+    .flow-step span { color: var(--muted); font-size: .9rem; }
+    .role-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; }
+    .role-tabs button {
+      padding: 8px 13px;
+      border: 1px solid var(--line);
+      border-radius: 99px;
+      background: var(--surface);
+      color: var(--muted);
+      font: 600 .9rem var(--body);
+      cursor: pointer;
+    }
+    .role-tabs button[aria-selected="true"] { border-color: var(--accent); background: var(--accent); color: #fff; }
+    .role-panel { min-height: 170px; padding: 20px; }
+    .role-panel p { color: var(--muted); }
+    .prompt {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      margin: 12px 0;
+      padding: 15px;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      background: var(--bg);
+      color: var(--ink);
+      font: .9rem/1.6 var(--mono);
+    }
+    .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .example { padding: 17px; }
+    .example.weak { border-top: 3px solid #e77770; }
+    .example.strong { border-top: 3px solid #21b895; }
+    .example p { margin: 7px 0; color: var(--muted); }
+    .checklist { padding: 18px; }
+    .checklist label { display: flex; align-items: flex-start; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--line); cursor: pointer; }
+    .checklist label:last-of-type { border-bottom: 0; }
+    .checklist input { flex: 0 0 auto; width: 18px; height: 18px; margin-top: 3px; accent-color: var(--accent); }
+    #progress { color: var(--accent); font-weight: 700; }
+    .source-list { display: flex; flex-wrap: wrap; gap: 10px; }
+    footer { padding-top: 20px; border-top: 1px solid var(--line); color: var(--muted); font-size: .9rem; }
+    footer a { margin-right: 12px; }
+    @media (max-width: 820px) {
+      .grid, .flow { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 600px) {
+      .shell { padding: 0 14px 38px; }
+      .topbar { align-items: flex-start; flex-direction: column; gap: 5px; margin: 0 -14px 14px; padding: 10px 14px; }
+      .top-links { width: 100%; }
+      .grid, .grid.two, .flow, .pair { grid-template-columns: 1fr; }
+      .hero { border-radius: 17px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <nav class="topbar" aria-label="Page navigation">
+      <a class="brand" href="ai_developer_office_learning_hub.html">AI<span>/</span>DEV OFFICE</a>
+      <div class="top-links">
+        <a href="#overview">Overview</a>
+        <a href="#workflow">Workflow</a>
+        <a href="#roles">Try a task</a>
+        <a href="#practice">Practice</a>
+        <a href="#safety">Safe use</a>
+      </div>
+    </nav>
+
+    <header class="hero">
+      <div class="eyebrow">A practical guide for tech students &amp; developers</div>
+      <h1>GitHub Copilot, for people who build software</h1>
+      <p>Use Copilot to explore unfamiliar code, draft and improve software, and learn by asking better questions. Treat its output as a suggestion: you stay in charge of the design, changes, tests, and final review.</p>
+      <div class="hero-actions">
+        <a class="button primary" href="#workflow">Start the workflow ↓</a>
+        <a class="button ghost" href="https://docs.github.com/en/copilot" target="_blank" rel="noopener noreferrer">Official Copilot documentation ↗</a>
+      </div>
+    </header>
+
+    <div class="note"><strong>Features vary.</strong> What you can use depends on your Copilot plan, editor, organization settings, and current product availability. Check GitHub’s current documentation and your school or employer’s policy.</div>
+
+    <main>
+      <section id="overview">
+        <div class="section-label">01 / Understand the tool</div>
+        <h2>What Copilot can help with—and what it can’t</h2>
+        <p class="lead">GitHub Copilot is an AI assistant for software development. Depending on where you use it, it can suggest code as you type, answer coding questions, help make a multi-step change, or summarize and review work in GitHub.</p>
+        <div class="grid">
+          <article class="card">
+            <span class="badge">Assist</span>
+            <h3>Suggestions as you code</h3>
+            <p>Get a proposed completion while editing. Read it before accepting; suggestions can be incomplete, incorrect, or unsuitable for your project.</p>
+          </article>
+          <article class="card">
+            <span class="badge">Explain</span>
+            <h3>Chat about code</h3>
+            <p>Ask about an error, a function, a test, or a concept. Provide relevant files and constraints when your editor supports that context.</p>
+          </article>
+          <article class="card">
+            <span class="badge">Work with you</span>
+            <h3>Agent-style tasks</h3>
+            <p>In supported clients and plans, assign a goal that may involve several steps or files. Review the proposed plan, edits, commands, and final diff.</p>
+          </article>
+        </div>
+        <div class="callout">
+          <strong>Think of Copilot as a capable pair programmer—not an authority.</strong>
+          <p>It generates likely answers from available context. It does not automatically know your requirements, prove correctness, or replace a maintainer’s approval.</p>
+        </div>
+      </section>
+
+      <section id="workflow">
+        <div class="section-label">02 / A repeatable workflow</div>
+        <h2>Plan, ask, inspect, verify</h2>
+        <p class="lead">Small, reviewable steps make Copilot more useful and make mistakes easier to catch.</p>
+        <div class="flow">
+          <div class="flow-step"><b>1 · Give context</b><span>Describe the language, files, behavior, constraints, and error evidence.</span></div>
+          <div class="flow-step"><b>2 · Set the task</b><span>Ask for one change at a time and define what a successful result looks like.</span></div>
+          <div class="flow-step"><b>3 · Review the diff</b><span>Check every changed line, dependency, generated command, and assumption.</span></div>
+          <div class="flow-step"><b>4 · Run checks</b><span>Run relevant tests, formatter, linter, and security checks yourself.</span></div>
+        </div>
+      </section>
+
+      <section id="roles">
+        <div class="section-label">03 / Pick a task</div>
+        <h2>Try a Copilot workflow</h2>
+        <p class="lead">Choose a common task to see what to ask for and what evidence to check.</p>
+        <div class="role-tabs" role="tablist" aria-label="Copilot task examples">
+          <button type="button" role="tab" id="tab-student" aria-controls="rolePanel" aria-selected="true" data-role="student">Learn a codebase</button>
+          <button type="button" role="tab" id="tab-build" aria-controls="rolePanel" aria-selected="false" data-role="build" tabindex="-1">Build a feature</button>
+          <button type="button" role="tab" id="tab-debug" aria-controls="rolePanel" aria-selected="false" data-role="debug" tabindex="-1">Debug a failure</button>
+          <button type="button" role="tab" id="tab-review" aria-controls="rolePanel" aria-selected="false" data-role="review" tabindex="-1">Review a change</button>
+        </div>
+        <div class="role-panel" id="rolePanel" role="tabpanel" aria-labelledby="tab-student" tabindex="0" aria-live="polite">
+          <h3>Learn a codebase</h3>
+          <p>Ask for an explanation grounded in files you can inspect. Check the cited symbols and follow one real path through the code.</p>
+          <pre class="prompt">I’m learning this repository. Explain how [feature] works from entry point to output. Name the files and functions involved, distinguish facts from guesses, and suggest one test I can read next.</pre>
+        </div>
+      </section>
+
+      <section id="prompts">
+        <div class="section-label">04 / Ask clearly</div>
+        <h2>Turn a vague request into a useful prompt</h2>
+        <p class="lead">Add the problem context, expected behavior, constraints, and how the result should be verified.</p>
+        <div class="pair">
+          <article class="example weak">
+            <span class="badge">Too vague</span>
+            <h3>“Fix my code.”</h3>
+            <p>Copilot has to guess what is broken, where to look, and what “fixed” means.</p>
+          </article>
+          <article class="example strong">
+            <span class="badge">Better brief</span>
+            <h3>State the symptom and evidence</h3>
+            <pre class="prompt">In src/auth.py, login fails when the password is wrong. Trace the request path, explain the root cause before editing, then add a regression test. Keep the public API unchanged and run the focused test.</pre>
+          </article>
+        </div>
+        <div class="grid two">
+          <article class="card">
+            <h3>Useful context</h3>
+            <p>Language and framework, relevant files, error messages, expected behavior, constraints, and commands already tried.</p>
+          </article>
+          <article class="card">
+            <h3>Useful guardrails</h3>
+            <p>Ask it to explain assumptions, propose a plan before a broad edit, avoid unrelated refactors, and report checks it could not run.</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="practice">
+        <div class="section-label">05 / Learn by doing</div>
+        <h2>Mini-project: ship one small, reviewed change</h2>
+        <p class="lead">Use a practice repository or a branch. Keep the task small enough to understand every change.</p>
+        <div class="checklist">
+          <label><input type="checkbox" data-check><span>Ask Copilot to map the relevant files and explain the current behavior.</span></label>
+          <label><input type="checkbox" data-check><span>Write acceptance criteria and ask for an implementation plan before editing.</span></label>
+          <label><input type="checkbox" data-check><span>Make one focused change and inspect the complete diff.</span></label>
+          <label><input type="checkbox" data-check><span>Add or update a regression test for normal and edge cases.</span></label>
+          <label><input type="checkbox" data-check><span>Run the project’s tests and formatter; investigate failures instead of hiding them.</span></label>
+          <label><input type="checkbox" data-check><span>Summarize what changed, what was tested, and any remaining uncertainty.</span></label>
+          <p id="progress" aria-live="polite">0 of 6 steps complete</p>
+        </div>
+      </section>
+
+      <section id="safety">
+        <div class="section-label">06 / Responsible use</div>
+        <h2>Keep the human in the loop</h2>
+        <div class="grid two">
+          <article class="card">
+            <h3>Protect code and data</h3>
+            <p>Follow your organization’s approved-tool and repository policies. Never paste secrets, credentials, private customer data, or restricted code into an unapproved service.</p>
+          </article>
+          <article class="card">
+            <h3>Check every change</h3>
+            <p>Review correctness, security, dependencies, licenses, and tests. Generated code may be plausible but wrong, outdated, or inconsistent with the project.</p>
+          </article>
+          <article class="card">
+            <h3>Limit agent permissions</h3>
+            <p>Use the minimum access needed. Review commands and side effects before approval; keep automation away from production unless the workflow is explicitly authorized.</p>
+          </article>
+          <article class="card">
+            <h3>Own the result</h3>
+            <p>You are responsible for code you submit. Be transparent about AI assistance when your course, employer, or project policy requires it.</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="next">
+        <div class="section-label">Keep learning</div>
+        <h2>Official references</h2>
+        <div class="source-list">
+          <a class="button" href="https://docs.github.com/en/copilot" target="_blank" rel="noopener noreferrer">GitHub Copilot documentation ↗</a>
+          <a class="button" href="https://docs.github.com/en/copilot/get-started/quickstart-for-using-github-copilot-in-your-ide" target="_blank" rel="noopener noreferrer">Copilot IDE quickstart ↗</a>
+          <a class="button" href="https://docs.github.com/en/copilot/how-tos/copilot-on-github/getting-started-with-github-copilot" target="_blank" rel="noopener noreferrer">Get started on GitHub ↗</a>
+          <a class="button" href="ai_developer_office_learning_hub.html">Back to AI Developer Office</a>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <p>Learning guide, not a feature guarantee or endorsement. Copilot features and availability change; check the current documentation, plan details, and your organization’s policies.</p>
+    </footer>
+  </div>
+
+  <script>
+    const roleContent = {
+      student: {
+        title: "Learn a codebase",
+        description: "Ask for an explanation grounded in files you can inspect. Check the cited symbols and follow one real path through the code.",
+        prompt: "I’m learning this repository. Explain how [feature] works from entry point to output. Name the files and functions involved, distinguish facts from guesses, and suggest one test I can read next."
+      },
+      build: {
+        title: "Build a feature",
+        description: "Start with a plan and acceptance criteria. Keep the change focused, then ask for tests that prove the behavior.",
+        prompt: "Add [small feature] to [file or component]. First list the relevant files and a short plan. Preserve existing behavior, avoid unrelated refactors, add tests for the acceptance criteria, and report the checks you ran."
+      },
+      debug: {
+        title: "Debug a failure",
+        description: "Share the reproducible steps and exact error. Ask for the likely root cause before authorizing a patch.",
+        prompt: "This test fails: [paste failure]. Expected: [behavior]. Actual: [behavior]. Trace the failure using the relevant files, explain the root cause before editing, then propose the smallest fix and a regression test."
+      },
+      review: {
+        title: "Review a change",
+        description: "Ask for specific risks and evidence. Treat AI review comments as leads to validate, not as a substitute for human review.",
+        prompt: "Review this diff for correctness, security, edge cases, and missing tests. Report only actionable findings with file/line references and a concise reason. Do not edit files; say clearly if you find no issues."
+      }
+    };
+
+    const roleTabs = [...document.querySelectorAll("[data-role]")];
+    const rolePanel = document.getElementById("rolePanel");
+
+    function showRole(key) {
+      const item = roleContent[key];
+      const tab = roleTabs.find(button => button.dataset.role === key);
+      roleTabs.forEach(button => {
+        const selected = button === tab;
+        button.setAttribute("aria-selected", String(selected));
+        button.tabIndex = selected ? 0 : -1;
+      });
+      rolePanel.setAttribute("aria-labelledby", tab.id);
+      rolePanel.replaceChildren();
+      const title = document.createElement("h3");
+      title.textContent = item.title;
+      const description = document.createElement("p");
+      description.textContent = item.description;
+      const prompt = document.createElement("pre");
+      prompt.className = "prompt";
+      prompt.textContent = item.prompt;
+      rolePanel.append(title, description, prompt);
+    }
+
+    roleTabs.forEach((button, index) => {
+      button.addEventListener("click", () => showRole(button.dataset.role));
+      button.addEventListener("keydown", event => {
+        if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
+        event.preventDefault();
+        const direction = event.key === "ArrowRight" ? 1 : -1;
+        const nextIndex = (index + direction + roleTabs.length) % roleTabs.length;
+        roleTabs[nextIndex].focus();
+        showRole(roleTabs[nextIndex].dataset.role);
+      });
+    });
+
+    const checklistItems = [...document.querySelectorAll("[data-check]")];
+    const progress = document.getElementById("progress");
+
+    function updateProgress() {
+      const complete = checklistItems.filter(item => item.checked).length;
+      progress.textContent = `${complete} of ${checklistItems.length} steps complete`;
+    }
+
+    checklistItems.forEach(item => item.addEventListener("change", updateProgress));
+  </script>
+</body>
+</html>

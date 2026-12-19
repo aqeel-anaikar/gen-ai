@@ -179,6 +179,47 @@
       background: #2347d2
     }
 
+    .developer-tools-fab {
+      position: fixed;
+      z-index: 998;
+      right: 20px;
+      bottom: 20px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 11px;
+      border: 1px solid #ffffff55;
+      border-radius: 999px;
+      background: linear-gradient(120deg, #315efb, #0e9f9a);
+      box-shadow: 0 4px 14px #17203333;
+      color: #fff;
+      font-size: .78rem;
+      font-weight: 800;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: transform .18s ease, box-shadow .18s ease, filter .18s ease
+    }
+
+    .developer-tools-fab:hover,
+    .developer-tools-fab:focus-visible {
+      transform: translateY(-2px) scale(1.04);
+      filter: brightness(1.14);
+      box-shadow: 0 8px 22px #17203355
+    }
+
+    .developer-tools-fab:active {
+      transform: scale(.98)
+    }
+
+    @media(max-width:480px) {
+      .developer-tools-fab {
+        right: 12px;
+        bottom: 12px;
+        padding: 8px 10px;
+        font-size: .75rem
+      }
+    }
+
     .exercise-drawer-header {
       display: flex;
       justify-content: space-between;
@@ -320,6 +361,308 @@
     .mini b {
       display: block;
       margin-bottom: 4px
+    }
+
+    .capstone-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+      padding: 24px;
+      margin-bottom: 22px;
+      border-radius: 16px;
+      background: linear-gradient(120deg, #101c3d, #244fc4 65%, #168d9b);
+      color: #fff
+    }
+
+    .capstone-banner h2 {
+      max-width: 760px;
+      color: #fff
+    }
+
+    .capstone-banner p {
+      max-width: 760px;
+      color: #e1eaff
+    }
+
+    .capstone-cta {
+      display: inline-flex;
+      flex: 0 0 auto;
+      align-items: center;
+      border-radius: 99px;
+      padding: 10px 16px;
+      background: #fff;
+      color: #244fc4;
+      font-weight: 800;
+      text-decoration: none
+    }
+
+    .capstone-cta:hover {
+      background: #edf2ff
+    }
+
+    .capstone-grid {
+      margin: 14px 0 24px
+    }
+
+    .capstone-card {
+      min-width: 0;
+      padding: 17px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--paper);
+      box-shadow: var(--shadow)
+    }
+
+    .capstone-card h3 {
+      margin: 0 0 8px;
+      color: var(--ink);
+      line-height: 1.35
+    }
+
+    .capstone-card p {
+      font-size: .9rem;
+      margin: 8px 0
+    }
+
+    .capstone-card code {
+      font-size: .84em;
+      overflow-wrap: anywhere
+    }
+
+    .practice-lab {
+      margin-top: 12px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--paper);
+      overflow: hidden
+    }
+
+    .practice-lab summary {
+      padding: 15px 18px;
+      color: var(--ink);
+      font-weight: 800;
+      cursor: pointer
+    }
+
+    .practice-lab[open] summary {
+      border-bottom: 1px solid var(--line);
+      color: var(--blue);
+      background: var(--soft)
+    }
+
+    .practice-content {
+      padding: 16px 18px
+    }
+
+    .practice-content > :first-child {
+      margin-top: 0
+    }
+
+    .practice-content label {
+      display: block;
+      margin: 10px 0 5px;
+      font-weight: 700;
+      font-size: .9rem
+    }
+
+    .practice-content input:not([type="range"]):not([type="radio"]),
+    .practice-content textarea,
+    .practice-content select {
+      width: 100%;
+      max-width: 680px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      padding: 9px 11px;
+      background: var(--paper);
+      color: var(--ink);
+      font: inherit
+    }
+
+    .practice-content textarea {
+      min-height: 76px;
+      resize: vertical
+    }
+
+    .practice-content input[type="range"] {
+      width: min(100%, 420px);
+      accent-color: var(--blue);
+      vertical-align: middle
+    }
+
+    .practice-content button {
+      margin: 5px 5px 5px 0;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      padding: 8px 12px;
+      background: var(--paper);
+      color: var(--ink);
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer
+    }
+
+    .practice-content button:hover {
+      border-color: var(--blue);
+      background: var(--soft)
+    }
+
+    .attention-heatmap-embed {
+      display: block;
+      width: 100%;
+      height: 1000px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #101827
+    }
+
+    .practice-output {
+      margin-top: 12px;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--bg);
+      color: var(--ink)
+    }
+
+    .practice-output p:first-child {
+      margin-top: 0
+    }
+
+    .practice-output p:last-child {
+      margin-bottom: 0
+    }
+
+    .token-chip {
+      display: inline-block;
+      margin: 0;
+      padding: 4px 8px;
+      border-radius: 7px;
+      background: var(--soft);
+      color: var(--blue);
+      font-family: ui-monospace, Consolas, monospace;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere
+    }
+
+    .token-unit {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: flex-start;
+      margin: 4px 6px 4px 0;
+      vertical-align: top
+    }
+
+    .token-decoded {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere
+    }
+
+    .token-id {
+      margin-top: 2px;
+      color: var(--muted);
+      font: .7rem ui-monospace, Consolas, monospace
+    }
+
+    .practice-bar {
+      height: 14px;
+      margin: 5px 0 10px;
+      border-radius: 99px;
+      background: var(--line);
+      overflow: hidden
+    }
+
+    .practice-bar > span {
+      display: block;
+      width: 0;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--blue), var(--teal));
+      transition: width .25s ease
+    }
+
+    .practice-bar.over > span {
+      background: #d64545
+    }
+
+    .practice-chart {
+      display: grid;
+      grid-template-columns: minmax(74px, 110px) minmax(70px, 1fr) 48px;
+      align-items: center;
+      gap: 8px;
+      margin: 8px 0;
+      font-size: .88rem
+    }
+
+    .practice-chart .practice-bar {
+      margin: 0
+    }
+
+    .vector-plot {
+      display: block;
+      width: min(100%, 440px);
+      height: auto;
+      margin: 10px 0
+    }
+
+    .vector-plot text {
+      fill: var(--muted)
+    }
+
+    .transformer-stage {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin: 12px 0
+    }
+
+    .transformer-stage span {
+      padding: 6px 9px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      color: var(--muted);
+      font-size: .82rem
+    }
+
+    .transformer-stage span.active {
+      border-color: var(--blue);
+      background: var(--soft);
+      color: var(--blue);
+      font-weight: 800
+    }
+
+    .practice-muted {
+      color: var(--muted);
+      font-size: .88rem
+    }
+
+    @media (max-width: 600px) {
+      .practice-lab summary {
+        padding-right: 64px
+      }
+    }
+
+    .opensource-table-wrap {
+      overflow-x: auto;
+      margin: 14px 0;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--paper)
+    }
+
+    .opensource-table {
+      min-width: 980px;
+      margin: 0
+    }
+
+    .opensource-table a {
+      color: var(--blue);
+      font-weight: 700
+    }
+
+    .opensource-table a:hover {
+      color: #2347d2
     }
 
     table {
@@ -536,7 +879,10 @@
       <a href="#rl">22. Reinforcement Learning</a>
       <a href="#quantization">23. Quantization</a>
       <a href="#inference">24. Model Inference</a>
-      <a href="#quiz">Test yourself</a><a href="free_llm_apis_overview.html"
+      <a href="#quiz">Test yourself</a>
+      <a href="#capstone-studio">Capstone project ideas</a>
+      <a href="#open-source-projects">Open-source projects</a>
+      <a href="free_llm_apis_overview.html"
         style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line);color:var(--blue);font-weight:700">25.
         Best Free LLM APIs (5 Guides) →</a>
     </nav>
@@ -551,7 +897,7 @@
             Learning</span><i>→</i><span>Generative AI</span><i>→</i><span>LLMs</span></div>
         <figure class="figure">
           <img loading="lazy"
-            src="https://commons.wikimedia.org/wiki/Special:FilePath/Artificial_Intelligence_relation_to_Generative_Models_subset,_Venn_diagram.png"
+            src="https://upload.wikimedia.org/wikipedia/commons/8/83/Artificial_Intelligence_relation_to_Generative_Models_subset%2C_Venn_diagram.png"
             alt="Venn diagram showing relationships between artificial intelligence and generative models">
           <figcaption>Visual guide: AI is the broad field, while generative models are one part of the wider AI
             landscape.</figcaption>
@@ -585,7 +931,7 @@
           learns patterns and uses them to classify a new email.</div>
         <figure class="figure">
           <img loading="lazy"
-            src="https://commons.wikimedia.org/wiki/Special:FilePath/Workflow_of_a_machine-learning-based_AI_system.png"
+            src="https://upload.wikimedia.org/wikipedia/commons/2/24/Workflow_of_a_machine-learning-based_AI_system.png"
             alt="Machine learning workflow from data and training to a trained model and predictions">
           <figcaption>Machine-learning workflow: data is used during training, then the trained model makes predictions
             on new inputs.</figcaption>
@@ -624,7 +970,7 @@
           combine them into patterns such as eyes, wheels or faces.</p>
         <figure class="figure">
           <img loading="lazy"
-            src="https://commons.wikimedia.org/wiki/Special:FilePath/Artificial_neural_network_colored.svg"
+            src="https://upload.wikimedia.org/wikipedia/commons/b/b2/Artificial_neural_network_colored.svg"
             alt="Illustration of a neural network with input, hidden and output layers">
           <figcaption>A neural network is made of connected units arranged in layers. Deep learning uses networks with
             multiple processing layers.</figcaption>
@@ -730,6 +1076,19 @@
           <figcaption>NLP evolved from brittle hand-written grammar rules to statistical word counting, dense neural
             embeddings, and Transformer-based LLMs.</figcaption>
         </figure>
+        <details class="practice-lab" id="lab-nlp">
+          <summary>14. NLP — try tokenization, simple entity finding, or sentiment</summary>
+          <div class="practice-content">
+            <p>This tiny rule-based demo helps distinguish NLP tasks; it is not a trained language model.</p>
+            <label for="nlpTask">Task</label>
+            <select id="nlpTask"><option value="tokens">Split into words</option><option value="entities">Find capitalized names (toy NER)</option><option value="sentiment">Estimate sentiment from keywords</option></select>
+            <label for="nlpText">Text</label>
+            <textarea id="nlpText">Maya at Acme Labs loves the helpful support.</textarea>
+            <button type="button" id="nlpRun">Run example</button>
+            <div class="practice-output" id="nlpResult" aria-live="polite"></div>
+          </div>
+        </details>
+
       </section>
 
       <section class="topic" id="llm">
@@ -744,6 +1103,20 @@
         <h3>What can LLMs do?</h3>
         <p>Answer questions, explain topics, summarise text, translate, draft content and assist with code. They can
           also make mistakes, so important information should be checked.</p>
+        <details class="practice-lab" id="lab-llm">
+          <summary>15. LLM — see how one model can be prompted for different tasks</summary>
+          <div class="practice-content">
+            <p>Choose a task to build a sample model input. The output below is a prompt preview only; this page does not call an LLM.</p>
+            <label for="llmTask">Task instruction</label>
+            <select id="llmTask"><option value="explain">Explain simply</option><option value="summarize">Summarize</option><option value="classify">Classify sentiment</option></select>
+            <label for="llmInput">Text or topic</label>
+            <textarea id="llmInput">Why do seasons change?</textarea>
+            <button type="button" id="llmBuildPrompt">Build prompt preview</button>
+            <pre class="practice-output" id="llmPromptPreview" aria-live="polite"></pre>
+            <p class="practice-muted">An actual LLM uses learned parameters to predict output tokens from the prompt and context.</p>
+          </div>
+        </details>
+
       </section>
 
       <section class="topic" id="tokens">
@@ -759,6 +1132,29 @@
           <li>Input and output limits are often measured in tokens.</li>
           <li>API usage and cost may be based partly on token counts.</li>
         </ul>
+        <details class="practice-lab" id="lab-tokens" open>
+          <summary>1. Tokens — see text split into pieces</summary>
+          <div class="practice-content">
+            <p>Select a tokenizer encoding and enter text to see its actual token pieces and IDs. Tokenization runs in your browser; your text is not uploaded. The tokenizer code and vocabulary are downloaded on first use.</p>
+            <p><b>Check real tokenization:</b> <a href="https://developers.openai.com/api/docs/tokenizer" target="_blank" rel="noopener noreferrer">OpenAI Tokenizer ↗</a> — enter the same text to see actual token boundaries.</p>
+            <label for="tokenizerEncoding">Model family / encoding</label>
+            <select id="tokenizerEncoding">
+              <option value="o200k_base">GPT-4o / GPT-4.1 / GPT-5 · o200k_base</option>
+              <option value="cl100k_base">GPT-4 / GPT-3.5 Turbo · cl100k_base</option>
+            </select>
+            <label for="tokenDemoText">Text to inspect</label>
+            <textarea id="tokenDemoText">unbelievable!</textarea>
+            <div class="practice-output" aria-live="polite">
+              <b><span id="tokenDemoCount">0</span> tokens</b>
+              <div id="tokenDemoPieces" role="list" aria-label="Token pieces and IDs"></div>
+              <p><b>Decoded text:</b> <span class="token-decoded" id="tokenDemoDecoded"></span></p>
+              <p id="tokenizerStatus" class="practice-muted" role="status" aria-live="polite">Loading tokenizer on first use…</p>
+              <button type="button" id="tokenizerRetry" hidden>Retry loading tokenizer</button>
+            </div>
+            <p class="practice-muted">Uses the community-maintained <a href="https://github.com/dqbd/tiktoken" target="_blank" rel="noopener noreferrer">js-tiktoken</a> implementation. This counts text tokens, not chat/API message overhead.</p>
+          </div>
+        </details>
+
       </section>
 
       <section class="topic" id="context-window">
@@ -812,6 +1208,28 @@
           <li><b>“Lost in the middle” effect:</b> Models sometimes recall facts at the very start or end of a huge
             prompt better than details buried in the middle.</li>
         </ul>
+        <details class="practice-lab" id="lab-context">
+          <summary>2. Context window — manage a token budget</summary>
+          <div class="practice-content">
+            <p>Adjust the context size, retrieved documents, chat history, and reserved answer. System instructions and the current question use a fixed 1,000-token example budget.</p>
+            <label for="contextBudget">Context limit: <output id="contextBudgetValue">8,192</output> tokens</label>
+            <input id="contextBudget" type="range" min="2048" max="32768" step="2048" value="8192">
+            <label for="contextHistory">Chat history: <output id="contextHistoryValue">1,800</output> tokens</label>
+            <input id="contextHistory" type="range" min="0" max="12000" step="200" value="1800">
+            <label for="contextDocs">Retrieved documents: <output id="contextDocsValue">2,400</output> tokens</label>
+            <input id="contextDocs" type="range" min="0" max="20000" step="200" value="2400">
+            <label for="contextOutput">Reserved answer: <output id="contextOutputValue">1,000</output> tokens</label>
+            <input id="contextOutput" type="range" min="200" max="8000" step="200" value="1000">
+            <div class="practice-output" aria-live="polite">
+              <b id="contextBudgetSummary"></b>
+              <div class="practice-bar" id="contextBudgetBar" role="progressbar" aria-label="Context budget used" aria-valuemin="0" aria-valuemax="100">
+                <span id="contextBudgetFill"></span>
+              </div>
+              <span id="contextBudgetDetail"></span>
+            </div>
+          </div>
+        </details>
+
       </section>
 
       <section class="topic" id="temperature">
@@ -838,6 +1256,17 @@
         </table>
         <div class="callout">A higher temperature does not automatically make an answer better or more intelligent.
           Exact behaviour depends on the model and its sampling setup.</div>
+        <details class="practice-lab" id="lab-temperature">
+          <summary>3. Temperature — see sampling become more or less varied</summary>
+          <div class="practice-content">
+            <p>Move the slider to compare an illustrative next-token distribution. Temperature changes sampling variation; it does not add knowledge.</p>
+            <label for="temperatureDemo">Temperature: <output id="temperatureValue">0.7</output></label>
+            <input id="temperatureDemo" type="range" min="0" max="1.5" step="0.1" value="0.7">
+            <div class="practice-output" id="temperatureDistribution" aria-live="polite"></div>
+            <p class="practice-muted">Toy logits are used here to show the softmax effect. Actual models have many possible tokens.</p>
+          </div>
+        </details>
+
       </section>
 
       <section class="topic" id="vectors">
@@ -856,6 +1285,25 @@
           <li>Power semantic search, recommendations and clustering.</li>
           <li>Compare text by meaning rather than only exact keyword matches.</li>
         </ul>
+        <details class="practice-lab" id="lab-vectors">
+          <summary>4. Vectors &amp; embeddings — explore nearby points</summary>
+          <div class="practice-content">
+            <p>Choose an item to see its nearest neighbors in this tiny two-dimensional map. Real embeddings have many dimensions; this plot is only a projection.</p>
+            <label for="vectorChoice">Find neighbors of</label>
+            <select id="vectorChoice">
+              <option>king</option><option>queen</option><option>apple</option><option>orange</option><option>car</option><option>truck</option>
+            </select>
+            <svg class="vector-plot" id="vectorPlot" viewBox="0 0 360 220" role="img" aria-label="Illustrative two-dimensional embedding map">
+              <line x1="35" y1="190" x2="340" y2="190" stroke="#94a3b8" />
+              <line x1="35" y1="190" x2="35" y2="20" stroke="#94a3b8" />
+              <text x="345" y="205" font-size="11" fill="var(--muted)">dimension 1</text>
+              <text x="5" y="18" font-size="11" fill="var(--muted)">dimension 2</text>
+              <g id="vectorPoints"></g>
+            </svg>
+            <div class="practice-output" id="vectorNeighbors" aria-live="polite"></div>
+          </div>
+        </details>
+
       </section>
 
       <section class="topic" id="word-embeddings">
@@ -864,7 +1312,7 @@
         <p><b>Word embeddings map individual words into dense, continuous vectors</b> so that words appearing in similar
           contexts end up close together in vector space and capture semantic relationships.</p>
         <figure class="figure">
-          <img loading="lazy" src="https://commons.wikimedia.org/wiki/Special:FilePath/Word_vector_illustration.jpg"
+          <img loading="lazy" src="https://upload.wikimedia.org/wikipedia/commons/3/3f/Word_vector_illustration.jpg"
             alt="2D semantic vector space illustrating word embeddings and analogy offsets such as man to woman and king to queen">
           <figcaption>Semantic geometry in word embedding space: similar concepts cluster together, and vector
             arithmetic captures analogies like king − man + woman ≈ queen.</figcaption>
@@ -893,6 +1341,20 @@
             vector per word</b> regardless of context. The word “bank” gets the exact same vector in <i>“river bank”</i>
           and <i>“savings bank”</i>. Contextual models like BERT solved this by computing dynamic embeddings per
           sentence.</div>
+        <details class="practice-lab" id="lab-word-embeddings">
+          <summary>5. Word2Vec &amp; GloVe — compare how word vectors are learned</summary>
+          <div class="practice-content">
+            <p>Choose a training idea and inspect what the example model is asked to learn.</p>
+            <div>
+              <button type="button" data-embedding-method="cbow">Word2Vec CBOW</button>
+              <button type="button" data-embedding-method="skipgram">Word2Vec Skip-gram</button>
+              <button type="button" data-embedding-method="glove">GloVe</button>
+            </div>
+            <div class="practice-output" id="embeddingMethodInfo" aria-live="polite"></div>
+            <p class="practice-muted">These methods learn one static vector per word; context-sensitive models can represent the same word differently in different sentences.</p>
+          </div>
+        </details>
+
       </section>
 
       <section class="topic" id="attention">
@@ -906,13 +1368,27 @@
         <p>In a Transformer, attention uses learned Query, Key and Value representations. In simplified terms, a query
           is compared with keys to calculate weights; those weights are used to combine values.</p>
         <figure class="figure">
-          <img loading="lazy" src="https://commons.wikimedia.org/wiki/Special:FilePath/Attention-qkv.png"
+          <img loading="lazy" src="https://upload.wikimedia.org/wikipedia/commons/8/81/Attention-qkv.png"
             alt="Diagram explaining query, key and value in an attention mechanism">
           <figcaption>Attention in a nutshell: queries and keys determine attention weights, which are applied to values
             to form a context-aware representation.</figcaption>
           <small>Image: Wikimedia Commons, <a href="https://commons.wikimedia.org/wiki/Category:Neural_networks"
               target="_blank" rel="noopener">Neural networks category</a>.</small>
         </figure>
+        <details class="practice-lab" id="lab-attention">
+          <summary>6. Attention — explore a real attention heatmap</summary>
+          <div class="practice-content">
+            <p>Type your own sentence to inspect how a Transformer distributes attention across its words. Choose a layer, head, and matrix or connection view inside the demo.</p>
+            <div class="callout"><b>First load:</b> the demo downloads an approximately 91 MB model, then runs inference in your browser. The demo states that your text stays on your device.</div>
+            <iframe class="attention-heatmap-embed"
+              src="https://tongchen2010.github.io/assets/demos/attention-heatmap.html"
+              title="Interactive Transformer attention heatmap"
+              loading="lazy"
+              referrerpolicy="no-referrer"></iframe>
+            <p class="practice-muted">If the embedded demo does not load, <a href="https://tongchen2010.github.io/assets/demos/attention-heatmap.html" target="_blank" rel="noopener noreferrer">open the Attention Heatmap in a new tab</a>.</p>
+          </div>
+        </details>
+
       </section>
 
       <section class="topic" id="transformer">
@@ -933,7 +1409,7 @@
         </ul>
         <figure class="figure">
           <img loading="lazy"
-            src="https://commons.wikimedia.org/wiki/Special:FilePath/Transformer,_full_architecture.png"
+            src="https://upload.wikimedia.org/wikipedia/commons/3/34/Transformer%2C_full_architecture.png"
             alt="Full Transformer neural network architecture diagram">
           <figcaption>Transformer architecture: the original encoder-decoder design combines embeddings, positional
             information, attention and feed-forward layers.</figcaption>
@@ -943,6 +1419,17 @@
         </figure>
         <div class="callout">A Transformer is an architecture, not a chatbot by itself. A product such as a chatbot also
           needs training, fine-tuning or other configuration, safety systems and an interface.</div>
+        <details class="practice-lab" id="lab-transformer">
+          <summary>7. Transformer — step through the data flow</summary>
+          <div class="practice-content">
+            <p>Advance through a simplified Transformer pass and notice how token representations are repeatedly updated.</p>
+            <div class="transformer-stage" id="transformerStages" aria-label="Transformer processing stages"></div>
+            <div class="practice-output" id="transformerExplanation" aria-live="polite"></div>
+            <button type="button" id="transformerNext">Next stage →</button>
+            <button type="button" id="transformerReset">Start over</button>
+          </div>
+        </details>
+
       </section>
 
       <section class="topic" id="bert">
@@ -1006,6 +1493,19 @@
           <li><b>Best suited for:</b> Text classification, semantic search embeddings, Named Entity Recognition (NER),
             and extractive question answering—not open-ended story or chat generation.</li>
         </ul>
+        <details class="practice-lab" id="lab-bert">
+          <summary>8. BERT — fill the masked word using both sides</summary>
+          <div class="practice-content">
+            <p>Choose a word that fits the full sentence: “I deposited cash at the [MASK].”</p>
+            <div role="group" aria-label="Choose a word for the BERT masked-word example">
+              <button type="button" data-bert-answer="river">river</button>
+              <button type="button" data-bert-answer="bank">bank</button>
+              <button type="button" data-bert-answer="garden">garden</button>
+            </div>
+            <div class="practice-output" id="bertFeedback" aria-live="polite">Use both the words before and after the mask to infer the meaning.</div>
+          </div>
+        </details>
+
       </section>
 
       <section class="topic" id="gpt">
@@ -1098,6 +1598,17 @@
             <td>Text generation, chat, coding, reasoning</td>
           </tr>
         </table>
+        <details class="practice-lab" id="lab-gpt">
+          <summary>9. GPT — generate one next token at a time</summary>
+          <div class="practice-content">
+            <p>This scripted sequence illustrates autoregressive decoding: each generated token becomes part of the next input.</p>
+            <div class="practice-output"><b>Generated sequence:</b> <span id="gptSequence">AI</span></div>
+            <button type="button" id="gptNext">Generate next token</button>
+            <button type="button" id="gptReset">Reset</button>
+            <p class="practice-muted" id="gptStatus" aria-live="polite">The toy sequence starts with a prompt: “AI”.</p>
+          </div>
+        </details>
+
       </section>
 
       <section class="topic" id="prompt-engineering">
@@ -1211,7 +1722,7 @@
           retrieves useful content — such as company documents, manuals, PDFs or a knowledge base — and adds it to the
           prompt.</p>
         <figure class="figure">
-          <img loading="lazy" src="https://commons.wikimedia.org/wiki/Special:FilePath/RAG_diagram.svg"
+          <img loading="lazy" src="https://upload.wikimedia.org/wikipedia/commons/1/14/RAG_diagram.svg"
             alt="Retrieval augmented generation diagram showing a user query, document retrieval and an LLM generating an answer">
           <figcaption>RAG combines a user's question with relevant retrieved documents, then sends the combined context
             to an LLM to generate a grounded response.</figcaption>
@@ -1305,6 +1816,19 @@
             <p>Require source citations and validate critical outputs with human review or automated checks.</p>
           </div>
         </div>
+        <details class="practice-lab" id="lab-hallucination">
+          <summary>10. AI hallucination — separate evidence from a confident claim</summary>
+          <div class="practice-content">
+            <p><b>Source:</b> “The library is open from 9:00 AM to 5:00 PM, Monday through Friday.”</p>
+            <p><b>Model claim:</b> “The library closes at 9:00 PM.” Is the claim supported by the source?</p>
+            <div role="group" aria-label="Is the model claim supported by the source?">
+              <button type="button" data-hallucination-answer="supported">Supported</button>
+              <button type="button" data-hallucination-answer="unsupported">Not supported</button>
+            </div>
+            <div class="practice-output" id="hallucinationFeedback" aria-live="polite">Check the exact source text before deciding.</div>
+          </div>
+        </details>
+
       </section>
 
       <section class="topic" id="ssl">
@@ -1316,6 +1840,16 @@
           missing or next token such as “east”. It learns from the structure of the text.</div>
         <p>Many LLMs first learn language patterns through self-supervised pre-training. They may then receive
           additional training to follow instructions or perform specific tasks.</p>
+        <details class="practice-lab" id="lab-self-supervised">
+          <summary>11. Self-supervised learning — reveal a target created from text</summary>
+          <div class="practice-content">
+            <p>In this training example, the original sentence supplies its own target—no separate human label is needed for this prediction task.</p>
+            <div class="practice-output">“The sun rises in the <b id="sslMaskedWord">[MASK]</b>.”</div>
+            <button type="button" id="sslReveal">Reveal training target</button>
+            <p id="sslFeedback" class="practice-muted" aria-live="polite">What word from the original sentence was hidden?</p>
+          </div>
+        </details>
+
       </section>
 
       <section class="topic" id="rl">
@@ -1338,6 +1872,20 @@
           strategy.</div>
         <p>Reinforcement learning from human feedback (RLHF) is one approach used in some AI development pipelines:
           human preferences help provide feedback that guides model behaviour.</p>
+        <details class="practice-lab" id="lab-rl">
+          <summary>12. Reinforcement Learning — learn from rewards</summary>
+          <div class="practice-content">
+            <p>Try actions and observe rewards. This one-state bandit is a toy example, not a complete RL algorithm.</p>
+            <button type="button" id="rlSafe">Choose steady action</button>
+            <button type="button" id="rlRisky">Choose risky action</button>
+            <div class="practice-output" id="rlFeedback" aria-live="polite">
+              <p>Steady action: reward +1 each time. Risky action: reward varies between +3 and −2.</p>
+              <p id="rlValues">Estimated values — steady: 0.00 · risky: 0.00</p>
+              <p id="rlRecommendation">Try an action to update the estimates.</p>
+            </div>
+          </div>
+        </details>
+
       </section>
 
       <section class="topic" id="quantization">
@@ -1381,6 +1929,23 @@
           <li><b>Trade-off:</b> Compressing weights rounds numbers to a smaller grid, which can cause a tiny drop in
             accuracy—usually negligible at 8-bit or well-calibrated 4-bit, though noticeable below 4 bits.</li>
         </ul>
+        <details class="practice-lab" id="lab-quantization">
+          <summary>13. Quantization — compare illustrative weight memory</summary>
+          <div class="practice-content">
+            <p>Select a precision for a 7-billion-parameter model. Estimate uses parameters × bits ÷ 8 and excludes runtime overhead.</p>
+            <label for="quantBits">Weight precision</label>
+            <select id="quantBits"><option value="32">FP32 · 32-bit</option><option value="16" selected>FP16/BF16 · 16-bit</option><option value="8">INT8 · 8-bit</option><option value="4">INT4 · 4-bit</option></select>
+            <div class="practice-output" aria-live="polite">
+              <b id="quantMemory"></b>
+              <div class="practice-bar" role="progressbar" aria-label="Relative model weight memory">
+                <span id="quantMemoryBar"></span>
+              </div>
+              <span id="quantComparison"></span>
+              <p class="practice-muted">Actual quality loss depends on the model, quantization method, and task; benchmark the quantized model.</p>
+            </div>
+          </div>
+        </details>
+
       </section>
 
       <section class="topic" id="inference">
@@ -1446,6 +2011,7 @@
             together), and speculative decoding (using a small fast draft model verified by the main model).</li>
         </ul>
       </section>
+
 
       <section class="panel" id="quiz">
         <div class="kicker">Check your understanding</div>
@@ -1606,6 +2172,215 @@
           </tr>
         </table>
       </section>
+      <section class="topic" id="capstone-studio" aria-labelledby="capstone-heading">
+        <div class="capstone-banner">
+          <div>
+            <div class="eyebrow">From learning to launch</div>
+            <h2 id="capstone-heading">Build a full-stack AI capstone that solves a real problem</h2>
+            <p>Combine retrieval, reliable tool use, and a shareable interface. Choose a project below, then use the interactive studio to shape it into an end-to-end capstone.</p>
+          </div>
+          <a class="capstone-cta" href="full_stack_niche_bot_capstone_studio.html" target="_blank" rel="noopener noreferrer">Explore the Capstone Studio →</a>
+        </div>
+
+        <h3>Choose a project idea</h3>
+        <div class="grid capstone-grid">
+          <article class="capstone-card">
+            <h3>1. Campus Placement &amp; Syllabus Copilot</h3>
+            <p><b>Who it’s for:</b> Pre-final/final-year engineering cohorts and placement cells.</p>
+            <p><b>RAG layer:</b> Course syllabi, past interview experiences, eligibility circulars, and lab manuals with page/section citations.</p>
+            <p><b>Function calling/tools:</b> <code>check_eligibility(cgpa, backlogs)</code>, <code>book_mock_slot(student_id, date)</code>, <code>generate_study_plan(topics, days)</code>.</p>
+            <p><b>End-to-end deliverable:</b> Web or Telegram bot that answers policy questions with citations and schedules practice sessions.</p>
+          </article>
+          <article class="capstone-card">
+            <h3>2. Tiered Customer Support Agent with Ticket Escalation</h3>
+            <p><b>Who it’s for:</b> SaaS, D2C brands, or edtech support teams.</p>
+            <p><b>RAG layer:</b> Product FAQs, troubleshooting guides, and return/refund policies.</p>
+            <p><b>Function calling/tools:</b> <code>lookup_order(order_id)</code>, <code>issue_refund_draft(order_id, reason)</code> (with human approval gate), <code>create_support_ticket(priority, summary)</code>.</p>
+            <p><b>End-to-end deliverable:</b> Support widget showing retrieved policy snippets alongside an audit log of every tool call.</p>
+          </article>
+          <article class="capstone-card">
+            <h3>3. Codebase Onboarding &amp; PR Triage Assistant</h3>
+            <p><b>Who it’s for:</b> Developer teams and open-source maintainers.</p>
+            <p><b>RAG layer:</b> Indexed READMEs, architecture docs, ADRs, and chunked source files (or AST-aware summaries).</p>
+            <p><b>Function calling/tools:</b> <code>search_symbol(name)</code>, <code>fetch_issue(issue_number)</code>, <code>post_review_draft(pr_id, comments)</code>.</p>
+            <p><b>End-to-end deliverable:</b> CLI or web app that explains unfamiliar modules with file paths and drafts issue/PR checklists.</p>
+          </article>
+          <article class="capstone-card">
+            <h3>4. Personal Finance &amp; Receipt Reconciliation Agent</h3>
+            <p><b>Who it’s for:</b> Students, freelancers, and small-business bookkeeping.</p>
+            <p><b>RAG layer:</b> Tax rules/notes, past expense categories, and merchant mapping tables.</p>
+            <p><b>Function calling/tools:</b> <code>parse_receipt_vision(image_ref)</code>, <code>query_spend_sql(start_date, end_date)</code>, <code>export_csv(filename)</code>.</p>
+            <p><b>End-to-end deliverable:</b> Multimodal uploader that logs receipts, checks budget caps, and answers natural-language spend queries.</p>
+          </article>
+          <article class="capstone-card">
+            <h3>5. Compliance &amp; Policy Contract Reviewer</h3>
+            <p><b>Who it’s for:</b> Legal-ops, procurement, and vendor management.</p>
+            <p><b>RAG layer:</b> Standard clause playbooks, risk rubrics, and regulatory PDFs.</p>
+            <p><b>Function calling/tools:</b> <code>extract_clauses(doc_id)</code>, <code>flag_risk_score(clause_type, severity)</code>, <code>export_redline_report(format)</code>.</p>
+            <p><b>End-to-end deliverable:</b> Clause-by-clause review dashboard with grounded citations and a clear non-legal-advice disclaimer.</p>
+          </article>
+          <article class="capstone-card">
+            <h3>6. Research Paper &amp; Literature Review Workbench</h3>
+            <p><b>Who it’s for:</b> Graduate students and R&amp;D teams.</p>
+            <p><b>RAG layer:</b> Multi-PDF academic corpus with chunk metadata (title, year, section, DOI).</p>
+            <p><b>Function calling/tools:</b> <code>fetch_citation_bibtex(doi)</code>, <code>compare_methods(paper_ids)</code>, <code>save_reading_note(topic, markdown)</code>.</p>
+            <p><b>End-to-end deliverable:</b> Interactive workspace that synthesizes claims across papers and exports a structured bibliography.</p>
+          </article>
+          <article class="capstone-card">
+            <h3>7. Inventory &amp; Procurement Operations Assistant</h3>
+            <p><b>Who it’s for:</b> Retail shops, labs, and light manufacturing.</p>
+            <p><b>RAG layer:</b> Supplier catalogs, spec sheets, and reorder SOPs.</p>
+            <p><b>Function calling/tools:</b> <code>get_stock_level(sku)</code>, <code>calc_reorder_qty(sku, lead_time_days)</code>, <code>draft_po(vendor_id, items)</code>.</p>
+            <p><b>End-to-end deliverable:</b> Ops console that spots low-stock risks and prepares purchase-order drafts for manager sign-off.</p>
+          </article>
+          <article class="capstone-card">
+            <h3>8. Multimodal Field Inspection &amp; Maintenance Bot</h3>
+            <p><b>Who it’s for:</b> Facilities, logistics, and equipment technicians.</p>
+            <p><b>RAG layer:</b> Equipment manuals, safety checklists, and past incident logs.</p>
+            <p><b>Function calling/tools:</b> <code>lookup_error_code(code)</code>, <code>log_inspection(asset_id, status, photo_url)</code>, <code>schedule_maintenance(asset_id, window)</code>.</p>
+            <p><b>End-to-end deliverable:</b> Photo + text diagnostic assistant that cites manual steps and logs structured maintenance records.</p>
+          </article>
+          <article class="capstone-card">
+            <h3>9. Travel &amp; Event Logistics Planner with Policy Guardrails</h3>
+            <p><b>Who it’s for:</b> Campus clubs, conference organizers, and corporate travel.</p>
+            <p><b>RAG layer:</b> Reimbursement rules, venue guidelines, and past itinerary templates.</p>
+            <p><b>Function calling/tools:</b> <code>estimate_budget(headcount, days)</code>, <code>check_calendar_conflicts(dates)</code>, <code>build_itinerary_json(stops)</code>.</p>
+            <p><b>End-to-end deliverable:</b> Planner that balances real constraints (dates, caps, policy rules) and outputs a shareable schedule.</p>
+          </article>
+          <article class="capstone-card">
+            <h3>10. Clinical / Health FAQ Triage Assistant (Bounded Scope)</h3>
+            <p><b>Who it’s for:</b> Health-tech students building safe, grounded assistants.</p>
+            <p><b>RAG layer:</b> Curated public-health handouts, clinic hours, and prep instructions (strictly no unverified web scraping).</p>
+            <p><b>Function calling/tools:</b> <code>find_clinic_department(symptom_tag)</code>, <code>check_appointment_slots(dept)</code>, <code>trigger_emergency_banner()</code>.</p>
+            <p><b>End-to-end deliverable:</b> Triage demo enforcing refusal rules, source citations, and prominent escalation guidance.</p>
+          </article>
+        </div>
+
+        <h3>Grading rubric: what separates capstones from demos</h3>
+        <div class="grid">
+          <article class="capstone-card">
+            <h3>Groundedness &amp; Refusal Test</h3>
+            <p>A 20-question eval set including out-of-scope prompts to verify abstention and citations.</p>
+          </article>
+          <article class="capstone-card">
+            <h3>Tool Reliability</h3>
+            <p>Schema validation (e.g., Pydantic), idempotency on write actions, and human-in-the-loop approval for side effects.</p>
+          </article>
+          <article class="capstone-card">
+            <h3>Observability</h3>
+            <p>Logged latency, token spend, retrieved chunk IDs, and failure modes.</p>
+          </article>
+        </div>
+      </section>
+      <section class="topic" id="open-source-projects" aria-labelledby="open-source-heading">
+        <div class="kicker">Explore the ecosystem</div>
+        <h2 id="open-source-heading">Open Source Projects</h2>
+        <p>Explore open-source tools and learning resources for building, orchestrating, deploying, and understanding AI applications.</p>
+        <div class="opensource-table-wrap" role="region" aria-label="Open source projects table" tabindex="0">
+          <table class="opensource-table">
+            <thead>
+              <tr>
+                <th scope="col">Name</th>
+                <th scope="col">Description</th>
+                <th scope="col">Link</th>
+                <th scope="col">Use Case</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Dify</td>
+                <td>Full-stack open-source LLM app platform with visual RAG pipelines, prompt management, and agent workflows.</td>
+                <td><a href="https://github.com/langgenius/dify" target="_blank" rel="noopener noreferrer">GitHub ↗</a></td>
+                <td>Building and publishing internal support assistants, document Q&amp;A web apps, or scheduled AI workflows.</td>
+              </tr>
+              <tr>
+                <td>Langflow</td>
+                <td>Visual node-based builder for prototyping and deploying Python-extensible LLM and multi-agent pipelines.</td>
+                <td><a href="https://github.com/langflow-ai/langflow" target="_blank" rel="noopener noreferrer">GitHub ↗</a></td>
+                <td>Rapidly composing and testing RAG, memory, and tool-calling graphs with custom Python components.</td>
+              </tr>
+              <tr>
+                <td>n8n</td>
+                <td>Self-hostable workflow automation engine with 400+ integrations and native AI nodes.</td>
+                <td><a href="https://github.com/n8n-io/n8n" target="_blank" rel="noopener noreferrer">GitHub ↗</a></td>
+                <td>Automating end-to-end business processes that combine SaaS APIs, databases, webhooks, and LLM reasoning.</td>
+              </tr>
+              <tr>
+                <td>LangGraph</td>
+                <td>Code-first, graph-based orchestration framework for stateful multi-agent systems.</td>
+                <td><a href="https://github.com/langchain-ai/langgraph" target="_blank" rel="noopener noreferrer">GitHub ↗</a></td>
+                <td>Production agents requiring branching logic, retries, persistent memory, and human-in-the-loop reviews.</td>
+              </tr>
+              <tr>
+                <td>RAGFlow</td>
+                <td>Deep document-parsing and citation-focused RAG engine.</td>
+                <td><a href="https://github.com/infiniflow/ragflow" target="_blank" rel="noopener noreferrer">GitHub ↗</a></td>
+                <td>Accurate, grounded Q&amp;A over complex, table-heavy PDFs, academic syllabi, and enterprise manuals.</td>
+              </tr>
+              <tr>
+                <td>RAG_Techniques</td>
+                <td>Notebook-driven catalog of foundational and advanced RAG patterns.</td>
+                <td><a href="https://github.com/nirdiamant/RAG_Techniques" target="_blank" rel="noopener noreferrer">GitHub ↗</a></td>
+                <td>Learning and benchmarking chunking, HyDE, reranking, query rewriting, and evaluation pipelines.</td>
+              </tr>
+              <tr>
+                <td>Firecrawl</td>
+                <td>Web crawler and scraper that converts websites into clean, LLM-ready Markdown or structured data.</td>
+                <td><a href="https://github.com/firecrawl/firecrawl" target="_blank" rel="noopener noreferrer">GitHub ↗</a></td>
+                <td>Feeding live documentation, news, or competitor pages into web-grounded RAG and research agents.</td>
+              </tr>
+              <tr>
+                <td>Ollama</td>
+                <td>Local model runner for downloading and serving open-weight LLMs and embeddings offline.</td>
+                <td><a href="https://github.com/ollama/ollama" target="_blank" rel="noopener noreferrer">GitHub ↗</a></td>
+                <td>Privacy-first local development, offline demos, and cost-free testing on student or consumer hardware.</td>
+              </tr>
+              <tr>
+                <td>Open WebUI</td>
+                <td>Feature-rich self-hosted chat interface supporting Ollama, OpenAI-compatible APIs, RAG, and tools.</td>
+                <td><a href="https://github.com/open-webui/open-webui" target="_blank" rel="noopener noreferrer">GitHub ↗</a></td>
+                <td>Deploying a ChatGPT-like workspace connected to local or cloud models with built-in document chat.</td>
+              </tr>
+              <tr>
+                <td>LibreChat</td>
+                <td>Multi-provider self-hosted AI workspace with MCP/agent support and RAG API integration.</td>
+                <td><a href="https://github.com/LibreChat-AI/LibreChat" target="_blank" rel="noopener noreferrer">GitHub ↗</a></td>
+                <td>Centralizing multiple LLM providers, file search, and custom agents in one shared team interface.</td>
+              </tr>
+              <tr>
+                <td>Gemini CLI</td>
+                <td>Terminal-native AI coding agent for repository inspection, edits, and command workflows.</td>
+                <td><a href="https://github.com/google-gemini/gemini-cli" target="_blank" rel="noopener noreferrer">GitHub ↗</a></td>
+                <td>Automating codebase debugging, refactoring, and CLI-based developer tasks from the terminal.</td>
+              </tr>
+              <tr>
+                <td>ComfyUI</td>
+                <td>Modular node-based pipeline for diffusion image and video generation.</td>
+                <td><a href="https://github.com/Comfy-Org/ComfyUI" target="_blank" rel="noopener noreferrer">GitHub ↗</a></td>
+                <td>Building reproducible, customizable multimodal media generation workflows with fine-grained control.</td>
+              </tr>
+              <tr>
+                <td>Vercel AI SDK</td>
+                <td>TypeScript toolkit for streaming AI UIs, tool calling, and structured outputs.</td>
+                <td><a href="https://github.com/vercel/ai" target="_blank" rel="noopener noreferrer">GitHub ↗</a></td>
+                <td>Shipping responsive AI-powered web apps in Next.js/React with generative UI components.</td>
+              </tr>
+              <tr>
+                <td>LLMs-from-scratch</td>
+                <td>PyTorch implementation guide covering tokenization, attention, pretraining, and fine-tuning.</td>
+                <td><a href="https://github.com/rasbt/LLMs-from-scratch" target="_blank" rel="noopener noreferrer">GitHub ↗</a></td>
+                <td>Mastering Transformer internals from first principles for deep learning interviews and teaching.</td>
+              </tr>
+              <tr>
+                <td>Generative AI for Beginners</td>
+                <td>Structured, multi-lesson curriculum covering core GenAI patterns, prompting, RAG, and guardrails (alongside <a href="https://github.com/microsoft/ai-agents-for-beginners" target="_blank" rel="noopener noreferrer">AI Agents for Beginners</a>).</td>
+                <td><a href="https://github.com/microsoft/generative-ai-for-beginners" target="_blank" rel="noopener noreferrer">GitHub ↗</a></td>
+                <td>Self-paced onboarding or designing hands-on classroom training modules for students.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
     </main>
     <button class="exercise-toggle" type="button" aria-controls="exercise-drawer" aria-expanded="false">Practice path</button>
     <button class="exercise-backdrop" type="button" aria-label="Close exercises drawer" tabindex="-1"></button>
@@ -1644,22 +2419,25 @@
         <p><a href="hands_on_project_chat_with_your_syllabus_pdf_bot.html#practice-path" target="_blank" rel="noopener noreferrer">Chat with Your Syllabus/PDF Bot →</a></p>
       </section>
       <section class="exercise-module">
-        <h3>Module 5 · Transformer Models</h3>
-        <p>BERT and GPT architectures</p>
-        <span class="coming-soon">Coming soon</span>
+        <h3>Module 5 · Tool Use (Function Calling) &amp; AI Agents</h3>
+        <p>This is where bots stop just talking and start taking action in the real world.</p>
+        <p><a href="module_5_tool_use_ai_agents_ollama_qwen_3.html" target="_blank" rel="noopener noreferrer">Tool Use (Function Calling) &amp; AI Agents with Ollama &amp; Qwen 3 →</a></p>
+        <p><a href="personal_research_action_assistant_module_5_hands_on_project.html" target="_blank" rel="noopener noreferrer">Personal Research &amp; Action Assistant — Hands-On Project →</a></p>
       </section>
       <section class="exercise-module">
-        <h3>Module 6 · Prompting &amp; Adaptation</h3>
-        <p>Prompt engineering, few-shot learning, fine-tuning and RAG</p>
-        <span class="coming-soon">Coming soon</span>
-      </section>
-      <section class="exercise-module">
-        <h3>Module 7 · Reliability &amp; Inference</h3>
-        <p>Hallucinations, training approaches, quantization and inference</p>
-        <span class="coming-soon">Coming soon</span>
+        <h3>Module 6 · Deployment, UI &amp; Production Essentials</h3>
+        <p>Take the code out of the terminal and turn it into a shareable web app or messaging bot.</p>
+        <p><a href="module_6_deployment_ui_production_essentials.html" target="_blank" rel="noopener noreferrer">Deployment, UI &amp; Production Essentials →</a></p>
+        <p><a href="full_stack_niche_bot_capstone_studio.html" target="_blank" rel="noopener noreferrer">Full-Stack Niche Bot Capstone Studio →</a></p>
       </section>
     </aside>
   </div>
+  <a class="developer-tools-fab" href="ai_developer_office_learning_hub.html" target="_blank"
+    rel="noopener noreferrer" aria-label="Explore the AI Developer Office learning hub" title="AI Developer Toolkit">
+    <span aria-hidden="true">🧰</span>
+    <span>AI Tools</span>
+    <span aria-hidden="true">↗</span>
+  </a>
   <footer>Learning Hub · AI Foundations · <a href="free_llm_apis_overview.html"
       style="color:var(--blue);font-weight:700;text-decoration:none">Explore 5 Free LLM APIs →</a></footer>
   <script>
@@ -1686,6 +2464,347 @@
     document.addEventListener('keydown', event => {
       if (event.key === 'Escape' && exerciseDrawer.classList.contains('is-open')) setExerciseDrawerOpen(false);
     });
+
+    const tokenDemoText = document.getElementById('tokenDemoText');
+    const tokenDemoPieces = document.getElementById('tokenDemoPieces');
+    const tokenDemoCount = document.getElementById('tokenDemoCount');
+    const tokenDemoDecoded = document.getElementById('tokenDemoDecoded');
+    const tokenizerStatus = document.getElementById('tokenizerStatus');
+    const tokenizerRetry = document.getElementById('tokenizerRetry');
+    const tokenizerEncoding = document.getElementById('tokenizerEncoding');
+    let tokenizerLibraryPromise;
+    let tokenizationRequest = 0;
+    const tokenizerEncoders = new Map();
+    const tokenizerLoads = new Map();
+
+    function loadTokenizerLibrary() {
+      if (!tokenizerLibraryPromise) {
+        tokenizerLibraryPromise = import('https://esm.sh/js-tiktoken@1.0.21/lite?bundle')
+          .catch(error => {
+            tokenizerLibraryPromise = null;
+            throw error;
+          });
+      }
+      return tokenizerLibraryPromise;
+    }
+
+    function loadTokenizerEncoder(encodingName) {
+      if (tokenizerEncoders.has(encodingName)) return Promise.resolve(tokenizerEncoders.get(encodingName));
+      if (tokenizerLoads.has(encodingName)) return tokenizerLoads.get(encodingName);
+
+      const loading = (async () => {
+        const [library, response] = await Promise.all([
+          loadTokenizerLibrary(),
+          fetch(`https://tiktoken.pages.dev/js/${encodingName}.json`)
+        ]);
+        if (!response.ok) throw new Error(`Encoding data request failed (${response.status}).`);
+        const encoder = new library.Tiktoken(await response.json());
+        tokenizerEncoders.set(encodingName, encoder);
+        return encoder;
+      })();
+      tokenizerLoads.set(encodingName, loading);
+      loading.catch(() => tokenizerLoads.delete(encodingName));
+      return loading;
+    }
+
+    function showTokenText(text) {
+      return text.replace(/ /g, '␠').replace(/\n/g, '↵').replace(/\t/g, '⇥').replace(/\r/g, '␍');
+    }
+
+    async function updateTokenDemo() {
+      const request = ++tokenizationRequest;
+      const text = tokenDemoText.value;
+      const encodingName = tokenizerEncoding.value;
+      tokenDemoPieces.replaceChildren();
+      tokenDemoCount.textContent = '0';
+      tokenDemoDecoded.textContent = '';
+      tokenizerRetry.hidden = true;
+      if (!text) {
+        tokenizerStatus.textContent = 'Enter text to tokenize.';
+        return;
+      }
+
+      tokenizerStatus.textContent = `Loading ${encodingName} tokenizer…`;
+      let encoder;
+      try {
+        encoder = await loadTokenizerEncoder(encodingName);
+      } catch (error) {
+        if (request !== tokenizationRequest) return;
+        const reason = error instanceof Error ? error.message : String(error);
+        tokenizerStatus.textContent = `Tokenizer files could not be loaded: ${reason} Check your internet connection and retry.`;
+        tokenizerRetry.hidden = false;
+        return;
+      }
+      if (request !== tokenizationRequest) return;
+
+      let tokenIds;
+      let tokenTexts;
+      try {
+        tokenIds = encoder.encode(text, [], []);
+        tokenTexts = tokenIds.map(id => encoder.decode([id]));
+      } catch (error) {
+        const reason = error instanceof Error ? error.message : String(error);
+        tokenizerStatus.textContent = `Could not tokenize this text: ${reason}`;
+        return;
+      }
+      tokenDemoCount.textContent = tokenIds.length.toLocaleString();
+      tokenDemoDecoded.textContent = encoder.decode(tokenIds);
+      tokenTexts.forEach((tokenText, index) => {
+        const unit = document.createElement('span');
+        unit.className = 'token-unit';
+        unit.setAttribute('role', 'listitem');
+        unit.title = `Token ${index + 1}; ID ${tokenIds[index]}: ${JSON.stringify(tokenText)}`;
+
+        const chip = document.createElement('span');
+        chip.className = 'token-chip';
+        chip.textContent = showTokenText(tokenText) || '∅';
+        unit.appendChild(chip);
+
+        const id = document.createElement('span');
+        id.className = 'token-id';
+        id.textContent = `ID ${tokenIds[index]}`;
+        unit.appendChild(id);
+        tokenDemoPieces.appendChild(unit);
+      });
+
+      tokenizerStatus.textContent = `${encodingName} · processed in your browser; your text was not uploaded.${tokenTexts.join('') === text ? '' : ' Some token boundaries split a Unicode character; IDs are exact and the decoded text is shown below.'}`;
+    }
+    tokenDemoText.addEventListener('input', updateTokenDemo);
+    tokenizerEncoding.addEventListener('change', updateTokenDemo);
+    tokenizerRetry.addEventListener('click', updateTokenDemo);
+    updateTokenDemo();
+
+    const contextControls = {
+      budget: document.getElementById('contextBudget'),
+      history: document.getElementById('contextHistory'),
+      docs: document.getElementById('contextDocs'),
+      output: document.getElementById('contextOutput')
+    };
+    function updateContextDemo() {
+      const budget = Number(contextControls.budget.value);
+      const history = Number(contextControls.history.value);
+      const docs = Number(contextControls.docs.value);
+      const output = Number(contextControls.output.value);
+      const used = 1000 + history + docs + output;
+      const percent = Math.min(100, used / budget * 100);
+      document.getElementById('contextBudgetValue').textContent = budget.toLocaleString();
+      document.getElementById('contextHistoryValue').textContent = history.toLocaleString();
+      document.getElementById('contextDocsValue').textContent = docs.toLocaleString();
+      document.getElementById('contextOutputValue').textContent = output.toLocaleString();
+      document.getElementById('contextBudgetSummary').textContent = used <= budget
+        ? `${(budget - used).toLocaleString()} tokens remain`
+        : `${(used - budget).toLocaleString()} tokens over budget`;
+      document.getElementById('contextBudgetDetail').textContent =
+        `${used.toLocaleString()} of ${budget.toLocaleString()} tokens used (including 1,000 fixed system + question tokens).`;
+      const bar = document.getElementById('contextBudgetBar');
+      bar.classList.toggle('over', used > budget);
+      bar.setAttribute('aria-valuenow', Math.round(percent));
+      document.getElementById('contextBudgetFill').style.width = `${percent}%`;
+    }
+    Object.values(contextControls).forEach(control => control.addEventListener('input', updateContextDemo));
+    updateContextDemo();
+
+    const temperatureDemo = document.getElementById('temperatureDemo');
+    const nextTokenLogits = [{ token: 'clear', logit: 2.4 }, { token: 'useful', logit: 1.3 }, { token: 'surprising', logit: 0.2 }];
+    function updateTemperatureDemo() {
+      const temperature = Number(temperatureDemo.value);
+      document.getElementById('temperatureValue').textContent = temperature.toFixed(1);
+      const maxIndex = nextTokenLogits.reduce((best, item, index, list) => item.logit > list[best].logit ? index : best, 0);
+      const weights = temperature === 0
+        ? nextTokenLogits.map((_, index) => index === maxIndex ? 1 : 0)
+        : nextTokenLogits.map(item => Math.exp(item.logit / temperature));
+      const total = weights.reduce((sum, weight) => sum + weight, 0);
+      document.getElementById('temperatureDistribution').innerHTML = nextTokenLogits.map((item, index) => {
+        const percent = Math.round(weights[index] / total * 100);
+        return `<div class="practice-chart"><b>${item.token}</b><div class="practice-bar"><span style="width:${percent}%"></span></div><span>${percent}%</span></div>`;
+      }).join('');
+    }
+    temperatureDemo.addEventListener('input', updateTemperatureDemo);
+    updateTemperatureDemo();
+
+    const embeddingPoints = [
+      { word: 'king', x: .77, y: .82, group: 'royal' },
+      { word: 'queen', x: .83, y: .69, group: 'royal' },
+      { word: 'apple', x: .14, y: .19, group: 'fruit' },
+      { word: 'orange', x: .22, y: .25, group: 'fruit' },
+      { word: 'car', x: .76, y: .20, group: 'vehicle' },
+      { word: 'truck', x: .88, y: .28, group: 'vehicle' }
+    ];
+    function updateVectorDemo() {
+      const selectedWord = document.getElementById('vectorChoice').value;
+      const selected = embeddingPoints.find(point => point.word === selectedWord);
+      const pointGroup = document.getElementById('vectorPoints');
+      pointGroup.replaceChildren();
+      const svgNS = 'http://www.w3.org/2000/svg';
+      embeddingPoints.forEach(point => {
+        const x = 45 + point.x * 275;
+        const y = 188 - point.y * 150;
+        const dot = document.createElementNS(svgNS, 'circle');
+        dot.setAttribute('cx', x);
+        dot.setAttribute('cy', y);
+        dot.setAttribute('r', point.word === selectedWord ? 8 : 6);
+        dot.setAttribute('fill', point.word === selectedWord ? '#d97706' : point.group === 'royal' ? '#315efb' : point.group === 'fruit' ? '#0e9f9a' : '#7c3aed');
+        pointGroup.appendChild(dot);
+        const label = document.createElementNS(svgNS, 'text');
+        label.setAttribute('x', x + 8);
+        label.setAttribute('y', y - 7);
+        label.setAttribute('font-size', '12');
+        label.setAttribute('fill', 'var(--ink)');
+        label.textContent = point.word;
+        pointGroup.appendChild(label);
+      });
+      const nearest = embeddingPoints
+        .filter(point => point !== selected)
+        .map(point => ({ word: point.word, distance: Math.hypot(point.x - selected.x, point.y - selected.y) }))
+        .sort((a, b) => a.distance - b.distance)
+        .slice(0, 2);
+      document.getElementById('vectorNeighbors').textContent =
+        `Nearest toy points to “${selectedWord}”: ${nearest.map(item => `${item.word} (${item.distance.toFixed(2)} units)`).join(' and ')}.`;
+    }
+    document.getElementById('vectorChoice').addEventListener('change', updateVectorDemo);
+    updateVectorDemo();
+
+    const embeddingMethodInfo = {
+      cbow: '<b>CBOW:</b> Use surrounding words such as “the ___ barked” to predict the center word “dog”.',
+      skipgram: '<b>Skip-gram:</b> Start from the center word “dog” and predict nearby words such as “barked” and “the”.',
+      glove: '<b>GloVe:</b> Use corpus-wide word co-occurrence counts; words appearing in similar global contexts tend to get related vectors.'
+    };
+    document.querySelectorAll('[data-embedding-method]').forEach(button => {
+      button.addEventListener('click', () => {
+        document.getElementById('embeddingMethodInfo').innerHTML = embeddingMethodInfo[button.dataset.embeddingMethod];
+      });
+    });
+
+    const transformerSteps = [
+      ['Token IDs', 'Text is split into token IDs that the model can process.'],
+      ['Embeddings + positions', 'Each token gets a vector, with position information added so order is represented.'],
+      ['Self-attention', 'Tokens exchange information according to learned attention weights.'],
+      ['Feed-forward layers', 'Each position is transformed; stacked layers repeat and refine these computations.'],
+      ['Output scores', 'The final representation produces scores for possible next tokens or task outputs.']
+    ];
+    let transformerIndex = 0;
+    function renderTransformerStep() {
+      document.getElementById('transformerStages').innerHTML = transformerSteps.map((step, index) =>
+        `<span class="${index === transformerIndex ? 'active' : ''}">${index + 1}. ${step[0]}</span>`
+      ).join('');
+      document.getElementById('transformerExplanation').textContent = transformerSteps[transformerIndex][1];
+      document.getElementById('transformerNext').disabled = transformerIndex === transformerSteps.length - 1;
+    }
+    document.getElementById('transformerNext').addEventListener('click', () => {
+      transformerIndex = Math.min(transformerIndex + 1, transformerSteps.length - 1);
+      renderTransformerStep();
+    });
+    document.getElementById('transformerReset').addEventListener('click', () => {
+      transformerIndex = 0;
+      renderTransformerStep();
+    });
+    renderTransformerStep();
+
+    document.querySelectorAll('[data-bert-answer]').forEach(button => {
+      button.addEventListener('click', () => {
+        const feedback = document.getElementById('bertFeedback');
+        const correct = button.dataset.bertAnswer === 'bank';
+        feedback.textContent = correct
+          ? 'Correct for this sentence: “deposited cash” points to a financial bank. BERT can use both left and right context around the mask.'
+          : 'Try again. Use both sides of the mask: “deposited cash” is a clue about the intended meaning.';
+      });
+    });
+
+    const gptTokens = [' learns', ' from', ' data.'];
+    let gptIndex = 0;
+    document.getElementById('gptNext').addEventListener('click', () => {
+      if (gptIndex >= gptTokens.length) return;
+      document.getElementById('gptSequence').textContent += gptTokens[gptIndex];
+      gptIndex++;
+      document.getElementById('gptStatus').textContent = gptIndex === gptTokens.length
+        ? 'Sequence complete. A real model would choose each next token from its current context.'
+        : 'A generated token is now part of the context for the next step.';
+    });
+    document.getElementById('gptReset').addEventListener('click', () => {
+      gptIndex = 0;
+      document.getElementById('gptSequence').textContent = 'AI';
+      document.getElementById('gptStatus').textContent = 'The toy sequence starts with a prompt: “AI”.';
+    });
+
+    document.querySelectorAll('[data-hallucination-answer]').forEach(button => {
+      button.addEventListener('click', () => {
+        const correct = button.dataset.hallucinationAnswer === 'unsupported';
+        document.getElementById('hallucinationFeedback').textContent = correct
+          ? 'Correct. The source says 5:00 PM; it does not support 9:00 PM. A confident answer is not evidence.'
+          : 'Not quite. The source says 5:00 PM, so 9:00 PM is unsupported. Check whether a claim follows from the supplied evidence.';
+      });
+    });
+
+    document.getElementById('sslReveal').addEventListener('click', event => {
+      const word = document.getElementById('sslMaskedWord');
+      const revealed = word.textContent === 'east';
+      word.textContent = revealed ? '[MASK]' : 'east';
+      event.currentTarget.textContent = revealed ? 'Reveal training target' : 'Hide target';
+      document.getElementById('sslFeedback').textContent = revealed
+        ? 'The original sentence contains the target; the training setup creates a prediction task from the text itself.'
+        : 'The model can learn to predict a hidden piece from the surrounding text.';
+    });
+
+    const rlStats = { steady: { count: 0, value: 0 }, risky: { count: 0, value: 0 } };
+    function recordRlAction(action, reward) {
+      const stat = rlStats[action];
+      stat.count++;
+      stat.value += (reward - stat.value) / stat.count;
+      document.getElementById('rlFeedback').querySelector('p').textContent =
+        `Last action: ${action === 'steady' ? 'steady' : 'risky'}; reward: ${reward > 0 ? '+' : ''}${reward}.`;
+      document.getElementById('rlValues').textContent =
+        `Estimated values — steady: ${rlStats.steady.value.toFixed(2)} (${rlStats.steady.count} tries) · risky: ${rlStats.risky.value.toFixed(2)} (${rlStats.risky.count} tries)`;
+      const preferred = rlStats.steady.value >= rlStats.risky.value ? 'steady' : 'risky';
+      document.getElementById('rlRecommendation').textContent = `Higher estimated average reward so far: ${preferred} action. More trials could change the estimate.`;
+    }
+    document.getElementById('rlSafe').addEventListener('click', () => recordRlAction('steady', 1));
+    document.getElementById('rlRisky').addEventListener('click', () => recordRlAction('risky', Math.random() < .35 ? 3 : -2));
+
+    function updateQuantizationDemo() {
+      const bits = Number(document.getElementById('quantBits').value);
+      const memoryGb = 7 * bits / 8;
+      const pct = memoryGb / 28 * 100;
+      document.getElementById('quantMemory').textContent = `About ${memoryGb.toFixed(memoryGb % 1 ? 1 : 0)} GB for weights at ${bits}-bit`;
+      document.getElementById('quantMemoryBar').style.width = `${pct}%`;
+      document.getElementById('quantComparison').textContent = `${pct.toFixed(1)}% of the 28 GB FP32 weight estimate.`;
+    }
+    document.getElementById('quantBits').addEventListener('change', updateQuantizationDemo);
+    updateQuantizationDemo();
+
+    function runNlpDemo() {
+      const text = document.getElementById('nlpText').value;
+      const task = document.getElementById('nlpTask').value;
+      let result;
+      if (task === 'tokens') {
+        result = (text.match(/[A-Za-z0-9_]+|[^\sA-Za-z0-9_]/g) || []).join(' · ') || 'No text to split.';
+      } else if (task === 'entities') {
+        const entities = text.match(/\b[A-Z][a-z]+(?:\s+[A-Z][a-z]+)*/g) || [];
+        result = entities.length ? `Possible name/place spans: ${entities.join(', ')}` : 'No capitalized spans found by this simple rule.';
+      } else {
+        const words = text.toLowerCase().match(/[a-z]+/g) || [];
+        const positive = ['good', 'great', 'helpful', 'love', 'loves', 'excellent', 'clear', 'enjoy'];
+        const negative = ['bad', 'poor', 'hate', 'awful', 'late', 'broken', 'slow'];
+        const score = words.filter(word => positive.includes(word)).length - words.filter(word => negative.includes(word)).length;
+        result = score > 0 ? 'Positive keywords found; this toy rule labels the text positive.' :
+          score < 0 ? 'Negative keywords found; this toy rule labels the text negative.' :
+            'No listed sentiment keywords found; this toy rule labels the text neutral.';
+      }
+      document.getElementById('nlpResult').textContent = result;
+    }
+    document.getElementById('nlpRun').addEventListener('click', runNlpDemo);
+    document.getElementById('nlpTask').addEventListener('change', runNlpDemo);
+    document.getElementById('nlpText').addEventListener('input', runNlpDemo);
+    runNlpDemo();
+
+    function buildLlmPromptPreview() {
+      const task = document.getElementById('llmTask');
+      const taskLabel = task.options[task.selectedIndex].text;
+      const input = document.getElementById('llmInput').value.trim();
+      document.getElementById('llmPromptPreview').textContent =
+        `Task: ${taskLabel}\nInput: ${input || '[enter text or a topic]'}\nInstruction: Follow the task using the provided input, and be clear about uncertainty.`;
+    }
+    document.getElementById('llmBuildPrompt').addEventListener('click', buildLlmPromptPreview);
+    buildLlmPromptPreview();
   </script>
 </body>
 </html>
